@@ -65,6 +65,9 @@ class Settings(BaseSettings):
     # they change anything. Off unless set (decided 2026-10-30: not everyone wants it; those who run a
     # company without it are reminded on every page instead).
     require_two_step: bool | None = None
+    # Sample accounts on the sign-in page, for trying every part of Ovio (2026-12-04). Never in production,
+    # whatever this says; off this computer only by DEMO_ACCOUNTS=false.
+    demo_accounts: bool | None = None
     # How long a forgot-password link and an invitation last, in hours.
     reset_link_hours: int = 1
     invite_link_hours: int = 168
@@ -115,6 +118,11 @@ class Settings(BaseSettings):
     @property
     def two_step_required(self) -> bool:
         return bool(self.require_two_step)
+
+    @property
+    def demo_accounts_on(self) -> bool:
+        """Sample accounts are offered only off production (services/demo_accounts.py)."""
+        return self.environment != "production" and self.demo_accounts is not False
 
     @model_validator(mode="after")
     def _this_computer_always(self):

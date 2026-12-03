@@ -8,7 +8,7 @@ import { Brand } from "@/src/ovio/brand";
  * Admin's two-column login (2026-11-19): the form on the left, the brand panel on the right (hidden on a phone).
  * With `title`, a 350 px column with the title and intro; without, the page lays itself out (the two-step set-up).
  */
-export function SignInShell({ title, intro, children, home = "/login" }: { title?: string; intro?: ReactNode; children: ReactNode; home?: string }) {
+export function SignInShell({ title, titleAside, intro, children, home = "/login" }: { title?: string; /** Beside the title (the sign-in page's sample accounts). */ titleAside?: ReactNode; intro?: ReactNode; children: ReactNode; home?: string }) {
   return (
     <main>
       <div className="grid min-h-dvh justify-center p-2 lg:grid-cols-2">
@@ -34,7 +34,10 @@ export function SignInShell({ title, intro, children, home = "/login" }: { title
           {title ? (
             <div className="mx-auto flex w-full flex-col justify-center space-y-8 px-4 sm:w-[350px] sm:px-0">
               <div className="space-y-2 text-center">
-                <h1 className="text-3xl font-medium">{title}</h1>
+                <div className="flex items-center justify-center gap-3">
+                  <h1 className="text-3xl font-medium">{title}</h1>
+                  {titleAside}
+                </div>
                 {intro && <div className="text-sm text-muted-foreground">{intro}</div>}
               </div>
               {children}

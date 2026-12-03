@@ -251,6 +251,9 @@ def needs_two_step(settings: Settings, account: Account | None, runs: bool) -> b
 def suggests_two_step(account: Account | None) -> bool:
     """Anyone without two-step sign-in (2026-11-01): offered the set-up page after signing in, which they can skip,
     and told on their profile. Nobody is stopped, and nobody has to be chased."""
+    # Sample accounts (services/demo_accounts.py, this computer only) go straight in: they are for looking around.
+    if account is not None and account.email.lower().endswith("@demo.ovio.test"):
+        return False
     return bool(account is not None and not two_step_on(account))
 
 

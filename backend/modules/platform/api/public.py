@@ -65,3 +65,15 @@ def company_pass(db: DB, settings: SettingsDep, app: str = Query(max_length=40),
     # recorded at most once an hour per company and application.
     record_asked(db, found, application, passes.claims_of(token))
     return {"pass": token}
+
+
+@router.get("/demo-accounts")
+def demo_accounts(db: DB, settings: SettingsDep) -> dict:
+    """The sample accounts for the sign-in page (2026-12-04), with their shared password: only off
+    production (Settings.demo_accounts_on), and only those made on this computer
+    (tools/demo_accounts.py). In production there is nothing here at all."""
+    from modules.platform.services import demo_accounts as samples
+
+    if not settings.demo_accounts_on:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Not found.")
+    return {"accounts": samples.listed(db)}

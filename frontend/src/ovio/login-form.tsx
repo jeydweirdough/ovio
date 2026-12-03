@@ -5,6 +5,7 @@ import { useActionState, useEffect, useState } from "react";
 import { Button } from "@/src/kit/ui/ant-button";
 import { Field, FormError, Input, PasswordInput } from "@/src/kit/ui/field";
 import { signIn, signInCode, type SignInState } from "./actions";
+import { SAMPLE_PICKED } from "./sample-accounts";
 
 /** The Ovio sign-in: email and password, then (with two-step sign-in on) the code, then into the one app. */
 export function LoginForm({ next, email: given = "" }: { next: string; email?: string }) {
@@ -12,6 +13,16 @@ export function LoginForm({ next, email: given = "" }: { next: string; email?: s
   // Kept as typed, so a wrong try leaves both there to fix.
   const [email, setEmail] = useState(given);
   const [password, setPassword] = useState("");
+  // A sample account picked beside the title (sample-accounts.tsx, this computer only): fill both in.
+  useEffect(() => {
+    const fill = (e: Event) => {
+      const picked = (e as CustomEvent<{ email: string; password: string }>).detail;
+      setEmail(picked.email);
+      setPassword(picked.password);
+    };
+    window.addEventListener(SAMPLE_PICKED, fill);
+    return () => window.removeEventListener(SAMPLE_PICKED, fill);
+  }, []);
   // Signed in: the browser goes on, so a module's session can be opened on the way (see signIn).
   useEffect(() => {
     if (state?.go) window.location.assign(state.go);
