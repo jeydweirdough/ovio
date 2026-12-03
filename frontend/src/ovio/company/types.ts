@@ -50,3 +50,8 @@ export type ActivityEntry = {
 /** A person at the company, as the Administrators card lists them (2026-10-30). */
 export type AdminPerson = { id: string; fullName: string; email: string; title: string | null; isMe: boolean };
 export type Administrators = { administrators: AdminPerson[]; others: AdminPerson[] };
+
+/** The company's kind of business and feature switches (2026-12-04; Platform services/business_kinds.py). */
+export type BusinessKind = { key: string; name: string; who: string; ready: "ready" | "partly" | "planned"; needs: string; features: string[]; roles: string[] };
+export type BusinessFeature = { key: string; name: string; about: string; app: string; pack: string | null };
+export type Business = { kind: string; features: Record<string, boolean>; changed: string[]; kinds: BusinessKind[]; catalogue: BusinessFeature[] };

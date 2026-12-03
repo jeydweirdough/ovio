@@ -29,8 +29,9 @@ from modules.crm.auth.deps import DB, CurrentUser, SettingsDep
 from modules.crm.data.models import Company, PlanStop, User, Visit, WeekPlan
 from modules.crm.api.field import TIER_VISITS, ZONES, Create, doctors_in_reach, local_day, month_bounds, route_person, visits_in
 from modules.crm.auth.scope import reaches
+from modules.crm.auth.deps import needs_feature
 
-router = APIRouter(tags=["field work"])
+router = APIRouter(tags=["field work"], dependencies=[needs_feature("field_sales")])
 
 Slot = Literal["morning", "midday", "afternoon"]
 SLOT_OF_ZONE = {"red": "morning", "yellow": "midday", "green": "afternoon"}

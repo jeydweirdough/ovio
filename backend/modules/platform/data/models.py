@@ -205,6 +205,10 @@ class Company(Base):
     logo: Mapped[bytes | None] = mapped_column(LargeBinary, default=None, deferred=True)
     logo_type: Mapped[str | None] = mapped_column(String(20), default=None)
     document_footer: Mapped[str | None] = mapped_column(String(400), default=None)
+    # Its kind of business and the feature switches it changed itself (2026-12-04, migration 0034;
+    # services/business_kinds.py): the rest of its switches follow the kind.
+    business_kind: Mapped[str] = mapped_column(String(40), default="general", server_default="general")
+    features: Mapped[dict | None] = mapped_column(JSON, default=None)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     suspended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
 
@@ -534,7 +538,7 @@ class HrDocument(Base):
 
 
 # ---- Access: one role per person per company, for every module -------------------
-# Decided 2026-10-23 (benchmarks/decisions.md): a company's roles are kept here,
+# Decided 2026-10-23 (docs/benchmarks/decisions.md): a company's roles are kept here,
 # each with any module's permissions and a scope per module; each module's API
 # still declares its permissions and enforces every request, and is sent the
 # roles to keep in its own role tables (app/access_roles.py).

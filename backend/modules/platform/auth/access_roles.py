@@ -1,6 +1,6 @@
 """Access in one place: a company's roles for every module, kept here.
 
-Decided 2026-10-23 (benchmarks/decisions.md, step R1). Each person has one role
+Decided 2026-10-23 (docs/benchmarks/decisions.md, step R1). Each person has one role
 at their company; a role holds any module's permissions, with a scope per
 module where the module has scopes (the CRM: own, team, managed, all). Each
 module's API still declares its permissions in code and enforces every
@@ -123,6 +123,26 @@ def abilities_of(db: Session, role: AccessRole) -> list[dict]:
 
     have = {a.ability: a.limit_value for a in db.scalars(select(AccessRoleAbility).where(AccessRoleAbility.role_id == role.id))}
     return [{"key": a.key, "limit": have[a.key]} for a in ABILITIES if a.key in have]
+
+
+def add_corporate_roles(db: Session, company_id: str) -> list[str]:
+    """A new company's starting roles (2026-12-04, owner): Ovio's corporate roles (abilities.JOB_ROLES), each one
+    the company's own from then on to rename, change or remove. A role it already has by name is left as it is.
+    Call after its applications are added: a role's permissions follow its abilities in each of them."""
+    from modules.platform.auth.abilities import JOB_ROLES
+
+    have = {r.lower() for r in db.scalars(select(AccessRole.name).where(AccessRole.company_id == company_id))}
+    made = []
+    for job in JOB_ROLES:
+        if job.name.lower() in have:
+            continue
+        role = AccessRole(company_id=company_id, name=job.name, description=f"Who sees: {job.sees.lower()}.", is_admin=job.admin, job_role=job.key)
+        db.add(role)
+        db.flush()
+        if not job.admin:
+            set_abilities(db, role, [{"key": k, "limit": job.limits.get(k)} for k in job.abilities], job.scopes)
+        made.append(job.name)
+    return made
 
 
 def set_abilities(db: Session, role: AccessRole, wanted: list[dict], scopes: dict[str, str]) -> None:

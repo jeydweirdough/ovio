@@ -340,6 +340,7 @@ def check_s2_compliance(book, priced: dict, customer: Company | None, on: str) -
 
 @router.post("/{kind}/{record_id}/quotes/preview")
 def preview_quote(access: Create, db: DB, settings: SettingsDep, kind: Kind, record_id: str, body: QuoteIn) -> dict:
+    body = without_rx(settings, body)
     company, contact = customer_of(db, access, kind, record_id)
     on = today(settings.org_timezone)
     book = book_for(db, company, contact, on, access.team_id)
@@ -476,6 +477,16 @@ def parsed(model, raw: str, what: str):
         ) from None
 
 
+def without_rx(settings, body):
+    """A company with Rx checks switched off (2026-12-04, the Pharma pack's) has no prescription step: its quotes and
+    orders are never marked Rx, so no pharmacist's check is waited for. Quotes already made keep what they had."""
+    from modules.crm.auth.company import feature_on
+
+    if body.rx and not feature_on(settings, settings.company, "rx_checks"):
+        return body.model_copy(update={"rx": False})
+    return body
+
+
 def checked(db: Session, settings, access: Access, kind: str, record_id: str, body: QuoteIn, letter_file: UploadFile | None, what: str):
     """Priced, taxed and checked as a quote is, for a quote or a sales order made directly (2026-11-23): the customer,
     the price list, the notes its price type needs, who pays and their letter. Returns the problems still open."""
@@ -527,7 +538,7 @@ async def create_quote(
     quote: Annotated[str, Form(max_length=200_000)],
     letter_file: Annotated[UploadFile | None, File(alias="letterFile")] = None,
 ) -> dict:
-    body = parsed(QuoteIn, quote, "quote")
+    body = without_rx(settings, parsed(QuoteIn, quote, "quote"))
     company, contact, book, priced, kind_, issuer, problems, on = checked(db, settings, access, kind, record_id, body, letter_file, "quote")
     deal = None
     if body.deal_id:
@@ -766,7 +777,7 @@ async def direct_order(
     the letter) goes on the slip for the approvers. A typed price goes through a quote: Finance approves it first."""
     if not settings.inventory_linked:
         raise HTTPException(status.HTTP_409_CONFLICT, "Inventory isn't linked, so a sales order can't be made here.")
-    body = parsed(DirectOrderIn, order, "order")
+    body = without_rx(settings, parsed(DirectOrderIn, order, "order"))
     company, contact, book, priced, kind_, issuer, problems, on = checked(db, settings, access, kind, record_id, body, letter_file, "order")
     if kind_.entry == "entered":
         problems.add(["priceType"], f"{kind_.name} is a typed price: make a quote, so Finance approves the price first.")

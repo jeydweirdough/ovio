@@ -75,6 +75,8 @@ class Standing:
     outage: bool = False
     expires: float = 0.0  # when the pass it came from runs out (0: none)
     issued: float = 0.0  # when the platform signed that pass
+    # The company's feature switches (2026-12-04, Platform services/business_kinds.py); None: not said (all on).
+    features: dict | None = None
 
 
 _lock = threading.Lock()
@@ -109,7 +111,8 @@ def _checked(settings: Settings, token: str, slug: str | None = None) -> dict:
 def _standing_of(claims: dict, checked_at: float) -> Standing:
     """What a checked pass says, to be asked again an hour after it was had."""
     name, company_id = claims.get("companyName") or claims["slug"], claims.get("company")
-    common = {"company_id": company_id, "name": name, "until": checked_at + REFRESH, "expires": float(claims["exp"]), "issued": float(claims.get("iat") or 0)}
+    common = {"company_id": company_id, "name": name, "until": checked_at + REFRESH, "expires": float(claims["exp"]), "issued": float(claims.get("iat") or 0),
+              "features": claims["features"] if isinstance(claims.get("features"), dict) else None}
     if claims.get("status") == "deleted":
         return Standing(False, f"The company \"{claims['slug']}\" isn't registered on Ovio Platform any more. Ask your Ovio administrator.", **common)
     if claims.get("status") == "paused":
@@ -302,3 +305,11 @@ def forget(kept: bool = False, settings: Settings | None = None) -> None:
 
         for slug in slugs:
             platform_connect.write_value(settings, _kept_name(slug), None)
+
+
+def feature_on(settings: Settings, slug: str | None, key: str) -> bool:
+    """Whether the company has this feature switched on (2026-12-04). On when not connected to the Platform
+    (this computer, standalone) or when the Platform hasn't said: a switch only ever takes something away."""
+    if not slug or not settings.platform_api_url:
+        return True
+    return bool((standing(settings, slug).features or {}).get(key, True))

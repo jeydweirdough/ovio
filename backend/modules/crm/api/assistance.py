@@ -32,8 +32,9 @@ from modules.crm.auth.deps import DB, CurrentUser, SettingsDep
 from modules.crm.data.models import AssistanceApplication, Company, Product, StoredFile
 from modules.crm.api.field import local_day, month_or_now, this_month
 from modules.crm.auth.scope import reaches, within
+from modules.crm.auth.deps import needs_feature
 
-router = APIRouter(prefix="/assistance", tags=["field work"])
+router = APIRouter(prefix="/assistance", tags=["field work"], dependencies=[needs_feature("patient_assistance")])
 
 View = Annotated[Access, Depends(require("visits.view"))]
 Create = Annotated[Access, Depends(require("visits.create"))]

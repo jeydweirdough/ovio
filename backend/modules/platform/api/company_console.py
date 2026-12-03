@@ -30,7 +30,7 @@ from sqlalchemy import func, or_, select
 
 import base64
 
-from modules.platform.services import signatures
+from modules.platform.services import business_kinds, signatures
 from modules.platform.services import company_services as svc
 from modules.platform.auth import access_roles
 from modules.platform.auth.access_roles import modules_of
@@ -143,6 +143,57 @@ def change_profile(body: CompanyPatch, request: Request, db: DB, me: Admin, sett
         # Each app keeps its company's name and settings from the company pass.
         push_company(request.app.state.sessions, settings, c.id, apps_of(db, c.id))
     return {"company": company_out(c)}
+
+
+# ---- Kind of business and feature switches (2026-12-04, services/business_kinds.py) ----------------
+
+
+class BusinessIn(Api):
+    kind: str | None = Field(None, max_length=40)
+    features: dict[str, bool] | None = None
+
+
+def business_out(c: Company) -> dict:
+    return {"kind": c.business_kind, "features": business_kinds.features_of(c.business_kind, c.features),
+            "changed": sorted((c.features or {}).keys()), "kinds": business_kinds.kinds_out(), "catalogue": business_kinds.features_out()}
+
+
+@router.get("/business")
+def business(db: DB, me: Admin) -> dict:
+    """The company's kind of business, every feature switch (on or off) and what each kind would switch on."""
+    return business_out(db.get(Company, me.company_id))
+
+
+@router.put("/business")
+def set_business(body: BusinessIn, request: Request, db: DB, me: Admin, settings: SettingsDep) -> dict:
+    """Pick another kind (its switches start again from that kind) and/or turn single features on or off."""
+    c = db.get(Company, me.company_id)
+    said = []
+    if body.kind is not None and body.kind != c.business_kind:
+        if body.kind not in business_kinds.KIND:
+            raise field_error("kind", "Pick a kind of business from the list.")
+        c.business_kind, c.features = body.kind, None
+        said.append("kind")
+    if body.features:
+        unknown = [k for k in body.features if k not in business_kinds.FEATURE]
+        if unknown:
+            raise field_error("features", f"There's no feature {unknown[0]!r}.")
+        start = business_kinds.features_of(c.business_kind)
+        kept = dict(c.features or {})
+        for key, on in body.features.items():
+            if start[key] == on:
+                kept.pop(key, None)  # back to what its kind gives: nothing to remember
+            else:
+                kept[key] = on
+        if kept != (c.features or {}):
+            c.features = kept or None
+            said.append("features")
+    if said:
+        audit(db, me.email, "company.business_changed", target=c.name, target_type="company", target_id=c.id, company_id=c.id, fields=said)
+        db.commit()
+        # Each app keeps its company's switches from the company pass.
+        push_company(request.app.state.sessions, settings, c.id, apps_of(db, c.id))
+    return business_out(c)
 
 
 @router.get("/apps")

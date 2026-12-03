@@ -32,6 +32,19 @@ def company_may_use(settings: Settings, slug: str) -> None:
         raise HTTPException(status.HTTP_403_FORBIDDEN, found.message)
 
 
+def needs_feature(key: str):
+    """A route only for companies with this feature switched on (2026-12-04, the Platform's Kind of business):
+    switched off, it answers 403 saying so. The records stay; switched on again, they're all there."""
+
+    def check(request: Request, tenant: Annotated[Tenant, Depends(current_tenant)]) -> None:
+        from modules.crm.auth.company import feature_on
+
+        if not feature_on(request.app.state.settings, tenant.slug, key):
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "Your company has switched this feature off. An administrator can switch it on in Kind of business.")
+
+    return Depends(check)
+
+
 def open_company(request: Request, slug: str) -> Tenant:
     """The company's database, once it's known it may use the CRM."""
     company_may_use(request.app.state.settings, slug)
@@ -98,6 +111,10 @@ def get_settings_dep(request: Request, tenant: Annotated[Tenant, Depends(current
     if row is not None:
         found = {"org_name": row.org_name, "org_currency": row.currency, "org_locale": row.locale, "org_timezone": row.timezone, "terms": row.terms}
         overrides |= {k: v for k, v in found.items() if v}
+    # Words the company hasn't set itself come from its kind of business (2026-12-04): a pharma distributor's
+    # field agents visit "Doctors", any other company's "Accounts".
+    if "terms" not in overrides and known is not None and base.platform_api_url and known.terms:
+        overrides["terms"] = known.terms
     # Connected: the Company profile on Ovio is the one copy of these (2026-10-31), over this CRM's own.
     profile = known.profile if known is not None and base.platform_api_url else None
     if profile:

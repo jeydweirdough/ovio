@@ -19,7 +19,8 @@ from modules.platform.api.shared import SLUG, Api, camel, changed, check_email, 
 from modules.platform.data.audit import audit
 from modules.platform.auth.deps import DB, AdminUser, CurrentUser, SettingsDep
 from modules.platform.links import company_push
-from modules.platform.auth import email_rules
+from modules.platform.auth import access_roles, email_rules
+from modules.platform.services import business_kinds
 from modules.platform.data.models import (
     TICKET_STATUSES,
     Application,
@@ -94,6 +95,8 @@ class CompanyIn(CompanyFields):
     contact_email: str | None = Field(None, max_length=254)
     notes: str | None = Field(None, max_length=4000)
     application_ids: list[str] = []
+    # Its kind of business (2026-12-04, services/business_kinds.py): what it starts with switched on.
+    business_kind: str = Field("general", max_length=40)
     # Who runs it: they join as its first company admin.
     admin_name: str | None = Field(None, min_length=2, max_length=120)
     admin_email: str | None = Field(None, max_length=254)
@@ -135,6 +138,7 @@ def company_out(c: Company, **extra) -> dict:
         "timezone": c.timezone,
         "contactEmail": c.contact_email,
         "notes": c.notes,
+        "businessKind": c.business_kind,
         "createdAt": iso(c.created_at),
         "suspendedAt": iso(c.suspended_at),
         **extra,
@@ -196,13 +200,19 @@ def add_company(body: CompanyIn, db: DB, me: AdminUser) -> dict:
     if (body.admin_name is None) != (body.admin_email is None):
         raise field_error("adminEmail" if body.admin_email is None else "adminName", "Give both their name and their email, or neither.")
     apps = _apps(db, body.application_ids)
-    c = Company(name=body.name, slug=slug, currency=body.currency, timezone=body.timezone, contact_email=body.contact_email, notes=body.notes)
+    if body.business_kind not in business_kinds.KIND:
+        raise field_error("businessKind", "Pick a kind of business from the list.")
+    c = Company(name=body.name, slug=slug, currency=body.currency, timezone=body.timezone, contact_email=body.contact_email, notes=body.notes,
+                business_kind=body.business_kind)
     if body.admin_email:
         email_rules.check_available(db, body.admin_email, None)
     db.add(c)
     db.flush()
     for a in apps:
         db.add(CompanyApp(company_id=c.id, application_id=a.id))
+    db.flush()
+    # Its starting roles: the corporate ones (2026-12-04), its own from then on.
+    access_roles.add_corporate_roles(db, c.id)
     audit(db, me, "company.created", target=c.name, target_type="company", target_id=c.id, company_id=c.id)
     if body.admin_email:
         person = Identity(company_id=c.id, full_name=body.admin_name, email=body.admin_email, is_company_admin=True)

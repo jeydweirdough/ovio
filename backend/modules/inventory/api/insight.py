@@ -80,8 +80,11 @@ def alerts(db: DB, settings: Settings, access: CurrentAccess) -> list[dict]:
     add("expiring", "warning", f"Expiring within {settings.expiry_warning_days} days", len(soon), "/batches?expiry=expiring", [f"{b.product.name} · {b.batch_no}: {n} on {b.expires_on:%d %b %Y}" for b, n in soon], "stock.view")
     pending_po = db.scalars(select(PurchaseOrder).where(PurchaseOrder.status.in_(("ordered", "partial"))).order_by(PurchaseOrder.expected_on)).all()
     late = [po for po in pending_po if po.expected_on and po.expected_on < today()]
-    # Product registrations (app/cpr.py): selling without a valid CPR isn't allowed.
-    registrations = [(x, cpr.state(x, today(), settings.expiry_warning_days)) for x in db.scalars(select(Product).where(cpr.state_sql(today(), settings.expiry_warning_days).in_(cpr.ATTENTION)).order_by(Product.cpr_valid_until, Product.name))]
+    # Product registrations (services/cpr.py): only for companies with the feature (2026-12-04; the Pharma pack's).
+    from modules.inventory.auth.company import feature_on
+
+    registered = feature_on(settings, settings.company, "product_registrations")
+    registrations = [(x, cpr.state(x, today(), settings.expiry_warning_days)) for x in db.scalars(select(Product).where(cpr.state_sql(today(), settings.expiry_warning_days).in_(cpr.ATTENTION)).order_by(Product.cpr_valid_until, Product.name))] if registered else []
     lapsed = [x for x, s in registrations if s == "expired"]
     renew = [x for x, s in registrations if s == "expiring"]
     unregistered = [x for x, s in registrations if s in ("missing", "no_date")]
@@ -1006,7 +1009,9 @@ def run(db: DB, settings: Settings, key: str, warehouse: str | None, start: date
     report = BY_KEY.get(key)
     if report is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "There's no such report.")
-    end = end or today()
+    # The company's today (2026-12-04): the UTC date put everything done after midnight in Manila outside the
+    # default period until 8 a.m. (the period itself is in the company's time zone, Params).
+    end = end or datetime.now(UTC).astimezone(ZoneInfo(settings.org_timezone)).date()
     start = start or end - timedelta(days=29)
     if start > end:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "The period starts after it ends.")

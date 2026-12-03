@@ -14,11 +14,12 @@ from modules.inventory.api.shared import Api, field_error
 from modules.inventory.data.audit import audit
 from modules.inventory.auth.deps import DB, CurrentUser
 from modules.inventory.services.out import warehouse_ref
+from modules.inventory.auth.deps import needs_feature
 
 router = APIRouter(prefix="/inventory", tags=["replenishment"])
 
 
-@router.get("/replenishment")
+@router.get("/replenishment", dependencies=[needs_feature("replenishment")])
 def replenishment(_: allowed("purchasing.view"), db: DB, warehouse: str | None = Query(None, max_length=36), all: bool = False) -> dict:  # noqa: A002
     w = rp.warehouse_of(db, warehouse)
     if w is None:
@@ -33,7 +34,7 @@ class DraftsIn(Api):
     product_ids: list[str] | None = Field(None, max_length=2000)
 
 
-@router.post("/replenishment/drafts")
+@router.post("/replenishment/drafts", dependencies=[needs_feature("replenishment")])
 def drafts(_: allowed("purchasing.create"), me: CurrentUser, db: DB, body: DraftsIn) -> dict:
     w = rp.warehouse_of(db, body.warehouse_id)
     if w is None or not w.is_active:
@@ -53,7 +54,7 @@ class SettingsIn(Api):
     automatic: bool = False
 
 
-@router.put("/replenishment/settings")
+@router.put("/replenishment/settings", dependencies=[needs_feature("replenishment")])
 def change_settings(_: allowed("purchasing.approve"), me: CurrentUser, db: DB, body: SettingsIn) -> dict:
     s = rp.settings_of(db)
     fields = [k for k, v in (("safety_days", body.safety_days), ("default_lead_days", body.default_lead_days), ("history_days", body.history_days), ("automatic", body.automatic)) if getattr(s, k) != v]
@@ -67,14 +68,14 @@ def change_settings(_: allowed("purchasing.approve"), me: CurrentUser, db: DB, b
 # --- consignment settlements (step 15d): paying vendors for what sold ----------------------------------
 
 
-@router.get("/consignment")
+@router.get("/consignment", dependencies=[needs_feature("consignment")])
 def consignment(_: allowed("purchasing.view"), db: DB) -> dict:
     from modules.inventory.services.consignment import overview
 
     return {"vendors": overview(db)}
 
 
-@router.post("/consignment/{supplier_id}/settle")
+@router.post("/consignment/{supplier_id}/settle", dependencies=[needs_feature("consignment")])
 def settle_consignment(_: allowed("purchasing.approve"), me: CurrentUser, db: DB, supplier_id: str, request: Request) -> dict:
     """What sold from the vendor's consignment since its last settlement: recorded, and sent to Finance as a draft bill."""
     from modules.inventory.api.shared import found

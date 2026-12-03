@@ -9,7 +9,8 @@ import { ApiError } from "@/src/kit/lib/api";
 import { Empty, PageHeader, Particulars, SectionTitle, Sheet } from "@/src/kit/ui/sheet";
 import { AdministratorsCard, LetterheadForm, ProfileForm, SignOutButton } from "./forms";
 import { PLATFORM, logSources, readLog } from "./activity";
-import type { ActivityEntry, Administrators, CompanyProfile, SecurityData } from "./types";
+import type { ActivityEntry, Administrators, Business, CompanyProfile, SecurityData } from "./types";
+import { BusinessSettings } from "./business";
 
 // The company console (feature plan step 5, 2026-10-28): what a company's own administrators keep
 // about their company in the Admin Console. People, roles and the org chart have their own pages.
@@ -110,6 +111,17 @@ export async function IntegrationsPage() {
           />
         ))}
       </div>
+    </Page>
+  );
+}
+
+/** The company's kind of business and feature switches (2026-12-04). */
+export async function BusinessPage() {
+  const data = await read<Business>("/identity/company/business");
+  if (!data) return <Page title="Kind of business" intro={null}><NotYours /></Page>;
+  return (
+    <Page title="Kind of business" intro="What kind of business this is, and which of Ovio's features it uses.">
+      <BusinessSettings start={data} />
     </Page>
   );
 }

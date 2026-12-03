@@ -31,6 +31,7 @@ export function consoleGroups(me: Account): ConsoleGroup[] {
       icon: "company",
       pages: [
         { href: "/platform/company", label: "Company profile", icon: "company" },
+        { href: "/platform/company/business", label: "Kind of business", icon: "settings" },
         { href: "/platform/company/security", label: "Security", icon: "password" },
         { href: "/platform/company/activity", label: "Activity log", icon: "auditLog" },
         // Every app's deleted records and recycle bin, an app at a time (2026-10-31).

@@ -32,6 +32,19 @@ def company_may_use(settings: Settings, slug: str) -> None:
         raise HTTPException(status.HTTP_403_FORBIDDEN, found.message)
 
 
+def needs_feature(key: str):
+    """A route only for companies with this feature switched on (2026-12-04, the Platform's Kind of business):
+    switched off, it answers 403 saying so. The records stay; switched on again, they're all there."""
+
+    def check(request: Request, tenant: Annotated[Tenant, Depends(current_tenant)]) -> None:
+        from modules.inventory.auth.company import feature_on
+
+        if not feature_on(request.app.state.settings, tenant.slug, key):
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "Your company has switched this feature off. An administrator can switch it on in Kind of business.")
+
+    return Depends(check)
+
+
 def open_company(request: Request, slug: str) -> Tenant:
     """The company's database, once it's known it may use Inventory."""
     company_may_use(request.app.state.settings, slug)

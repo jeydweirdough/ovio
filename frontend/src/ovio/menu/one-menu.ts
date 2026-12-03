@@ -35,6 +35,8 @@ export function buildMenu(me: Account): OneMenu {
     return perms.length === 0 || perms.some((p) => a.permissions!.includes(p));
   };
   const has = (app: string) => apps.has(app);
+  /** A feature the company has switched on (2026-12-04); a Platform that doesn't say yet means on. */
+  const on = (feature: string) => me.features?.[feature] ?? true;
   const admin = me.isCompanyAdmin;
   // The CRM's field agent (as its own menu decided): visits, not quotes or team goals. Their customers are their doctors.
   const agent = may("crm", "visits.create") && !may("crm", "quotes.view") && !may("crm", "goals.view") && apps.get("crm")?.permissions != null;
@@ -66,23 +68,23 @@ export function buildMenu(me: Account): OneMenu {
       { href: "/approvals", label: "Approvals", icon: "approvals", show: admin || (sells && may("crm", "quotes.view")) || may("inventory", "sales.create", "sales.approve") },
       { href: "/crm/order-links", label: "Order links", icon: "orders", show: sells && may("crm", "quotes.view") },
       { href: "/crm/products", label: "Products and prices", icon: "products", show: may("crm", "products.view") },
-      { href: "/crm/prices", label: "Price books", icon: "pricing", show: may("crm", "products.prices") },
+      { href: "/crm/prices", label: "Price books", icon: "pricing", show: on("price_lists") && may("crm", "products.prices") },
       { href: "/crm/promos", label: "Promotions", icon: "promos", show: may("crm", "products.view") },
       { href: "/crm/bundles", label: "Bundles", icon: "bundles", show: may("crm", "products.view") },
       { href: "/finance/prices", label: "Price approvals", icon: "pricing", show: may("finance", "prices.view") },
     ]),
     // Field agents aren't CRM sales agents (owner, 2026-11-17): their own group, their own goals.
     group("Field", "visit", [
-      { href: "/crm/field", label: "Team progress", icon: "goals", exact: true, also: ["/crm/field/goals", "/crm/field/balances"], show: may("crm", "goals.view") },
-      { href: "/crm/field/doctors", label: "Accounts to visit", icon: "customers", also: agent ? ["/crm/customers", "/crm/contacts"] : [], show: may("crm", "visits.view") },
-      { href: "/crm/field/routes", label: agent ? "My route" : "Routes", icon: "trend", show: may("crm", "goals.view") || agent },
-      { href: "/crm/visits", label: "Visits", icon: "visit", show: may("crm", "visits.view") },
-      { href: "/crm/field/assistance", label: "Patient assistance", icon: "approvals", show: may("crm", "visits.view") },
+      { href: "/crm/field", label: "Team progress", icon: "goals", exact: true, also: ["/crm/field/goals", "/crm/field/balances"], show: on("field_sales") && may("crm", "goals.view") },
+      { href: "/crm/field/doctors", label: "Accounts to visit", icon: "customers", also: agent ? ["/crm/customers", "/crm/contacts"] : [], show: on("field_sales") && may("crm", "visits.view") },
+      { href: "/crm/field/routes", label: agent ? "My route" : "Routes", icon: "trend", show: on("field_sales") && (may("crm", "goals.view") || agent) },
+      { href: "/crm/visits", label: "Visits", icon: "visit", show: on("field_sales") && may("crm", "visits.view") },
+      { href: "/crm/field/assistance", label: "Patient assistance", icon: "approvals", show: on("patient_assistance") && may("crm", "visits.view") },
     ]),
     group("Stock", "stock", [
       { href: "/inventory", label: "Stock overview", icon: "overview", exact: true, show: may("inventory", "dashboard.view") },
       { href: "/inventory/products", label: "Items", icon: "products", exact: true, also: ["/inventory/products"], show: may("inventory", "products.view") },
-      { href: "/inventory/products/cpr", label: "Item registrations (CPR)", icon: "info", show: may("inventory", "products.view") },
+      { href: "/inventory/products/cpr", label: "Item registrations (CPR)", icon: "info", show: on("product_registrations") && may("inventory", "products.view") },
       { href: "/inventory/stock", label: "Stock on hand", icon: "stock", show: may("inventory", "stock.view") },
       { href: "/inventory/scan", label: "Scan", icon: "scan", show: may("inventory", "stock.view") },
       { href: "/inventory/transfers", label: "Transfer orders", icon: "transfers", show: may("inventory", "transfers.view") },
@@ -93,11 +95,11 @@ export function buildMenu(me: Account): OneMenu {
     // Buying, in the order it happens: the vendor, what to order, the order, the goods received and checked.
     group("Buying", "purchaseOrders", [
       { href: "/inventory/suppliers", label: "Vendors", icon: "suppliers", show: may("inventory", "suppliers.view") },
-      { href: "/inventory/replenishment", label: "Replenishment", icon: "reorder", show: may("inventory", "purchasing.view") },
+      { href: "/inventory/replenishment", label: "Replenishment", icon: "reorder", show: on("replenishment") && may("inventory", "purchasing.view") },
       { href: "/inventory/purchase-orders", label: "Purchase orders", icon: "purchaseOrders", also: ["/inventory/backorders"], show: may("inventory", "purchasing.view") },
       { href: "/inventory/receipts", label: "Purchase receives", icon: "receiving", show: may("inventory", "receiving.view") },
-      { href: "/inventory/quality-checks", label: "Quality checks", icon: "approvals", show: may("inventory", "receiving.view") },
-      { href: "/inventory/consignment", label: "Consignment", icon: "suppliers", show: may("inventory", "purchasing.view") },
+      { href: "/inventory/quality-checks", label: "Quality checks", icon: "approvals", show: on("quality_checks") && may("inventory", "receiving.view") },
+      { href: "/inventory/consignment", label: "Consignment", icon: "suppliers", show: on("consignment") && may("inventory", "purchasing.view") },
     ]),
     group("Deliveries", "issuance", [
       { href: "/inventory/orders", label: "Deliveries", icon: "issuance", show: may("inventory", "orders.view") },
@@ -167,6 +169,7 @@ export function buildMenu(me: Account): OneMenu {
   const foot: MenuGroup[] = [
     group("Admin", "settings", [
       { href: "/platform/company", label: "Company profile", icon: "company", show: admin },
+      { href: "/platform/company/business", label: "Kind of business", icon: "settings", show: admin },
       { href: "/platform/company/security", label: "Security", icon: "password", show: admin },
       { href: "/platform/company/activity", label: "Activity log", icon: "auditLog", show: admin },
       { href: "/platform/company/data-cleanup", label: "Data clean-up", icon: "lists", show: admin },

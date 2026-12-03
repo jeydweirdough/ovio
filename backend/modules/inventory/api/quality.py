@@ -16,8 +16,9 @@ from modules.inventory.api.shared import Api, found
 from modules.inventory.data.audit import audit
 from modules.inventory.auth.deps import DB, CurrentUser
 from modules.inventory.data.models import QualityCheck
+from modules.inventory.auth.deps import needs_feature
 
-router = APIRouter(prefix="/inventory", tags=["quality checks"])
+router = APIRouter(prefix="/inventory", tags=["quality checks"], dependencies=[needs_feature("quality_checks")])
 
 View = allowed("receiving.view")
 

@@ -27,6 +27,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from modules.platform.config import DATA_DIR, Settings
+from modules.platform.services import business_kinds
 from modules.platform.data.models import Application, Company, Identity, IdentityApp
 
 ISSUER = "ovio-platform"
@@ -170,7 +171,11 @@ def company_pass(settings: Settings, company: Company | None, app: Application, 
         # The Company profile, which every app shows and prints from instead of keeping its own (2026-10-31).
         "profile": {"name": company.name, "legalName": company.legal_name or company.name, "currency": company.currency,
                     "locale": company.locale, "timezone": company.timezone, "address": company.address, "tin": company.tin,
-                    "phone": company.phone}}
+                    "phone": company.phone},
+        # Which features it has switched on (2026-12-04, services/business_kinds.py): an app hides and refuses the rest.
+        "kind": company.business_kind, "features": business_kinds.features_of(company.business_kind, company.features),
+        # The kind's words, where a company hasn't chosen its own (the CRM's Terms: "Doctor" in pharma, "Account" in general).
+        "terms": business_kinds.kind_of(company.business_kind).terms or None}
     claims = {
         "iss": ISSUER,
         "aud": app.key,

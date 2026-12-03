@@ -77,6 +77,10 @@ class Standing:
     issued: float = 0.0  # when the platform signed that pass
     # The Company profile it carries (name, currency, locale, time zone, letterhead), 2026-10-31.
     profile: dict | None = None
+    # The company's feature switches (2026-12-04, Platform services/business_kinds.py); None: not said (all on).
+    features: dict | None = None
+    # The words its kind of business uses, until the company sets its own (services/terms.py).
+    terms: dict | None = None
 
 
 _lock = threading.Lock()
@@ -112,7 +116,9 @@ def _standing_of(claims: dict, checked_at: float) -> Standing:
     """What a checked pass says, to be asked again an hour after it was had."""
     name, company_id = claims.get("companyName") or claims["slug"], claims.get("company")
     common = {"company_id": company_id, "name": name, "until": checked_at + REFRESH, "expires": float(claims["exp"]), "issued": float(claims.get("iat") or 0),
-              "profile": claims["profile"] if isinstance(claims.get("profile"), dict) else None}
+              "profile": claims["profile"] if isinstance(claims.get("profile"), dict) else None,
+              "features": claims["features"] if isinstance(claims.get("features"), dict) else None,
+              "terms": claims["terms"] if isinstance(claims.get("terms"), dict) else None}
     if claims.get("status") == "deleted":
         return Standing(False, f"The company \"{claims['slug']}\" isn't registered on Ovio Platform any more. Ask your Ovio administrator.", **common)
     if claims.get("status") == "paused":
@@ -305,3 +311,11 @@ def forget(kept: bool = False, settings: Settings | None = None) -> None:
 
         for slug in slugs:
             platform_connect.write_value(settings, _kept_name(slug), None)
+
+
+def feature_on(settings: Settings, slug: str | None, key: str) -> bool:
+    """Whether the company has this feature switched on (2026-12-04). On when not connected to the Platform
+    (this computer, standalone) or when the Platform hasn't said: a switch only ever takes something away."""
+    if not slug or not settings.platform_api_url:
+        return True
+    return bool((standing(settings, slug).features or {}).get(key, True))

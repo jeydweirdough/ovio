@@ -35,6 +35,7 @@ from sqlalchemy.orm import Session
 
 from core import inprocess, one_session
 from modules.platform.api.shared import Api
+from modules.platform.services import business_kinds
 from modules.platform.auth.access_roles import role_for_pass
 from modules.platform.links.org_push import placement
 from modules.platform.data.audit import audit
@@ -261,7 +262,9 @@ def me(signed: Signed, db: DB, settings: SettingsDep) -> dict:
         "isCompanyAdmin": runs_company(db, person),
         # May read and change the company's HR records (step 4I): its administrators, and holders of "Manage HR records".
         "hrRecords": may_keep_hr(db, person),
-        "company": {"id": company.id, "name": company.name, "slug": company.slug} if company else None,
+        "company": {"id": company.id, "name": company.name, "slug": company.slug, "kind": company.business_kind} if company else None,
+        # The company's feature switches (2026-12-04): the one menu leaves out what is off.
+        "features": business_kinds.features_of(company.business_kind, company.features) if company else {},
         # Every company they work for, to switch to (this one too).
         "companies": sorted(
             ({"id": c.id, "name": c.name, "slug": c.slug, "current": c.id == person.company_id} for _, c in usable(db, same_person(db, person.email))),

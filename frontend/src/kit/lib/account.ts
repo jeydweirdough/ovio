@@ -94,7 +94,9 @@ export type Account = {
   hrRecords?: boolean;
   /** Also Ovio staff (same email): "admin" (Platform Admin) or "member" (Support); null otherwise. */
   staff?: "admin" | "member" | null;
-  company: { id: string; name: string; slug: string } | null;
+  company: { id: string; name: string; slug: string; kind?: string } | null;
+  /** The company's feature switches (2026-12-04; Platform services/business_kinds.py): what is off leaves the menu. */
+  features?: Record<string, boolean>;
   companies: { id: string; name: string; slug: string; current: boolean }[];
   /** The applications given to them, that their company has: a module each (by its Platform key). */
   /** `permissions`: what their role allows there, for the one menu (src/ovio/menu); null = every page of it. */
