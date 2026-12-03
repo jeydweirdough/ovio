@@ -5,8 +5,8 @@ from datetime import UTC, datetime, timedelta
 from fastapi.testclient import TestClient
 
 from modules.inventory.main import create_app
-from modules.inventory.models import SignInSession, User
-from modules.inventory.security import hash_password
+from modules.inventory.data.models import SignInSession, User
+from core.security import hash_password
 from modules.inventory.tests.conftest import bearer, settings_for, sign_in
 
 
@@ -93,7 +93,7 @@ def test_tokens_are_not_stored(client, app):
 
 
 def test_demo_accounts_list_only_what_exists_here(client, app):
-    from modules.inventory.demo import DEMO_ACCOUNTS, DEMO_PASSWORD
+    from modules.inventory.data.demo import DEMO_ACCOUNTS, DEMO_PASSWORD
 
     assert client.get("/auth/demo-accounts").json()["items"] == []
     first = DEMO_ACCOUNTS[0]

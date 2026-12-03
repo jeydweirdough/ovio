@@ -6,8 +6,8 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from modules.crm.config import Settings
-from modules.crm.routers import field as field_router
-from modules.crm.trail import Point, decode, encode
+from modules.crm.api import field as field_router
+from modules.crm.services.trail import Point, decode, encode
 from modules.crm.tests.test_field import doctor, field  # noqa: F401 (field is a fixture)
 
 CLINIC = (14.55432, 121.02447)  # Makati

@@ -6,7 +6,7 @@ import json
 import pytest
 from sqlalchemy import func, select
 
-from modules.crm.models import StoredFile
+from modules.crm.data.models import StoredFile
 from modules.crm.tools.users import make_demo_catalogue
 from modules.crm.tests.conftest import bearer, sign_in
 from modules.crm.tests.test_customers import company, contact, crew  # noqa: F401 (crew is a fixture)
@@ -334,8 +334,8 @@ def test_the_rules_can_be_changed(client, ana, crew, catalogue):
 def test_a_requested_price_goes_to_finance_not_the_team_lead(app, client, crew, ids):
     """A salesperson asks for a lower price for a client: Finance approves it
     (tests/test_price_approvals.py), so it isn't in any team lead's approvals."""
-    from modules.crm.models import Team, User
-    from modules.crm.security import hash_password
+    from modules.crm.data.models import Team, User
+    from core.security import hash_password
     from modules.crm.tests.conftest import PASSWORD, bearer, role_id, sign_in
 
     with app.state.sessions() as db:  # a lead for South too, who mustn't see North's quotes
@@ -358,14 +358,14 @@ def test_on_ovio_a_quote_for_its_team_lead_goes_on_a_slip(app, client, crew, ids
     administrator decides it here, withdrawing the slip. A quote at a requested price stays Finance's (no slip)."""
     from sqlalchemy import select
 
-    from modules.crm import business_events
-    from modules.crm.business_events import OutboxEvent
+    from modules.crm.links import business_events
+    from modules.crm.links.business_events import OutboxEvent
     from modules.crm.tests.test_platform_roles import database, note
     from modules.crm.tests.test_platform_sign_in import PUBLIC
 
     acme = company(client, crew["ria"])
     monkeypatch.setitem(business_events._state, "settings", None)  # nothing sent on a thread
-    from modules.crm import quote_slips
+    from modules.crm.services import quote_slips
 
     monkeypatch.setattr(quote_slips, "connected", lambda settings: True)
     app.state.settings.platform_public_key = PUBLIC

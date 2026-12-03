@@ -59,7 +59,7 @@ def test_applications_learn_their_links_from_the_platform(client, ana, ben):
 def test_link_keys_are_kept_encrypted(app, client, ana):
     from sqlalchemy import select
 
-    from modules.platform.models import AppLink
+    from modules.platform.data.models import AppLink
 
     connect(client, ana, "crm")
     client.post("/platform/links", json={"fromAppId": app_id(client, ana, "crm"), "toAppId": app_id(client, ana, "finance")}, headers=ana)

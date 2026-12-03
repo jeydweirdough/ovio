@@ -1,7 +1,7 @@
 """The registration's "On record" summary and its history of changes (added 2026-10-22):
 who changed it last, and each change by the parts that changed, never the values."""
 
-from modules.finance.models import AuditEntry
+from modules.finance.data.models import AuditEntry
 
 from .test_tax_api import REGISTRATION, app, ana, ben, client  # noqa: F401 (fixtures)
 

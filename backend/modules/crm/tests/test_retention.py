@@ -2,7 +2,7 @@
 
 from datetime import UTC, datetime, timedelta
 
-from modules.crm.models import Company, Quote
+from modules.crm.data.models import Company, Quote
 from modules.crm.tests.test_customers import company, crew  # noqa: F401 (crew is a fixture)
 
 

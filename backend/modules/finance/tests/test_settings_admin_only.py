@@ -3,7 +3,7 @@ automatic invoicing) are changed only by the company's administrators (2026-10-3
 
 from sqlalchemy import select
 
-from modules.finance.models import RolePermission, User
+from modules.finance.data.models import RolePermission, User
 from .test_tax_api import ana, app, ben, client  # noqa: F401 (fixtures)
 
 

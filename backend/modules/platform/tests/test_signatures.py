@@ -23,8 +23,8 @@ def test_a_person_sets_their_one_signature_with_their_password(client, ana, getm
 def test_an_app_gets_the_current_signature_with_its_connect_key(app, client, ana, getmeds):
     from sqlalchemy import select
 
-    from modules.platform import signatures
-    from modules.platform.models import Account
+    from modules.platform.services import signatures
+    from modules.platform.data.models import Account
 
     with app.state.sessions() as db:
         account = db.scalar(select(Account).where(Account.email == "jade@getmeds.test"))

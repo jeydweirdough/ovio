@@ -5,7 +5,7 @@ figure is unchanged."""
 from datetime import date, timedelta
 from zoneinfo import ZoneInfo
 
-from modules.finance import management
+from modules.finance.services import management
 
 from .test_invoices import issued, ready
 from .test_tax_api import ana, app, client  # noqa: F401 (fixtures)

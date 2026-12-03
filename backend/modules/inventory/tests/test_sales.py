@@ -3,7 +3,7 @@ order waits for approval; approving makes its delivery; the delivery issued deli
 
 from sqlalchemy import select
 
-from modules.inventory.business_events import OutboxEvent
+from modules.inventory.links.business_events import OutboxEvent
 from modules.inventory.tests.conftest import Api, receive
 from modules.inventory.tests.test_platform_roles import database, note
 from modules.inventory.tests.test_platform_sign_in import linked  # noqa: F401 (fixture)

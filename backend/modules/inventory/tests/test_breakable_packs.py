@@ -3,7 +3,7 @@ in packs, the unit sold on the sales order and its delivery, an opened pack pick
 
 from datetime import date, timedelta
 
-from modules.inventory.packs import in_packs, sold_as
+from modules.inventory.services.packs import in_packs, sold_as
 from modules.inventory.tests.conftest import receive
 from modules.inventory.tests.test_sales import outbox
 

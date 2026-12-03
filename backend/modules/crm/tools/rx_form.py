@@ -23,13 +23,13 @@ import sys
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from modules.crm.audit import audit
-from modules.crm.db import make_engine, make_sessions
-from modules.crm.tenants import for_tool
-from modules.crm.migrate import upgrade
-from modules.crm.models import Company, CustomerType, FormField, FormSection, Team
-from modules.crm.pricing import sales_settings
-from modules.crm.terms import PHARMA
+from modules.crm.data.audit import audit
+from modules.crm.data.db import make_engine, make_sessions
+from modules.crm.data.tenants import for_tool
+from modules.crm.data.migrate import upgrade
+from modules.crm.data.models import Company, CustomerType, FormField, FormSection, Team
+from modules.crm.services.pricing import sales_settings
+from modules.crm.services.terms import PHARMA
 
 TOOL = "rx form tool"
 RX_TEAMS = ("STC", "URO", "B&B")

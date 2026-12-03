@@ -10,13 +10,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from modules.inventory.config import Settings, get_settings
-from modules.inventory.discord import logs_for, mirror_audit
-from modules.inventory.models import AuditEntry
-from modules.inventory.first_admin import make_first_admin
-from modules.inventory.tenants import HEADER, Tenants, clean
-from modules.inventory import graphql_api
-from modules.inventory.routers import adjustments, admin, auth, catalog, count_schedules, profile, insight, integration, orders, packagings, packing, photos, product_documents, purchasing, quality, replenishment, sales, scan, shipping, stock, transfers, unset, warehouses
-from modules.inventory.guard import install as install_guard
+from modules.inventory.links.discord import logs_for, mirror_audit
+from modules.inventory.data.models import AuditEntry
+from modules.inventory.auth.first_admin import make_first_admin
+from modules.inventory.data.tenants import HEADER, Tenants, clean
+from modules.inventory.api import graphql_api
+from modules.inventory.api import adjustments, admin, auth, catalog, count_schedules, profile, insight, integration, orders, packagings, packing, photos, product_documents, purchasing, quality, replenishment, sales, scan, shipping, stock, transfers, unset, warehouses
+from core.guard import install as install_guard
 
 # Every response is someone's data: never cached, never framed, never sniffed.
 SECURITY_HEADERS = {
@@ -77,9 +77,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     for module in (auth, profile, admin, catalog, warehouses, stock, purchasing, quality, count_schedules, scan, packing, photos, packagings, replenishment, product_documents, sales, shipping, orders, transfers, adjustments, insight, integration, unset, graphql_api):
         app.include_router(module.router)
-    from modules.inventory.purchase_handoff import router as handoff_router
+    from modules.inventory.services.purchase_handoff import router as handoff_router
     app.include_router(handoff_router)
-    from modules.inventory import business_events, platform_connect, platform_roles
+    from modules.inventory.links import business_events, platform_connect
+    from modules.inventory.auth import platform_roles
 
     app.include_router(platform_connect.router)
     app.include_router(platform_roles.router)
@@ -87,12 +88,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Connected on the Platform as soon as this runs, not when someone first uses it.
     platform_connect.connect_now(settings)
     # The platform's word when a company changes there (hidden: app/company.py).
-    from modules.inventory import company as company_check
+    from modules.inventory.auth import company as company_check
 
     app.include_router(company_check.router)
     # Data clean-up and the recycle bin, for administrators (2026-10-30).
-    from modules.inventory.recycle_bin import make_router as recycle_router
-    from modules.inventory.recycle_kinds import KINDS as recycle_kinds
+    from modules.inventory.data.recycle_bin import make_router as recycle_router
+    from modules.inventory.data.recycle_kinds import KINDS as recycle_kinds
 
     app.include_router(recycle_router(recycle_kinds))
     return app

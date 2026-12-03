@@ -2,7 +2,7 @@ from datetime import date
 from io import BytesIO
 from pypdf import PdfReader
 import pytest
-from modules.finance.bir_withholding_pdf import prepare,render
+from modules.finance.services.bir.bir_withholding_pdf import prepare,render
 
 WHO={'registeredName':'TEST ONLY COMPANY','tin':'111222333','branchCode':'00000','rdoCode':'53A','address':'FICTIONAL ADDRESS'}
 ROW={'atc':'WC160','nature':'Services','rateBp':200,'baseCentavos':100000,'taxCentavos':2000}

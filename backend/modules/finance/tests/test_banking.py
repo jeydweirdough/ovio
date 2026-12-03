@@ -5,7 +5,7 @@ from datetime import date, timedelta
 
 from sqlalchemy import select
 
-from modules.finance.models import JournalEntry, JournalLine
+from modules.finance.data.models import JournalEntry, JournalLine
 from .test_invoices import TODAY, draft, issued, ready
 from .test_tax_api import REGISTRATION, ana, app, client  # noqa: F401 (fixtures)
 

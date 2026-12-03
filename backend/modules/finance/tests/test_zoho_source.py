@@ -2,9 +2,9 @@ from datetime import datetime, timezone
 from decimal import Decimal
 import pytest
 from sqlalchemy import select,func
-from modules.finance import zoho_connection as oauth
-from modules.finance.models import ZohoSourceDocument,SalesOrder,Invoice,JournalEntry,ZohoSourceRun
-from modules.finance.zoho_source import normalize,persist,capture,money
+from modules.finance.links.zoho import zoho_connection as oauth
+from modules.finance.data.models import ZohoSourceDocument,SalesOrder,Invoice,JournalEntry,ZohoSourceRun
+from modules.finance.links.zoho.zoho_source import normalize,persist,capture,money
 from .test_tax_api import app,client,ana,ben  # noqa: F401
 from .test_zoho_connection import configured,connect  # noqa: F401
 

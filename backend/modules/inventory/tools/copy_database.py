@@ -38,10 +38,10 @@ from sqlalchemy import MetaData, func, inspect, insert, select, text
 from sqlalchemy.engine import Engine, make_url
 
 from modules.inventory.config import API_DIR, DATA_DIR, get_settings
-from modules.inventory.db import make_engine
-from modules.inventory.migrate import VERSION_TABLE, upgrade
-from modules.inventory.tenants import create_postgres_database
-from modules.inventory.tenants import database_url, known_at
+from modules.inventory.data.db import make_engine
+from modules.inventory.data.migrate import VERSION_TABLE, upgrade
+from modules.inventory.data.tenants import create_postgres_database
+from modules.inventory.data.tenants import database_url, known_at
 
 KEEP_BACKUPS = 30
 CHUNK = 1000

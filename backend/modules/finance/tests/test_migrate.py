@@ -5,9 +5,9 @@ from alembic import command
 from sqlalchemy import create_engine, inspect, text
 
 from modules.finance.config import Settings
-from modules.finance.db import make_engine
+from modules.finance.data.db import make_engine
 from modules.finance.main import create_app
-from modules.finance.migrate import _config
+from modules.finance.data.migrate import _config
 
 OLD_USERS = (
     "CREATE TABLE users (id VARCHAR(36) PRIMARY KEY, email VARCHAR(254) UNIQUE, full_name VARCHAR(120), password_hash VARCHAR(255), "

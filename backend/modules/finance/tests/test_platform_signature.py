@@ -8,8 +8,9 @@ import httpx
 from pydantic import SecretStr
 from sqlalchemy import select
 
-from modules.finance import business_events, signatures
-from modules.finance.models import Signature, User
+from modules.finance.links import business_events
+from modules.finance.services import signatures
+from modules.finance.data.models import Signature, User
 from .test_tax_api import ana, app, client  # noqa: F401 (fixtures)
 
 

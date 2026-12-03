@@ -45,27 +45,49 @@ Ovio is **one backend** and **one app**:
   `/inventory`, `/finance`, `/admin`, `/pharmacy`, `/in-licensing`,
   `/regulatory`. So `/crm/customers` is the CRM's customers. `GET /health`
   says which modules started. One settings file, `backend/.env`.
-- **`ovio-app/frontend`**: one Next.js app with every module's screens,
+- **`frontend`**: one Next.js app with every module's screens,
   each under its path, on port **4301**. One Ovio sign-in (a Platform
   account) opens every module. See
-  [ovio-app/README.md](ovio-app/README.md).
+  [frontend/README.md](frontend/README.md).
 
 ```
 ovio/
-├── backend/                the one backend :8300 (uv run main.py)
-│   ├── main.py             starts every module, each under its path
-│   ├── pyproject.toml      one set of Python packages (uv.lock)
+├── backend/                     the one backend :8300 (uv run main.py)
+│   ├── main.py                  starts every module, each under its path
+│   ├── core/                    shared by every module: front door, in-process calls,
+│   │                            settings, the one session, request guard, passwords
 │   └── modules/
-│       ├── platform/       /platform      accounts, companies, roles, the Admin Console
-│       ├── crm/            /crm
-│       ├── inventory/      /inventory
-│       ├── finance/        /finance
-│       ├── pharmacy/       /pharmacy
-│       ├── in_licensing/   /in-licensing
-│       └── regulatory/     /regulatory
-├── ovio-app/        the one app :4301 (every module's screens)
-├── desktop/                the one app in a window of its own
-└── scripts/                run, set up, back up
+│       ├── platform/            /platform      accounts, companies, roles, the Admin Console
+│       ├── crm/                 /crm
+│       ├── inventory/           /inventory
+│       ├── finance/             /finance
+│       ├── pharmacy/            /pharmacy
+│       ├── in_licensing/        /in-licensing
+│       └── regulatory/          /regulatory
+├── frontend/                    the one app :4301 (every module's screens, Next.js)
+│   ├── app/                     the pages and routes (one folder per address)
+│   └── src/
+│       ├── kit/                 the shared kit every module draws with (UI, shell, lib)
+│       ├── ovio/                Ovio's own frame: sign-in, menu, account, Admin Console
+│       ├── components/ui/       the shadcn/ui building blocks
+│       └── modules/<module>/    each module's screens, components, actions and lib
+├── desktop/                     the one app in a window of its own
+├── docs/                        guides, plans, benchmarks, brand files, the system map
+└── scripts/                     run, set up, back up
+```
+
+Every module in `backend/modules/<module>/` has the same shape:
+
+```
+<module>/
+├── main.py, server.py, config.py   how it starts and its settings
+├── api/        the HTTP endpoints (one file per area), GraphQL, request-body helpers
+├── auth/       who is asking and what they may do: sessions, roles, permissions, passes
+├── data/       the database: tables (models.py), engine, numbering, recycle bin, audit log
+├── links/      talking to other modules and outside services: Platform, events, mail, Discord
+├── services/   the business rules
+├── migrations/ tools/ tests/
+└── README.md, API.md
 ```
 
 | Module | Screens in the one app | API in the backend |
@@ -149,7 +171,7 @@ by hand, copy them once:
 | Copy this… | …to this |
 |---|---|
 | `backend/.env.example` | `backend/.env` (the one backend, every module) |
-| `ovio-app/frontend/.env.example` | `ovio-app/frontend/.env.local` (the screens) |
+| `frontend/.env.example` | `frontend/.env.local` (the screens) |
 
 What each setting means is in [section 6](#6-settings-backendenv). You're
 ready. See [Run it](#5-run-it).
@@ -263,7 +285,7 @@ only redoes what changed.
 | Also | Does |
 |---|---|
 | `npm run backend` | The backend only (every module's API, port 8300) |
-| `npm run ovio-app` | The screens only (the backend must be running) |
+| `npm run frontend` | The screens only (the backend must be running) |
 | `npm run one -- --setup` / `npm run setup` | Gets everything ready, starts nothing |
 
 It needs only Node.js and uv (step 2): the root `package.json` has no
@@ -274,7 +296,7 @@ packages of its own to install.
 To try the one app the way it will be used on a PC, in a window of its own:
 
 ```
-npm run ovio-app:app
+npm run desktop
 ```
 
 It starts the backend and the screens, then opens them in a window (the first
@@ -296,8 +318,8 @@ Each module answers under its path: the CRM's API at
 `http://127.0.0.1:8300/crm/docs`, and so on for `/platform`, `/inventory`,
 `/finance`, `/admin`, `/pharmacy`, `/in-licensing` and `/regulatory`.
 
-The screens are the one app, in `ovio-app/frontend`; how to run it by
-hand is in [ovio-app/README.md](ovio-app/README.md).
+The screens are the one app, in `frontend`; how to run it by
+hand is in [frontend/README.md](frontend/README.md).
 
 ### Your first account
 
@@ -353,7 +375,7 @@ it online".
 | Coolify application | Base directory | Start | Port | Settings |
 |---|---|---|---|---|
 | Backend | `backend` | `uv run uvicorn main:app --host 0.0.0.0 --port 8300` | 8300 | `DATABASE_URL`, `BACKEND_URL` |
-| The one app | `ovio-app/frontend` | `npm run start` | 4301 | `BACKEND_URL`, `ONE_APP_URL` |
+| The one app | `frontend` | `npm run start` | 4301 | `BACKEND_URL`, `ONE_APP_URL` |
 
 - The backend's `BACKEND_URL` and the one app's `BACKEND_URL` are the
   backend's **internal** address (e.g. `http://10.0.1.1:8300`); only the one
@@ -391,7 +413,7 @@ another. Git never stores them:
 | File | Read by | Starts from |
 |---|---|---|
 | `backend/.env` | the backend (every module) | `backend/.env.example` |
-| `ovio-app/frontend/.env.local` | the screens (every module) | `ovio-app/frontend/.env.example` |
+| `frontend/.env.local` | the screens (every module) | `frontend/.env.example` |
 
 On your computer, **every setting has a default that works**, so the copied
 example files are enough. Change a setting only when you need what it does.
@@ -404,7 +426,7 @@ Variables**. Lists are written as JSON: `["a", "b"]`. Restart the backend (or
 `<MODULE>_<SETTING>` applies to one module and wins over it: `CRM_DATABASE_URL`,
 `FINANCE_INTEGRATION_KEYS`… The prefixes are `PLATFORM_`, `CRM_`,
 `INVENTORY_`, `FINANCE_`, `ADMIN_`, `PHARMACY_`, `IN_LICENSING_` and
-`REGULATORY_` (`backend/modules/module_settings.py`). Every module's settings
+`REGULATORY_` (`backend/core/module_settings.py`). Every module's settings
 are described in its own `backend/modules/<module>/.env.example`.
 
 ### The backend's main settings
@@ -452,7 +474,7 @@ turns the feature off; nothing breaks.
 
 ### Screens settings (the one app)
 
-`ovio-app/frontend/.env.local`. Only the one app's server talks to the
+`frontend/.env.local`. Only the one app's server talks to the
 backend; browsers never do.
 
 | Setting | Default | What it does |
@@ -460,8 +482,8 @@ backend; browsers never do.
 | `BACKEND_URL` | `http://127.0.0.1:8300` | The one backend: each module's API is `BACKEND_URL` + its path. Online, the backend's internal address. |
 | `ONE_APP_URL` | `http://localhost:4301` | The one app's own address, as the Platform knows it (online, `https://one.bishnoi.ai`; the backend's `ONE_APP_URL` must be the same). |
 
-The full list is in `ovio-app/frontend/.env.example`, and
-[ovio-app/README.md](ovio-app/README.md) explains it.
+The full list is in `frontend/.env.example`, and
+[frontend/README.md](frontend/README.md) explains it.
 ### Table prefixes
 
 Every table name starts with its module's prefix, so all the modules share one
@@ -478,7 +500,7 @@ database without clashing (**Check apps** checks it):
 
 ## 7. Benchmarks: what we build to
 
-Every app is built and reviewed against the [`benchmarks/`](benchmarks/README.md)
+Every app is built and reviewed against the [`docs/benchmarks/`](docs/benchmarks/README.md)
 folder. It says, feature by feature, **which product does it best**, where
 each of our apps stands today, and what we decided to do about it.
 
@@ -499,10 +521,10 @@ reference for what it does best:
 
 | File | What it's for |
 |---|---|
-| [benchmark-matrix.md](benchmarks/benchmark-matrix.md) | **The benchmark.** One row per capability: the reference product, "Ours today" per app, and the decision |
-| [patterns-to-adopt.md](benchmarks/patterns-to-adopt.md) | Patterns every app is built to, whichever app it is |
-| [decisions.md](benchmarks/decisions.md) | The product decisions the rows depend on |
-| [best-of-breed.md](benchmarks/best-of-breed.md) | Notes on what each benchmark does, and why it matters to us |
+| [benchmark-matrix.md](docs/benchmarks/benchmark-matrix.md) | **The benchmark.** One row per capability: the reference product, "Ours today" per app, and the decision |
+| [patterns-to-adopt.md](docs/benchmarks/patterns-to-adopt.md) | Patterns every app is built to, whichever app it is |
+| [decisions.md](docs/benchmarks/decisions.md) | The product decisions the rows depend on |
+| [best-of-breed.md](docs/benchmarks/best-of-breed.md) | Notes on what each benchmark does, and why it matters to us |
 
 Each row's decision is **ADOPT** (build it the benchmark's way), **ADAPT**
 (our own version; the row says why), **HAVE** (we already do it well
@@ -536,9 +558,9 @@ decision before building it).
 ### How to use it
 
 1. **Before you build a feature**, find its row in
-   [benchmark-matrix.md](benchmarks/benchmark-matrix.md). If it's `open`,
+   [benchmark-matrix.md](docs/benchmarks/benchmark-matrix.md). If it's `open`,
    get the decision first. If it's ADOPT or ADAPT, build it to the reference
-   and to [patterns-to-adopt.md](benchmarks/patterns-to-adopt.md).
+   and to [patterns-to-adopt.md](docs/benchmarks/patterns-to-adopt.md).
 2. **When you finish**, update the row's "Ours today" for your app in the
    same pull request.
 3. **No row for it?** Add one, with its reference product and "Ours today",
@@ -583,7 +605,7 @@ Then:
    `.github/workflows/check-apps.yml`.
 2. Add the module to `MODULES` in `backend/main.py`, with its path.
 3. Its screens go in the one app, under a path of their own (see
-   [ovio-app/README.md](ovio-app/README.md)).
+   [frontend/README.md](frontend/README.md)).
 
 ### Step 3: Commit and push your branch
 
@@ -634,7 +656,7 @@ Pushing doesn't deploy. Nothing goes online until someone deploys it by hand
    `main` and open a pull request back into `main`.
 5. **Don't create branches that start with `ovio-`.**
 6. **Build features to the benchmark.** Every app is measured against
-   [`benchmarks/`](benchmarks/README.md) ([section 7](#7-benchmarks-what-we-build-to)): find the feature's row in
+   [`docs/benchmarks/`](docs/benchmarks/README.md) ([section 7](#7-benchmarks-what-we-build-to)): find the feature's row in
    `benchmark-matrix.md` before you build it, follow `patterns-to-adopt.md`,
    and update the row's "Ours today" in the same pull request.
 

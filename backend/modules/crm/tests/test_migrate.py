@@ -7,7 +7,7 @@ from sqlalchemy import create_engine, text
 
 from modules.crm.config import Settings
 from modules.crm.main import create_app
-from modules.crm.models import User
+from modules.crm.data.models import User
 
 
 def test_a_database_from_before_administration_is_upgraded(tmp_path):
@@ -81,7 +81,7 @@ def test_three_roles_managers_become_team_leads(tmp_path):
     and Team Lead approves quotes."""
     from alembic import command
 
-    from modules.crm.migrate import _config
+    from modules.crm.data.migrate import _config
 
     engine = create_engine(f"sqlite:///{(tmp_path / 'old.db').as_posix()}")
     cfg = _config(engine)
@@ -107,8 +107,8 @@ def test_table_names_are_put_right_whatever_the_recorded_revision_says(tmp_path)
     from sqlalchemy import inspect
 
     from alembic import command
-    from modules.crm.migrate import VERSION_TABLE, _config, upgrade
-    from modules.crm.db import make_engine
+    from modules.crm.data.migrate import VERSION_TABLE, _config, upgrade
+    from modules.crm.data.db import make_engine
 
     engine = make_engine(f"sqlite:///{(tmp_path / 'mixed.db').as_posix()}")
     # Start with the actual historical schema. Labelling today's complete
@@ -127,7 +127,7 @@ def test_table_names_are_put_right_whatever_the_recorded_revision_says(tmp_path)
         # All the way to the newest migration.
         from alembic.script import ScriptDirectory
 
-        from modules.crm.migrate import _config
+        from modules.crm.data.migrate import _config
 
         head = ScriptDirectory.from_config(_config(engine)).get_current_head()
         assert db.execute(text(f"SELECT version_num FROM {VERSION_TABLE}")).scalar() == head
@@ -138,7 +138,7 @@ def test_an_older_copy_refuses_a_newer_database(tmp_path):
     updated must say so, not run on tables it doesn't know."""
     import pytest
 
-    from modules.crm.migrate import DatabaseTooNew
+    from modules.crm.data.migrate import DatabaseTooNew
 
     url = f"sqlite:///{(tmp_path / 'sales.db').as_posix()}"
     create_app(Settings(_env_file=None, allowed_hosts=["testserver"], database_url=url))

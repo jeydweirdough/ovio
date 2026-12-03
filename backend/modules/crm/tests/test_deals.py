@@ -300,7 +300,7 @@ def test_a_deal_fills_in_what_the_rep_doesnt_decide(client, crew):
 
 def test_how_likely_is_worked_out_from_the_record(client, crew, monkeypatch):
     """The stage's own with nothing to go by; higher for a rep who wins more than everyone."""
-    from modules.crm import likely as how
+    from modules.crm.services import likely as how
 
     stages = client.get("/deal-stages", headers=crew["ria"]).json()
     first = next(s for s in stages if s.get("outcome", "open") == "open")
@@ -316,7 +316,7 @@ def test_a_quote_made_for_a_deal_is_linked_into_the_document_chain(app, client, 
     """Feature plan step 9: the deal, then its quotes."""
     from sqlalchemy import select
 
-    from modules.crm.business_events import OutboxEvent
+    from modules.crm.links.business_events import OutboxEvent
     from modules.crm.tests.test_platform_roles import database
 
     acme = company(client, crew["ria"])

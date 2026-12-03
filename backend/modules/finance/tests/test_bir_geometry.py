@@ -1,4 +1,4 @@
-from modules.finance.bir_pdf import _header
+from modules.finance.services.bir.bir_pdf import _header
 
 class RecordingCanvas:
     def __init__(self): self.cells=[]

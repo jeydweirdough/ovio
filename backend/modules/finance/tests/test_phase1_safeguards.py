@@ -3,9 +3,9 @@ from datetime import date
 
 from sqlalchemy import BigInteger, select
 
-from modules.finance import bir_reports
-from modules.finance.ledger import Leg, post
-from modules.finance.models import Account, CompanyScopeReview, JournalEntry, LedgerSettings, Supplier
+from modules.finance.services.bir import bir_reports
+from modules.finance.services.ledger import Leg, post
+from modules.finance.data.models import Account, CompanyScopeReview, JournalEntry, LedgerSettings, Supplier
 from .test_tax_api import app, client, ana
 
 

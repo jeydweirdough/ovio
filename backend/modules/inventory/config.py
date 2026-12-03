@@ -7,7 +7,7 @@ from pathlib import Path
 from pydantic import SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from modules.module_settings import module_sources
+from core.module_settings import module_sources
 
 # This module's folder (backend/modules/<name>): its alembic.ini and migrations/.
 API_DIR = Path(__file__).resolve().parent

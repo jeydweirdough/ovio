@@ -38,10 +38,10 @@ from sqlalchemy import MetaData, func, inspect, insert, select, text
 from sqlalchemy.engine import Engine, make_url
 
 from modules.crm.config import API_DIR, DATA_DIR, get_settings
-from modules.crm.db import make_engine
-from modules.crm.migrate import VERSION_TABLE, upgrade
-from modules.crm.tenants import create_postgres_database
-from modules.crm.tenants import database_url, known_at
+from modules.crm.data.db import make_engine
+from modules.crm.data.migrate import VERSION_TABLE, upgrade
+from modules.crm.data.tenants import create_postgres_database
+from modules.crm.data.tenants import database_url, known_at
 
 KEEP_BACKUPS = 30
 CHUNK = 1000

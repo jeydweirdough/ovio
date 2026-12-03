@@ -2,8 +2,8 @@
 delivery, the order shows the invoice's amounts and state, nothing on it can drift from the invoice, a void clears
 it until the reissue, and the reports count the invoice's figures."""
 
-from modules.inventory.models import SalesOrder
-from modules.inventory.sales import invoice_out, status_label
+from modules.inventory.data.models import SalesOrder
+from modules.inventory.services.sales import invoice_out, status_label
 from modules.inventory.tests.test_platform_roles import database, note
 from modules.inventory.tests.test_platform_sign_in import linked  # noqa: F401 (fixture)
 from modules.inventory.tests.test_shipping import a_delivery

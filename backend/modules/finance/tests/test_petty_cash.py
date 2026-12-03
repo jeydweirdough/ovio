@@ -5,9 +5,9 @@ and its receipts in the BIR purchase lists like bill lines."""
 import base64
 from datetime import date
 
-from modules.finance import bir_reports as bir
-from modules.finance.bir_readiness import readiness
-from modules.finance.models import Account, JournalEntry
+from modules.finance.services.bir import bir_reports as bir
+from modules.finance.services.bir.bir_readiness import readiness
+from modules.finance.data.models import Account, JournalEntry
 from zoneinfo import ZoneInfo
 
 from .test_dashboard import VIEW, person

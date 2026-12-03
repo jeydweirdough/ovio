@@ -2,7 +2,7 @@
 
 import pytest
 
-from modules.crm import mail
+from modules.crm.links import mail
 from modules.crm.tests.test_customers import company, crew  # noqa: F401  (crew is a fixture)
 from modules.crm.tests.test_quotes import catalogue, ids, line, save  # noqa: F401  (fixtures)
 
@@ -64,7 +64,7 @@ def test_nothing_is_sent_while_email_is_off(app, client, crew, ids, outbox):
 
 def test_with_nothing_set_here_the_platforms_email_service_sends_it(app, client, crew, ids, monkeypatch):
     """Email sending is set on the platform (the company's Brevo login and SMTP key), not on this server."""
-    from modules.crm import connections
+    from modules.crm.links import connections
 
     app.state.settings.email_enabled = False
     brevo = {"host": "smtp-relay.brevo.com", "port": "587", "username": "a1@smtp-brevo.com", "password": "xsmtpsib-k", "from_email": "crm@getmeds.ph"}

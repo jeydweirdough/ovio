@@ -10,7 +10,7 @@ import urllib.error
 
 import pytest
 
-from modules.finance import crm
+from modules.finance.links import crm
 from modules.finance.config import Settings
 
 from .test_funds import KEY, approved, categories, release, spend

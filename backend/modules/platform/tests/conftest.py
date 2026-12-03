@@ -11,14 +11,14 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
-from modules.platform import monitor
+from modules.platform.services import monitor
 from modules.platform.config import Settings
-from modules.platform.db import make_engine
+from modules.platform.data.db import make_engine
 from modules.platform.main import create_app
-from modules.platform.models import User
-from modules.platform.routers.auth import attempts
-from modules.platform.security import hash_password
-from modules.platform.traffic import traffic
+from modules.platform.data.models import User
+from modules.platform.api.auth import attempts
+from core.security import hash_password
+from modules.platform.services.traffic import traffic
 
 PASSWORD = "correct horse battery"
 

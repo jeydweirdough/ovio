@@ -48,7 +48,7 @@ def make_backup(file_path):
 
 def get_password_hash():
     # Precomputed scrypt hash for 'demo1234' compatible with app.security
-    from modules.crm.security import hash_password
+    from core.security import hash_password
     return hash_password(DEFAULT_PASSWORD)
 
 # Canonical mapping from structure names / aliases to primary email

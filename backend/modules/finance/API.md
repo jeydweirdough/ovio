@@ -1,7 +1,7 @@
 # Ovio Finance — API
 
 The Finance app's own backend. It is a module of the one backend (`backend/main.py`), under `/finance`; its screens are in the one app
-(`ovio-app/frontend`, at `/finance`).
+(`frontend`, at `/finance`).
 
 It has **its own sign-in**. Accounts live in this app's own database, and an
 account here signs in to this app only.
@@ -73,7 +73,7 @@ Port: none of its own: it answers under its path in the one backend (port 8300),
 
 ## Tax
 
-Finance owns tax for every Ovio app (benchmarks/decisions.md, D8): quotes,
+Finance owns tax for every Ovio app (docs/benchmarks/decisions.md, D8): quotes,
 pharmacy sales and invoices are all taxed by the rules here.
 
 | Path | What it's for |

@@ -5,9 +5,9 @@ from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
 from sqlalchemy import create_engine, inspect, text
 
-from modules.platform.db import Base, make_engine
-from modules.platform.migrate import VERSION_TABLE, upgrade
-from modules.platform import models  # noqa: F401  (registers the tables)
+from modules.platform.data.db import Base, make_engine
+from modules.platform.data.migrate import VERSION_TABLE, upgrade
+from modules.platform.data import models# noqa: F401  (registers the tables)
 
 
 def test_migrations_match_the_models(tmp_path):

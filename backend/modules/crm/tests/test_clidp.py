@@ -5,8 +5,8 @@ from datetime import date, timedelta
 
 from sqlalchemy import select
 
-from modules.crm import clidp
-from modules.crm.models import Company, Product, Team, User
+from modules.crm.services import clidp
+from modules.crm.data.models import Company, Product, Team, User
 from modules.crm.tests.test_customers import company, crew  # noqa: F401 (crew is a fixture)
 from modules.crm.tests.test_quotes import catalogue, ids, line, preview  # noqa: F401 (fixtures)
 

@@ -1,4 +1,4 @@
-from modules.finance.models import CompanyScopeReview, CompanyReviewBatch, CompanyReviewRow
+from modules.finance.data.models import CompanyScopeReview, CompanyReviewBatch, CompanyReviewRow
 from .test_tax_api import app, client, ana  # noqa: F401
 from .test_payables import supplier, bill
 

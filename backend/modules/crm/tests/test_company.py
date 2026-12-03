@@ -9,7 +9,7 @@ import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from modules.crm import company
+from modules.crm.auth import company
 from modules.crm.tests.conftest import PASSWORD, sign_in as password_sign_in
 
 KEY = Ed25519PrivateKey.generate()
@@ -143,7 +143,7 @@ def test_a_paused_company_is_told_until_when(client, platform):
 
 
 def keep(app, token, at):
-    from modules.crm import platform_connect
+    from modules.crm.links import platform_connect
 
     platform_connect.write_value(app.state.settings, "company_pass:getmeds", json.dumps({"pass": token, "at": at}))
     company.forget()

@@ -5,12 +5,12 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
-from modules.crm import inventory
+from modules.crm.links import inventory
 from modules.crm.config import Settings
 from modules.crm.main import create_app
-from modules.crm.models import SalesSettings, User
-from modules.crm.routers.auth import attempts
-from modules.crm.security import hash_password
+from modules.crm.data.models import SalesSettings, User
+from modules.crm.api.auth import attempts
+from core.security import hash_password
 from modules.crm.tests.conftest import PASSWORD, bearer, fresh_database, role_id, sign_in
 
 
@@ -95,7 +95,7 @@ def test_a_product_made_here_first_is_matched_by_code(client, ana, fake, app):
         db.get(SalesSettings, 1).inventory_synced_at = None
         db.commit()
     # Made before the link (no Inventory then): the sync takes it over, not a copy.
-    from modules.crm.models import Product
+    from modules.crm.data.models import Product
 
     with app.state.sessions() as db:
         db.add(Product(code="GLV-M", name="Gloves (old name)"))
@@ -113,7 +113,7 @@ def test_inventorys_fields_are_changed_there(app, client, ana, fake):
     assert r.status_code == 422 and "Inventory" in r.text
     # Inventory owns identity fields; SRP is curated by Finance/administrators.
     # Exercise the restriction with an ordinary editor, not the administrator.
-    from modules.crm.models import Role, RolePermission
+    from modules.crm.data.models import Role, RolePermission
     with app.state.sessions() as db:
         editor_role = Role(name="Catalogue editor", scope="all",
                            grants=[RolePermission(permission="products.edit")])
@@ -183,7 +183,7 @@ def test_the_cpr_comes_over_and_says_where_it_stands(client, ana, fake):
 
 
 def test_an_item_saved_in_inventory_shows_at_once_not_after_the_refresh(client, ana, fake, app):
-    from modules.crm.business_events import HANDLERS
+    from modules.crm.links.business_events import HANDLERS
 
     products(client, ana)
     fake.products = fake.products + [item("NEW-2", "Cotton balls", 5000)]

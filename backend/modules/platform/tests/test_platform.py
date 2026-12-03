@@ -1,7 +1,7 @@
 """Companies, applications, users and their access, support, incidents,
 monitoring, communications, settings and the dashboard."""
 
-from modules.platform import monitor
+from modules.platform.services import monitor
 from modules.platform.tests.conftest import app_id, make_company
 
 
@@ -207,7 +207,7 @@ def test_ticket_lifecycle(client, ana, ben):
 def test_overdue_follows_the_response_targets(client, ana):
     r = client.post("/platform/tickets", json={"kind": "bug", "title": "Broken", "severity": "critical", "reporterName": "Mo"}, headers=ana)
     assert r.json()["ticket"]["isOverdue"] is False
-    from modules.platform.models import Ticket
+    from modules.platform.data.models import Ticket
     from datetime import UTC, datetime, timedelta
 
     with client.app.state.sessions() as db:

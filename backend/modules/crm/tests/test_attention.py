@@ -5,7 +5,7 @@ from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy import select
 
-from modules.crm.models import Company, Quote, User
+from modules.crm.data.models import Company, Quote, User
 from modules.crm.tests.test_customers import activity, company, crew  # noqa: F401 (crew is a fixture)
 
 
@@ -71,7 +71,7 @@ def test_a_quote_waiting_too_long(app, client, crew):
 
 def test_a_call_planned_with_its_objective_and_products(app, client, crew):
     with app.state.sessions() as db:
-        from modules.crm.models import Product
+        from modules.crm.data.models import Product
 
         db.add_all([Product(code="ONC-1", name="Onco One"), Product(code="ONC-2", name="Onco Two")])
         db.commit()

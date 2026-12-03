@@ -22,14 +22,14 @@ import pytest
 from sqlalchemy import select, text
 from sqlalchemy.engine import make_url
 
-from modules.finance import ledger
+from modules.finance.services import ledger
 from modules.finance.config import Settings
-from modules.finance.db import make_engine
+from modules.finance.data.db import make_engine
 from modules.finance.main import create_app
-from modules.finance.models import JournalEntry, User
-from modules.finance.routers import invoices, vouchers
-from modules.finance.routers.auth import attempts
-from modules.finance.security import hash_password
+from modules.finance.data.models import JournalEntry, User
+from modules.finance.api import invoices, vouchers
+from modules.finance.api.auth import attempts
+from core.security import hash_password
 
 from .test_auth import PASSWORD
 from .test_invoices import issued, ready

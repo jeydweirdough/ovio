@@ -16,11 +16,11 @@ import sys
 
 from sqlalchemy import func, select
 
-from modules.finance.audit import audit
+from modules.finance.data.audit import audit
 from modules.finance.config import get_settings
-from modules.finance.db import make_engine, make_sessions
-from modules.finance.migrate import upgrade
-from modules.finance.models import Account, Supplier
+from modules.finance.data.db import make_engine, make_sessions
+from modules.finance.data.migrate import upgrade
+from modules.finance.data.models import Account, Supplier
 
 WHO = "Zoho vendors import"
 

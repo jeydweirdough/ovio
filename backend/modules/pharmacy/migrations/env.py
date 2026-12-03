@@ -4,10 +4,10 @@ from alembic import context
 from sqlalchemy import engine_from_config, pool
 
 from modules.pharmacy.config import get_settings
-from modules.pharmacy.db import Base
-from modules.pharmacy.migrate import VERSION_TABLE
-from modules.pharmacy import models  # noqa: F401  (registers the tables)
-from modules.pharmacy import recycle_bin  # noqa: F401  (its table too)
+from modules.pharmacy.data.db import Base
+from modules.pharmacy.data.migrate import VERSION_TABLE
+from modules.pharmacy.data import models# noqa: F401  (registers the tables)
+from modules.pharmacy.data import recycle_bin# noqa: F401  (its table too)
 
 config = context.config
 if not config.get_main_option("sqlalchemy.url"):

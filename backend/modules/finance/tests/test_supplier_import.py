@@ -2,7 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 from sqlalchemy import func, select
-from modules.finance.models import Account, Bill, PaymentVoucher, JournalEntry
+from modules.finance.data.models import Account, Bill, PaymentVoucher, JournalEntry
 from .test_dashboard import VIEW, person
 from .test_payables import account, supplier
 from .test_tax_api import app, ana, ben, client  # noqa: F401

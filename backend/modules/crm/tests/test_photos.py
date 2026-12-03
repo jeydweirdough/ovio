@@ -49,7 +49,7 @@ def test_deleting_a_visit_takes_its_photos(client, field, app):  # noqa: F811
     v = visit(client, field["fay"], doctor(client, field, "Dr. Lim", "fay"))
     shot = upload(client, field["fay"], v["id"]).json()
     assert client.delete(f"/visits/{v['id']}", headers=field["lia"]).status_code == 204
-    from modules.crm.models import Photo
+    from modules.crm.data.models import Photo
     with app.state.sessions() as db:
         assert db.get(Photo, shot["id"]) is None
 

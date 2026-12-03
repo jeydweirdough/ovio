@@ -6,7 +6,8 @@ import httpx
 import pytest
 from pydantic import SecretStr
 
-from modules.crm import company, connections, platform_links
+from modules.crm.auth import company
+from modules.crm.links import connections, platform_links
 from modules.crm.tests.test_company import PUBLIC, Answer, company_pass
 
 ZOHO = {"data_centre": "com", "organization_id": "123", "client_id": "1000.ABC", "client_secret": "zoho-secret-value", "refresh_token": "rt"}

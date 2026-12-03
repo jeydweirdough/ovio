@@ -4,8 +4,8 @@ last signer, or rejects it with the note. While connected, only an administrator
 
 from sqlalchemy import select
 
-from modules.inventory.models import Role, RolePermission, SalesOrder
-from modules.inventory.routers import sales as sales_routes
+from modules.inventory.data.models import Role, RolePermission, SalesOrder
+from modules.inventory.api import sales as sales_routes
 from modules.inventory.tests.conftest import Api, receive
 from modules.inventory.tests.test_platform_roles import database, note
 from modules.inventory.tests.test_platform_sign_in import linked  # noqa: F401 (fixture)
@@ -94,7 +94,7 @@ def test_an_order_from_a_quote_carries_its_quote_rx_and_letter(app, client, ana,
 
 
 def test_a_waiting_adjustment_goes_on_a_slip_and_is_posted_as_its_signer(app, client, people, ana, world, linked, monkeypatch):  # noqa: F811
-    from modules.inventory.routers import adjustments
+    from modules.inventory.api import adjustments
 
     wes = Api(client, people["wes"])
     receive(ana, world["mnl"], [{"productId": world["gloves"], "quantity": 10}])

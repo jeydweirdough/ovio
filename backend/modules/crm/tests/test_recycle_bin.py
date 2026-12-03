@@ -3,7 +3,7 @@ the bin with what belongs only to them, restores them as they were, and erases t
 
 from datetime import UTC, datetime, timedelta
 
-from modules.crm.recycle_bin import BinEntry
+from modules.crm.data.recycle_bin import BinEntry
 from modules.crm.tests.test_customers import activity, company, contact
 
 

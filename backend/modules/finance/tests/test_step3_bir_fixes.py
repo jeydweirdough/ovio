@@ -1,5 +1,5 @@
 """Step 3 BIR fixes: calendar-quarter enforcement on withholding returns and CSV exports for statements."""
-from modules.finance.models import TaxProfile
+from modules.finance.data.models import TaxProfile
 from .test_tax_api import app, client, ana
 
 

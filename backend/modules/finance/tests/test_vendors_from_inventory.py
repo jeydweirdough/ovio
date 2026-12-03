@@ -1,8 +1,8 @@
 """Finance's suppliers are Inventory's vendors: linked once, kept in step, never typed twice (2026-11-24)."""
 from sqlalchemy import func, select
 
-from modules.finance.models import CompanyScopeReview, Supplier
-from modules.finance.vendors import saved
+from modules.finance.data.models import CompanyScopeReview, Supplier
+from modules.finance.services.vendors import saved
 from .test_tax_api import app, client, ana  # noqa: F401
 from .test_payables import supplier
 

@@ -28,7 +28,7 @@ def upgrade() -> None:
             sa.CheckConstraint("source IN ('chart', 'added')", name="nbpl_watcher_source"),
         )
         op.create_index("ix_nbpl_watchers_watcher_id", "nbpl_watchers", ["watcher_id"])
-    from modules.platform import watchers
+    from modules.platform.services import watchers
 
     watchers.record(bind.execute)
 

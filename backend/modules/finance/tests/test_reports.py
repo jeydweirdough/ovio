@@ -93,7 +93,7 @@ def test_only_assets_and_liabilities_are_current_or_long_term(client, ana):  # n
 def test_an_invoice_books_its_cost_of_goods_sold_from_inventory(client, ana, monkeypatch):  # noqa: F811
     """Feature plan step 3 (2026-10-28): issuing books what the goods cost (Inventory's cost by item
     code) in the same entry as the sale, a void reverses both, and the margin reports read it."""
-    from modules.finance import inventory
+    from modules.finance.links import inventory
 
     from .test_invoices import draft
     from .test_ledger import balances

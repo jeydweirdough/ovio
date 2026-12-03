@@ -3,10 +3,10 @@ import pytest
 from sqlalchemy import select,func
 from fastapi import HTTPException
 from modules.inventory.main import create_app
-from modules.inventory.models import User,Role,Movement
-from modules.inventory.security import hash_password
-from modules.inventory.business_events import OutboxEvent
-from modules.inventory.purchase_handoff import ReceiptHandoff,accept_status,protect
+from modules.inventory.data.models import User,Role,Movement
+from core.security import hash_password
+from modules.inventory.links.business_events import OutboxEvent
+from modules.inventory.services.purchase_handoff import ReceiptHandoff,accept_status,protect
 from .conftest import settings_for,PEOPLE,PASSWORD,receive,level
 
 
@@ -87,7 +87,7 @@ def test_export_actual_receipt_contract(app,ana,world,tmp_path):
 def test_finance_reply_matches_the_inventory_contract(tmp_path):
     import os,json
     from pathlib import Path
-    from modules.inventory.purchase_handoff import Reply,fingerprint
+    from modules.inventory.services.purchase_handoff import Reply,fingerprint
     directory=os.environ.get('PURCHASE_CONTRACT_DIR')
     if not directory:pytest.skip('Run the explicit cross-app contract rehearsal to supply both saved messages.')
     source=json.loads((Path(directory)/'inventory-evidence.json').read_text(encoding='utf-8'))

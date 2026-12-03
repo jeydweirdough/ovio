@@ -5,8 +5,8 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from modules.crm.models import Role, RolePermission, Team, User
-from modules.crm.security import hash_password
+from modules.crm.data.models import Role, RolePermission, Team, User
+from core.security import hash_password
 from modules.crm.tests.conftest import PASSWORD, bearer, role_id, sign_in
 
 

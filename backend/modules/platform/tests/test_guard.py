@@ -7,7 +7,7 @@ from fastapi import FastAPI, Request
 from fastapi.testclient import TestClient
 from sqlalchemy.exc import OperationalError
 
-from modules.platform.guard import install
+from core.guard import install
 
 
 @pytest.fixture
@@ -96,7 +96,7 @@ def _app(monkeypatch, **env):
 
     @app.get("/thing")
     def thing(request: Request) -> dict:
-        from modules.platform.guard import address_of
+        from core.guard import address_of
 
         return {"address": address_of(request)}
 
@@ -140,7 +140,7 @@ def test_signing_in_has_a_tighter_limit_per_address(monkeypatch):
 
 def test_calls_between_modules_are_not_counted(monkeypatch):
     app = _app(monkeypatch, RATE_LIMIT_ANONYMOUS_PER_MINUTE="1")
-    # What modules/inprocess.py sets on a call from another module; outside requests never carry it (modules/dispatch.py).
+    # What core/inprocess.py sets on a call from another module; outside requests never carry it (core/dispatch.py).
     marked = TestClient(app, client=("10.0.1.5", 5000))
     original = app.build_middleware_stack
 

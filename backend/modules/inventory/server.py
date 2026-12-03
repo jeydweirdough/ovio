@@ -26,7 +26,7 @@ log = logging.getLogger("inventory.server")
 
 
 def _diagnose(error: Exception) -> dict:
-    from modules.inventory.migrate import DatabaseTooNew
+    from modules.inventory.data.migrate import DatabaseTooNew
 
     if isinstance(error, DatabaseTooNew):
         return {"problem": "version", "check": ["Ovio.exe"],

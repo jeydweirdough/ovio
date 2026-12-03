@@ -5,19 +5,19 @@ from pathlib import Path
 import json
 import os
 from modules.finance.config import Settings
-from modules.finance.db import make_engine, make_sessions
-from modules.finance.migrate import upgrade
-from modules.finance.models import utcnow
-from modules.finance.zoho_probe import ZohoReader, ProbeStopped
-from modules.finance.zoho_source import capture, persist
-from modules.finance import zoho_connection as oauth
+from modules.finance.data.db import make_engine, make_sessions
+from modules.finance.data.migrate import upgrade
+from modules.finance.data.models import utcnow
+from modules.finance.links.zoho.zoho_probe import ZohoReader, ProbeStopped
+from modules.finance.links.zoho.zoho_source import capture, persist
+from modules.finance.links.zoho import zoho_connection as oauth
 
 
 @contextmanager
 def sync_lock(settings):
     _,_,token_path=oauth.configuration(settings)
     if token_path is None:
-        from modules.finance.zoho_runtime import worker
+        from modules.finance.links.zoho.zoho_runtime import worker
         selected=(oauth.saved_record(settings).get('connection') or {}).get('organization')
         if not selected:
             raise ProbeStopped('Connect to Zoho and confirm the organisation first.')

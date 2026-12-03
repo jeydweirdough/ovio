@@ -4,8 +4,8 @@ sign-in, two-step sign-in with an authenticator app, and people imported from a 
 
 import time
 
-from modules.platform import sign_in
-from modules.platform.models import Account, SignInLink
+from modules.platform.auth import sign_in
+from modules.platform.data.models import Account, SignInLink
 from modules.platform.tests.test_company_access import getmeds, modules  # noqa: F401 (fixtures)
 
 
@@ -149,7 +149,7 @@ def test_two_step_is_optional_by_default_and_suggested_to_administrators(app, cl
 def test_the_set_up_page_is_offered_and_needs_no_second_password_right_after_signing_in(client, getmeds, monkeypatch):
     from datetime import timedelta
 
-    from modules.platform.routers import identity
+    from modules.platform.api import identity
     h = getmeds["jade"]["h"]
     assert "qr" in client.post("/identity/two-step/start", json={}, headers=h).json()
     assert client.post("/identity/two-step/start", json={"password": "wrong"}, headers=h).status_code == 422  # one given is still checked

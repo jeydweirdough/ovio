@@ -7,7 +7,7 @@ from fastapi import FastAPI, Request
 from fastapi.testclient import TestClient
 from sqlalchemy.exc import OperationalError
 
-from modules.finance.guard import install
+from core.guard import install
 
 
 @pytest.fixture

@@ -3,7 +3,7 @@ screenshot they were logged with, shown to whoever can see the email."""
 
 from datetime import UTC, datetime
 
-from modules.crm.models import Activity, StoredFile, User
+from modules.crm.data.models import Activity, StoredFile, User
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
 

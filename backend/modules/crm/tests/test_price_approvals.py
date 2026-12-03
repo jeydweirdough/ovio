@@ -66,7 +66,7 @@ def test_only_finance_decides_prices(client, finance):
 
 
 def _decided(client, batch: str, decision: str, note: str | None = None, event_id: str = "ev-price-1"):
-    """The Platform's approval.decided for a price change, as modules/platform/approvals.py sends it."""
+    """The Platform's approval.decided for a price change, as modules/platform/services/approvals.py sends it."""
     from modules.crm.tests.test_platform_roles import note as signed
 
     event = {"id": event_id, "kind": "approval.decided", "source": "platform", "occurredAt": "2026-11-18T00:00:00+00:00", "data": {
@@ -79,8 +79,8 @@ def _decided(client, batch: str, decision: str, note: str | None = None, event_i
 def test_on_ovio_a_managers_price_needs_finance_and_its_slip(app, client, crew, ids, finance, monkeypatch, linked):  # noqa: F811
     from sqlalchemy import select
 
-    from modules.crm import price_slips
-    from modules.crm.business_events import OutboxEvent
+    from modules.crm.services import price_slips
+    from modules.crm.links.business_events import OutboxEvent
     from modules.crm.tests.test_platform_roles import database
 
     monkeypatch.setattr(price_slips, "connected", lambda: True)

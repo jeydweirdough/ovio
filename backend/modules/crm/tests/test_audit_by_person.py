@@ -2,7 +2,7 @@
 
 from sqlalchemy import select
 
-from modules.crm.models import AuditEntry, User
+from modules.crm.data.models import AuditEntry, User
 from modules.crm.tests.conftest import bearer, sign_in
 
 

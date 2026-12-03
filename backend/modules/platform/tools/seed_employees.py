@@ -35,15 +35,16 @@ from sqlalchemy import func, select
 
 from datetime import UTC, datetime
 
-from modules.platform import access_roles, email_rules, org_push, passwords
-from modules.platform.accounts import account_of
-from modules.platform.audit import audit
+from modules.platform.auth import access_roles, email_rules, passwords
+from modules.platform.links import org_push
+from modules.platform.auth.accounts import account_of
+from modules.platform.data.audit import audit
 from modules.platform.config import get_settings
-from modules.platform.db import make_engine, make_sessions
-from modules.platform.migrate import upgrade
-from modules.platform import unit_heads
-from modules.platform.models import AccessRole, Company, Identity, Unit
-from modules.platform.security import check_password_rules, hash_password
+from modules.platform.data.db import make_engine, make_sessions
+from modules.platform.data.migrate import upgrade
+from modules.platform.services import unit_heads
+from modules.platform.data.models import AccessRole, Company, Identity, Unit
+from core.security import check_password_rules, hash_password
 
 TOOL = "employee seed tool"
 KINDS = {"department", "division", "team"}

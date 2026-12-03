@@ -8,8 +8,8 @@ from fastapi.testclient import TestClient
 
 from modules.platform.config import Settings
 from modules.platform.main import create_app
-from modules.platform.models import Announcement, User
-from modules.platform.security import hash_password
+from modules.platform.data.models import Announcement, User
+from core.security import hash_password
 from modules.platform.tests.conftest import PASSWORD, fresh_database
 from modules.platform.tests.fake_discord import FakeDiscord
 

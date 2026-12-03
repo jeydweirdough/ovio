@@ -6,8 +6,8 @@ from fastapi.testclient import TestClient
 
 from modules.crm.config import Settings
 from modules.crm.main import create_app
-from modules.crm.models import User
-from modules.crm.security import hash_password
+from modules.crm.data.models import User
+from core.security import hash_password
 from modules.crm.tests.conftest import PASSWORD, bearer, fresh_database, role_id, sign_in
 from modules.crm.tests.fake_discord import CHANNEL, FakeDiscord
 

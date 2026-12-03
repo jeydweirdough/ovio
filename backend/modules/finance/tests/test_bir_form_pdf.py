@@ -7,10 +7,10 @@ import csv,json
 import pytest
 from pypdf import PdfReader
 from sqlalchemy import select,func
-from modules.finance.bir_form_2550q import build_draft
-from modules.finance.bir_pdf import render_draft
-from modules.finance.models import TaxProfile, JournalEntry, Invoice, ImportMatch
-from modules.finance.ledger import settings as posting_settings
+from modules.finance.services.bir.bir_form_2550q import build_draft
+from modules.finance.services.bir.bir_pdf import render_draft
+from modules.finance.data.models import TaxProfile, JournalEntry, Invoice, ImportMatch
+from modules.finance.services.ledger import settings as posting_settings
 from .test_concurrent_saves import app
 from .test_tax_api import ana,client
 from .test_fictional_import_pack import PACK, test_exported_fictional_pack_matches_independent_answers as rehearse_pack

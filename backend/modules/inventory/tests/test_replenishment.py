@@ -30,7 +30,7 @@ def test_what_to_order_and_the_drafts_it_makes(ana, world):
 def test_the_settings_and_the_nightly_run(app, ana, world):
     s = ana.put("/inventory/replenishment/settings", {"safetyDays": 5, "defaultLeadDays": 10, "historyDays": 30, "automatic": True})
     assert s["automatic"] and s["safetyDays"] == 5
-    from modules.inventory.replenishment import nightly
+    from modules.inventory.services.replenishment import nightly
     from modules.inventory.tests.test_platform_roles import database
 
     with database(app)() as db:

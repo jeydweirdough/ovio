@@ -15,7 +15,7 @@ from datetime import UTC, datetime
 import sqlalchemy as sa
 from alembic import op
 
-from modules.inventory.permissions import ADMINISTRATOR, STARTING_ROLES, WAREHOUSE
+from modules.inventory.auth.permissions import ADMINISTRATOR, STARTING_ROLES, WAREHOUSE
 
 
 revision = '0001'

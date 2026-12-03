@@ -16,8 +16,8 @@ from sqlalchemy import create_engine, event, text
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.pool import QueuePool
 
-from modules.finance import db as app_db
-from modules.finance.postgres_driver import python_engine
+from modules.finance.data import db as app_db
+from modules.finance.data.postgres_driver import python_engine
 from modules.finance.tools import sync_zoho_month
 
 POSTGRES_ADMIN = os.environ.get("FINANCE_TEST_POSTGRES_ADMIN_URL")

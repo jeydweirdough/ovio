@@ -6,7 +6,7 @@ This folder is the In-Licensing API. It has no screens yet.
 
 | | |
 |---|---|
-| Screens | In the one app (`ovio-app/`): `/in-licensing` shows "Coming soon" |
+| Screens | In the one app (`frontend/`): `/in-licensing` shows "Coming soon" |
 | API | `backend/modules/in_licensing` · http://127.0.0.1:8300/in-licensing (docs at `/in-licensing/docs`) |
 
 ## Run it
@@ -69,7 +69,7 @@ Want a branch for a change? Branch from `main`, but never name it `ovio-…`.
 
 ## Put it online
 
-It goes online with the one backend: on the office Coolify server, **Redeploy** the backend application (every module at once), then the one app (`ovio-app/frontend`) if its screens changed.
+It goes online with the one backend: on the office Coolify server, **Redeploy** the backend application (every module at once), then the one app (`frontend`) if its screens changed.
 
 Pushing doesn't deploy; nothing goes online until you deploy it yourself (MAINTAINING.md has the steps).
 
@@ -81,6 +81,6 @@ Pushing doesn't deploy; nothing goes online until you deploy it yourself (MAINTA
 ## More
 
 - [API.md](API.md): how this module's API works
-- [The one app's README](../../../ovio-app/README.md): the screens for every module
+- [The one app's README](../../../frontend/README.md): the screens for every module
 - [The repo's main README](../../../README.md): every app, and how to set them up
 - [Benchmarks](../../../benchmarks/README.md): what every feature is measured against

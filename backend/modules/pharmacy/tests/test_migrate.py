@@ -8,7 +8,7 @@ from sqlalchemy import create_engine, text
 
 from modules.pharmacy.config import Settings
 from modules.pharmacy.main import create_app
-from modules.pharmacy.models import User
+from modules.pharmacy.data.models import User
 
 
 def test_an_orbit_pharmacy_database_is_carried_over(tmp_path):

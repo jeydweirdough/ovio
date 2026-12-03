@@ -5,7 +5,7 @@ nothing paid twice; whoever prepared it may release it; Malou voids. Made-up dat
 
 import pytest
 
-from modules.finance.routers.vouchers import in_words
+from modules.finance.api.vouchers import in_words
 
 from .test_dashboard import VIEW, person
 from .test_ledger import balances

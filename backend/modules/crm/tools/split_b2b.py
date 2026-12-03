@@ -28,11 +28,11 @@ import sys
 from sqlalchemy import inspect, select, text
 from sqlalchemy.orm import Session
 
-from modules.crm.audit import audit
-from modules.crm.db import make_engine, make_sessions
-from modules.crm.migrate import upgrade
-from modules.crm.models import CustomerType, FormField, FormSection, Team, TeamPriceType, User, UserTeam
-from modules.crm.tenants import for_tool
+from modules.crm.data.audit import audit
+from modules.crm.data.db import make_engine, make_sessions
+from modules.crm.data.migrate import upgrade
+from modules.crm.data.models import CustomerType, FormField, FormSection, Team, TeamPriceType, User, UserTeam
+from modules.crm.data.tenants import for_tool
 
 TOOL = "split B2B tool"
 OLD, NBD, CRR = "B2B", "B2B NBD", "B2B CRR"

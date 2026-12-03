@@ -8,10 +8,10 @@
 import argparse
 import json
 
-from modules.platform import events
+from modules.platform.links import events
 from modules.platform.config import get_settings
-from modules.platform.db import make_engine, make_sessions
-from modules.platform.migrate import upgrade
+from modules.platform.data.db import make_engine, make_sessions
+from modules.platform.data.migrate import upgrade
 
 
 def main() -> int:

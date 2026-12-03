@@ -2,8 +2,8 @@
 
 from sqlalchemy import select
 
-from modules.platform import access_roles
-from modules.platform.models import AccessRole, Company, Identity
+from modules.platform.auth import access_roles
+from modules.platform.data.models import AccessRole, Company, Identity
 from modules.platform.tools.align_access import level_of, plan
 from modules.platform.tests.test_company_access import getmeds, modules  # noqa: F401 (fixtures)
 from modules.platform.tests.test_unit_heads import unit

@@ -186,7 +186,7 @@ def test_seed_inventory_and_crm_idempotent(tmp_path):
 
 
 def test_tenant_postgres_url_resolution():
-    from modules.inventory.tenants import database_url
+    from modules.inventory.data.tenants import database_url
 
     base_url = "postgresql://postgres:secret@localhost:5432/bishnoione"
     tenant_url = database_url(base_url, "getmeds")

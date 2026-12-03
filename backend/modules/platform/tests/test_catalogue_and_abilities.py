@@ -1,7 +1,7 @@
 """Abilities (feature plan step 6): roles are copied from Ovio's job roles and adjusted in plain
 words, and their permissions follow. The app catalogue's on/off switches were removed on 2026-11-17."""
 
-from modules.platform import abilities as ab
+from modules.platform.auth import abilities as ab
 from modules.platform.tests.test_company_access import getmeds, modules  # noqa: F401 (fixtures)
 from modules.platform.tests.test_identity import claims_of
 

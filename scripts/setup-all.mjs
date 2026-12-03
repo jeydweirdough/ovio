@@ -5,7 +5,7 @@
  *
  *   - backend/.env from backend/.env.example, and the backend's Python environment
  *     (backend/.venv, `uv sync`): the one backend, every module's API;
- *   - ovio-app/frontend/.env.local from its .env.example, and its packages
+ *   - frontend/.env.local from its .env.example, and its packages
  *     (`npm install`): the one app, every module's screens.
  *
  * scripts/run-one.mjs calls the same steps before it starts anything.
@@ -19,7 +19,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 export const BACKEND = join(ROOT, "backend");
-export const FRONTEND = join(ROOT, "ovio-app", "frontend");
+export const FRONTEND = join(ROOT, "frontend");
 export const DESKTOP = join(ROOT, "desktop");
 export const WINDOWS = process.platform === "win32";
 const COLOR = process.stdout.isTTY && !process.env.NO_COLOR;
@@ -71,7 +71,7 @@ export function prepare({ backend = true, web = true, desktop = false } = {}) {
     step(existsSync(join(BACKEND, ".venv")) ? "Checking the backend's Python environment (.venv)" : "Making the backend's Python environment (.venv)", "uv", ["sync"], BACKEND);
   }
   if (web) {
-    copyExample(FRONTEND, ".env.example", ".env.local", "ovio-app/frontend");
+    copyExample(FRONTEND, ".env.example", ".env.local", "frontend");
     packages(FRONTEND, "Installing the one app's packages (npm install)");
   }
   if (desktop) packages(DESKTOP, "Installing the desktop window's packages (npm install)");

@@ -1,7 +1,7 @@
 """The API's build, for the sidebar's version line: Vercel's commit when it's
 given, and on every page's frame."""
 
-from modules.finance import build
+from modules.finance.services import build
 
 from .test_tax_api import app, ana, client  # noqa: F401 (fixtures)
 

@@ -2,7 +2,7 @@
 
 from sqlalchemy import select
 
-from modules.inventory.models import AuditEntry, User
+from modules.inventory.data.models import AuditEntry, User
 from modules.inventory.tests.conftest import bearer, sign_in
 
 

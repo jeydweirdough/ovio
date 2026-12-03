@@ -1,7 +1,7 @@
 """A division's customers shown to other divisions, or kept to itself
 (app/routers/sharing.py): set by the administrator, or the division's manager."""
 
-from modules.crm.models import Team, User
+from modules.crm.data.models import Team, User
 from modules.crm.tests.test_customers import company, crew  # noqa: F401 (crew is a fixture)
 
 

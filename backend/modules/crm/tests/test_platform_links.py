@@ -6,7 +6,8 @@ import httpx
 import pytest
 from pydantic import SecretStr
 
-from modules.crm import company, platform_links
+from modules.crm.auth import company
+from modules.crm.links import platform_links
 from modules.crm.tests.test_company import PUBLIC, Answer, company_pass
 
 LINKS = {

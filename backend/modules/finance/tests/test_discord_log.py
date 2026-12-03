@@ -6,8 +6,8 @@ from fastapi.testclient import TestClient
 
 from modules.finance.config import Settings
 from modules.finance.main import create_app
-from modules.finance.models import User
-from modules.finance.security import hash_password
+from modules.finance.data.models import User
+from core.security import hash_password
 
 from .fake_discord import CHANNEL, FakeDiscord
 from .test_auth import PASSWORD, bearer, sign_in

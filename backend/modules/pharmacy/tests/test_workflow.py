@@ -9,7 +9,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from modules.pharmacy.models import CHECK_KEYS, Batch
+from modules.pharmacy.data.models import CHECK_KEYS, Batch
 
 ALL_TICKED = {k: True for k in CHECK_KEYS}
 TODAY = date.today()

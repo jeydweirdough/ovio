@@ -10,12 +10,12 @@ import argparse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from modules.crm import business_events
+from modules.crm.links import business_events
 from modules.crm.config import get_settings
-from modules.crm.db import make_engine
-from modules.crm.migrate import upgrade
-from modules.crm.models import Deal, Quote
-from modules.crm.tenants import database_url
+from modules.crm.data.db import make_engine
+from modules.crm.data.migrate import upgrade
+from modules.crm.data.models import Deal, Quote
+from modules.crm.data.tenants import database_url
 
 
 def main() -> int:

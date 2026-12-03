@@ -6,8 +6,8 @@ from fastapi.testclient import TestClient
 
 from modules.pharmacy.config import Settings
 from modules.pharmacy.main import create_app
-from modules.pharmacy.models import SignInSession, User
-from modules.pharmacy.security import hash_password
+from modules.pharmacy.data.models import SignInSession, User
+from core.security import hash_password
 
 from .conftest import PASSWORD, bearer, sign_in
 
@@ -91,7 +91,7 @@ def test_tokens_are_not_stored(client, app):
 
 
 def test_demo_accounts_list_only_what_exists_here(client, app):
-    from modules.pharmacy.demo import DEMO_ACCOUNTS, DEMO_PASSWORD
+    from modules.pharmacy.data.demo import DEMO_ACCOUNTS, DEMO_PASSWORD
 
     from .conftest import role_id
 

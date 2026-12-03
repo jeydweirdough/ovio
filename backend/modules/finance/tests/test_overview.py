@@ -8,10 +8,10 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
-from modules.finance import overview as ov
-from modules.finance.bir_reports import quarter
-from modules.finance.models import ExpenseCategory, FundExpense, FundRequest, ZohoSourceDocument
-from modules.finance.permissions import ALL_PERMISSIONS, PER_PERSON
+from modules.finance.services import overview as ov
+from modules.finance.services.bir.bir_reports import quarter
+from modules.finance.data.models import ExpenseCategory, FundExpense, FundRequest, ZohoSourceDocument
+from modules.finance.auth.permissions import ALL_PERMISSIONS, PER_PERSON
 
 from .test_dashboard import VIEW, person
 from .test_invoices import issued, ready
@@ -147,7 +147,7 @@ def test_a_waiting_or_rejected_entry_changes_no_figure(client, ana, ben):
 
 
 def test_reading_overview_cannot_approve_or_reopen_a_closed_period(app, client, ana, ben):
-    from modules.finance.models import JournalEntry, LedgerSettings
+    from modules.finance.data.models import JournalEntry, LedgerSettings
 
     viewer = everyone(client, ana, "Reads the closed period")
     on = (TODAY - timedelta(days=1)).isoformat()
@@ -378,8 +378,8 @@ def test_nothing_recorded_is_a_page_of_zeros(client, ana):
 
 def test_books_by_source_fit_a_card_and_lose_nothing(app, client, ana):
     """Six kinds of entry: the smallest join "Other sources", typed by hand always shows, the total stays whole."""
-    from modules.finance.ledger import Leg, post
-    from modules.finance.models import Account
+    from modules.finance.services.ledger import Leg, post
+    from modules.finance.data.models import Account
 
     who = person(client, ana, "Reads the journal", ["journal.view"])
     with app.state.sessions() as db:
@@ -414,7 +414,7 @@ def test_zoho_copies_are_counted_apart_and_only_when_connected(app, client, ana,
     # Not connected here: said plainly, no figures.
     assert see(client, who)["cards"]["zoho"] == {"available": False}
     assert see(client, who)["cards"]["due"]["available"] is False
-    monkeypatch.setattr("modules.finance.zoho_source.organization", lambda settings: "org-1")
+    monkeypatch.setattr("modules.finance.links.zoho.zoho_source.organization", lambda settings: "org-1")
     last_week, tomorrow = (TODAY - timedelta(days=7)).isoformat(), (TODAY + timedelta(days=1)).isoformat()
     with app.state.sessions() as db:
         zoho_invoice(db, "1", "2mg", ON, tomorrow, 100_000)
@@ -466,7 +466,7 @@ def test_every_link_goes_to_a_real_page(client, ana, team):
 
 
 def test_the_bank_is_a_money_account_the_cash_picture_reads(app, client, ana):
-    from modules.finance.money_accounts import money_account_ids
+    from modules.finance.services.money_accounts import money_account_ids
 
     with app.state.sessions() as db:
         assert account(client, ana, "1010") in money_account_ids(db)

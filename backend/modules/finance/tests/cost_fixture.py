@@ -1,5 +1,5 @@
 """Explicit fictional Inventory/account evidence for tests that issue coded products."""
-from modules.finance import inventory
+from modules.finance.links import inventory
 
 def known_product_cost(client,who,monkeypatch):
     have={a['code']:a['id'] for a in client.get('/finance/ledger/accounts',headers=who).json()['items']}

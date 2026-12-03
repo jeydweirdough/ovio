@@ -10,11 +10,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from modules.in_licensing.config import Settings, get_settings
-from modules.in_licensing.db import make_engine, make_sessions
-from modules.in_licensing.discord import log_requests, logs_for
-from modules.in_licensing.migrate import upgrade
-from modules.in_licensing.routers import auth, licensing
-from modules.in_licensing.guard import install as install_guard
+from modules.in_licensing.data.db import make_engine, make_sessions
+from modules.in_licensing.links.discord import log_requests, logs_for
+from modules.in_licensing.data.migrate import upgrade
+from modules.in_licensing.api import auth, licensing
+from core.guard import install as install_guard
 
 # Every response is someone's data: never cached, never framed, never sniffed.
 SECURITY_HEADERS = {

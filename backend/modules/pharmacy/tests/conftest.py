@@ -8,11 +8,11 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select, text
 
 from modules.pharmacy.config import Settings
-from modules.pharmacy.db import make_engine
+from modules.pharmacy.data.db import make_engine
 from modules.pharmacy.main import create_app
-from modules.pharmacy.models import Role, User
-from modules.pharmacy.routers.auth import attempts
-from modules.pharmacy.security import hash_password
+from modules.pharmacy.data.models import Role, User
+from modules.pharmacy.api.auth import attempts
+from core.security import hash_password
 
 PASSWORD = "correct horse battery"
 

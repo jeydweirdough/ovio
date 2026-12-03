@@ -3,11 +3,11 @@
 The money side of a quote.
 
 This folder is the Finance module of Ovio's one backend (`backend/`), under
-`/finance`. Its screens are in the one app, `ovio-app/`, with every other module's.
+`/finance`. Its screens are in the one app, `frontend/`, with every other module's.
 
 | | |
 |---|---|
-| Screens | In the one app (`ovio-app/`) · http://localhost:4301, at `/finance` |
+| Screens | In the one app (`frontend/`) · http://localhost:4301, at `/finance` |
 | API | `backend/modules/finance` · http://127.0.0.1:8300/finance (docs at `/finance/docs`) |
 
 ## Run it
@@ -26,7 +26,7 @@ To run only Finance and its sign-in/screens, use three terminals at the repo roo
 ```
 npm.cmd run ovio-platform
 npm.cmd run ovio-finance
-npm.cmd run ovio-app
+npm.cmd run frontend
 ```
 
 Check for already-running services before starting another copy. The Platform
@@ -35,8 +35,8 @@ handles sign-in; the Finance command alone starts only its API.
 Learning and review:
 - [Offline learning guide](../docs/finance-learning-guide.html): input lifecycles,
   section interactions, examples and report sources (local 0.4.16).
-- [Finance team guide](FINANCE-GUIDE.md): procedures and setup.
-- [Handover](FINANCE-HANDOVER.md): architecture and dated implementation status.
+- [Finance team guide](docs/FINANCE-GUIDE.md): procedures and setup.
+- [Handover](docs/FINANCE-HANDOVER.md): architecture and dated implementation status.
 
 The Payables screens are in the one app, including current accounts payable
 aging at `/finance/bills/aging`. Its balances are current-day balances, not
@@ -92,7 +92,7 @@ Want a branch for a change? Branch from `main`, but never name it `ovio-…`.
 
 ## Put it online
 
-It goes online with the one backend: on the office Coolify server, **Redeploy** the backend application (every module at once), then the one app (`ovio-app/frontend`) if its screens changed.
+It goes online with the one backend: on the office Coolify server, **Redeploy** the backend application (every module at once), then the one app (`frontend`) if its screens changed.
 
 Pushing doesn't deploy; nothing goes online until you deploy it yourself (MAINTAINING.md has the steps).
 
@@ -104,6 +104,6 @@ Pushing doesn't deploy; nothing goes online until you deploy it yourself (MAINTA
 ## More
 
 - [API.md](API.md): how this module's API works
-- [The one app's README](../../../ovio-app/README.md): the screens for every module
+- [The one app's README](../../../frontend/README.md): the screens for every module
 - [The repo's main README](../../../README.md): every app, and how to set them up
 - [Benchmarks](../../../benchmarks/README.md): what every feature is measured against

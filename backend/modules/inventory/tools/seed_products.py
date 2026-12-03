@@ -604,8 +604,8 @@ def seed_crm_sqlite(db_path: Path | str, products: list[dict], apply: bool = Fal
 
 def seed_inventory_postgres(db_url: str, db_label: str, products: list[dict], apply: bool = False) -> dict:
     import psycopg
-    from modules.inventory.db import make_engine
-    from modules.inventory.migrate import upgrade
+    from modules.inventory.data.db import make_engine
+    from modules.inventory.data.migrate import upgrade
 
     # 0. Ensure schema migrations are up to date on this database
     engine = make_engine(db_url)
@@ -828,7 +828,7 @@ def main() -> int:
 
     target_db = args.database_url or os.environ.get("DATABASE_URL")
     if target_db:
-        from modules.inventory.tenants import clean, create_postgres_database, database_url
+        from modules.inventory.data.tenants import clean, create_postgres_database, database_url
         from sqlalchemy.engine import make_url
 
         company = clean(args.company) or "getmeds"

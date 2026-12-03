@@ -3,7 +3,7 @@ import json
 from dotenv import dotenv_values
 from sqlalchemy import inspect, text
 from modules.finance.config import BACKEND_DIR
-from modules.finance.db import make_engine
+from modules.finance.data.db import make_engine
 
 
 def main():

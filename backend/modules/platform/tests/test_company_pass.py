@@ -2,7 +2,7 @@
 company is registered here, active, and may use it. Signed, so the
 application can trust it with the platform's public key alone."""
 
-from modules.platform import passes
+from modules.platform.auth import passes
 from modules.platform.config import get_settings
 from modules.platform.tests.conftest import make_company
 from modules.platform.tests.test_identity import claims_of

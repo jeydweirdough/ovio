@@ -2,7 +2,7 @@ from copy import deepcopy
 from io import BytesIO
 import pytest
 from pypdf import PdfReader
-from modules.finance.bir_form_2307 import prepare,render
+from modules.finance.services.bir.bir_form_2307 import prepare,render
 
 
 def report():

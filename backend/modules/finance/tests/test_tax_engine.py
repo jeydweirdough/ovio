@@ -5,8 +5,8 @@ from datetime import date
 
 import pytest
 
-from modules.finance.tax.engine import LineIn, SaleIn, TaxError, compute
-from modules.finance.tax.packs import ph
+from modules.finance.services.tax.engine import LineIn, SaleIn, TaxError, compute
+from modules.finance.services.tax.packs import ph
 
 TODAY = date(2026, 9, 25)
 

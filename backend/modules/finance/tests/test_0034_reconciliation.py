@@ -13,8 +13,8 @@ import pytest
 import sqlalchemy as sa
 from sqlalchemy import text
 from modules.finance.config import API_DIR
-from modules.finance.db import make_engine
-from modules.finance.migrate import _config, upgrade
+from modules.finance.data.db import make_engine
+from modules.finance.data.migrate import _config, upgrade
 
 def newest() -> str:
     """The newest revision, whatever it is now (as test_migrate.py compares)."""

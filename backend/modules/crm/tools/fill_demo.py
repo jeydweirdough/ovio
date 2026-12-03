@@ -27,13 +27,13 @@ from datetime import UTC, date, datetime, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from modules.crm.audit import audit
+from modules.crm.data.audit import audit
 from modules.crm.config import get_settings
-from modules.crm.db import make_engine, make_sessions
-from modules.crm.migrate import upgrade
-from modules.crm.models import Activity, Company, Contact, CustomerType, Deal, DealStage, Product, Quote, SignInSession, User, Visit
-from modules.crm.security import new_token, token_hash
-from modules.crm.tenants import for_tool
+from modules.crm.data.db import make_engine, make_sessions
+from modules.crm.data.migrate import upgrade
+from modules.crm.data.models import Activity, Company, Contact, CustomerType, Deal, DealStage, Product, Quote, SignInSession, User, Visit
+from core.security import new_token, token_hash
+from modules.crm.data.tenants import for_tool
 
 TOOL = "fill demo tool"
 SAMPLE = "Sample data (fill_demo): remove with modules.crm.tools.fill_demo --remove."
@@ -312,7 +312,7 @@ def quote_history(company: str, db: Session, rnd: random.Random, customers: list
     from fastapi.testclient import TestClient
 
     from modules.crm.main import create_app
-    from modules.crm.routers.quotes import next_number
+    from modules.crm.api.quotes import next_number
 
     ids = [c.id for c in customers]
     for q in db.scalars(select(Quote).where(Quote.company_id.in_(ids))):

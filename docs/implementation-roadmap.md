@@ -112,7 +112,7 @@ Each phase is shippable alone. Effort: S ≤ 2 days, M ≤ 1 week, L > 1 week (o
 | P4-03 | Follow-up flag after 7 days pending, on the agent's dashboard (pending actions live on dashboards) | assistance, CRM home | — | S |
 | P4-04 | DOT measured from visits (Tier 1 doctors with 4 visits in the month ÷ Tier 1 doctors) instead of manual entry | new measure | business OK to automate | S |
 
-### Phase 5: Reports (shared report kit, `src/platform/reports/`)
+### Phase 5: Reports (shared report kit, `src/kit/reports/`)
 
 Scorecard history by person and team; band distribution by month; who has no sales; PAP pipeline (filed, pending > 7 days, approved, denied); coverage by tier and zone; credit queue ageing and holds; NBD (new vs reactivated); CRR cohort; DSO by customer. Each is a report in the CRM's registry (same contract as Inventory's) with drill-down to records. Effort M per group of three.
 

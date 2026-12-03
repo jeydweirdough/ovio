@@ -2,8 +2,9 @@
 
 from sqlalchemy import select
 
-from modules.platform import org_push, watchers
-from modules.platform.models import Company, Identity, Watcher
+from modules.platform.links import org_push
+from modules.platform.services import watchers
+from modules.platform.data.models import Company, Identity, Watcher
 from modules.platform.tests.test_company_access import getmeds, modules  # noqa: F401 (fixtures)
 from modules.platform.tests.test_unit_heads import unit
 

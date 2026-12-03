@@ -7,7 +7,7 @@ import json
 import pytest
 from pydantic import ValidationError
 
-from modules.finance import crm
+from modules.finance.links import crm
 from modules.finance.config import Settings
 
 LINKED = {"_env_file": None, "allowed_hosts": ["testserver"], "crm_api_url": "https://crm.example.com", "crm_api_key": "k" * 32}

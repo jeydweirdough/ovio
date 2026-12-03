@@ -20,11 +20,11 @@ from datetime import UTC, datetime
 from sqlalchemy import func, select
 
 from modules.finance.config import get_settings
-from modules.finance.db import make_engine, make_sessions
-from modules.finance.migrate import upgrade
-from modules.finance.demo import DEMO_ACCOUNTS, DEMO_PASSWORD
-from modules.finance.models import User
-from modules.finance.security import check_password_rules, hash_password
+from modules.finance.data.db import make_engine, make_sessions
+from modules.finance.data.migrate import upgrade
+from modules.finance.data.demo import DEMO_ACCOUNTS, DEMO_PASSWORD
+from modules.finance.data.models import User
+from core.security import check_password_rules, hash_password
 
 
 def ask_password() -> str:

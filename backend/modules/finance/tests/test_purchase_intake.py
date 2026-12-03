@@ -3,8 +3,8 @@ import uuid
 import pytest
 from sqlalchemy import select,func
 from fastapi import HTTPException
-from modules.finance.models import Bill,JournalEntry,CompanyScopeReview
-from modules.finance.purchase_intake import PurchaseIntake,PurchaseAllocation,receive,protect_bill
+from modules.finance.data.models import Bill,JournalEntry,CompanyScopeReview
+from modules.finance.services.purchase_intake import PurchaseIntake,PurchaseAllocation,receive,protect_bill
 from .test_tax_api import app,client,ana
 from .test_payables import supplier,account
 
@@ -111,7 +111,7 @@ def test_missing_invoice_and_forged_line_or_company_cannot_prepare(app,client,an
 
 
 def test_source_bill_keeps_independent_approval_and_signed_evidence(app,client,ana):
-    from modules.finance.routers.payables import bill_content
+    from modules.finance.api.payables import bill_content
     item,s=linked(app,client,ana,intake(app,client,ana));body=request(client,ana,item,s)
     b=client.post('/finance/purchase-intakes/prepare',headers=ana,json=body).json()
     with app.state.sessions() as db:assert bill_content(db.get(Bill,b['id']))['purchaseEvidence'][0]['quantity']==60
@@ -156,7 +156,7 @@ def test_signed_inventory_event_persists_held_evidence_and_rejects_wrong_source(
 def test_prepare_from_the_inventory_emitted_contract(app,client,ana,tmp_path):
     import os,json
     from pathlib import Path
-    from modules.finance.business_events import OutboxEvent
+    from modules.finance.links.business_events import OutboxEvent
     folder=os.environ.get('PURCHASE_CONTRACT_DIR')
     data=json.loads((Path(folder)/'inventory-evidence.json').read_text(encoding='utf-8')) if folder else evidence()
     item,s=linked(app,client,ana,intake(app,client,ana,data));body=request(client,ana,item,s,50)

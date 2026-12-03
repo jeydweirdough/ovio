@@ -1,6 +1,6 @@
 """Possible duplicates, merging them, and saying two are different."""
 
-from modules.crm.models import Balance
+from modules.crm.data.models import Balance
 from modules.crm.tests.test_customers import activity, company, contact, crew  # noqa: F401  (crew is a fixture)
 
 
@@ -105,7 +105,7 @@ def test_finance_finds_a_merged_customer_under_the_kept_one(app, client, crew):
     keep = company(client, lia, "Mercury Drug")["id"]
     other = company(client, lia, "Mercury Drug", allowDuplicate=True)["id"]
     assert merge(client, lia, keep, other).status_code == 200
-    from modules.crm.routers.integration import read_customer
+    from modules.crm.api.integration import read_customer
 
     with app.state.sessions() as db:
         assert read_customer("finance", db, other)["id"] == keep

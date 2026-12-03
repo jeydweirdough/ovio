@@ -1,7 +1,7 @@
 """Reports to and assistant to (2026-11-03): links between people, checked, told to the apps, filled from the chart."""
 
-from modules.platform import org_push
-from modules.platform.models import Company, Identity
+from modules.platform.links import org_push
+from modules.platform.data.models import Company, Identity
 from modules.platform.tools.reporting_links import derive
 from modules.platform.tests.test_company_access import getmeds, modules  # noqa: F401 (fixtures)
 

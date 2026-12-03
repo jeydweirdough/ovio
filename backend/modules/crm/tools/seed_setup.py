@@ -34,9 +34,9 @@ from sqlalchemy import Date as SqlDate
 from sqlalchemy.orm import Session
 
 from modules.crm.config import get_settings
-from modules.crm import models  # noqa: F401  (puts every table into Base.metadata)
-from modules.crm.db import Base, make_engine
-from modules.crm.tenants import database_url
+from modules.crm.data import models# noqa: F401  (puts every table into Base.metadata)
+from modules.crm.data.db import Base, make_engine
+from modules.crm.data.tenants import database_url
 
 TOOL = "set-up seed tool"
 # Written to the file in this order; added in this order, so what a row points at is there first.
@@ -271,7 +271,7 @@ def main() -> int:
         for n in notes:
             print(f"  - {n}")
         if args.apply:
-            from modules.crm.audit import audit
+            from modules.crm.data.audit import audit
 
             audit(db, TOOL, "setup.seeded", fields=[f"{p.get('added', 0)} {n}" for n, p in said.items() if p.get("added")])
             db.commit()

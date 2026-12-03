@@ -5,7 +5,7 @@ the roles, signed, and each sign-in pass carries the person's role."""
 import httpx
 import pytest
 
-from modules.platform import access_roles
+from modules.platform.auth import access_roles
 from modules.platform.tests.conftest import app_id, make_company
 from modules.platform.tests.test_identity import claims_of
 
@@ -138,7 +138,7 @@ def test_giving_a_role_tells_every_module_signed(client, getmeds, modules):
 
 
 def test_signed_role_messages_keep_person_details_with_their_module(client, getmeds, modules):
-    from modules.platform.models import Identity
+    from modules.platform.data.models import Identity
 
     with client.app.state.sessions() as db:
         rio = db.get(Identity, getmeds["rio"]["id"])
@@ -351,8 +351,8 @@ def test_deleting_a_person_puts_them_in_the_recycle_bin_and_restore_brings_them_
 
 
 def test_each_apps_details_about_a_person_are_kept_here_and_sent(client, getmeds):
-    from modules.platform import access_roles
-    from modules.platform.models import Application, Company
+    from modules.platform.auth import access_roles
+    from modules.platform.data.models import Application, Company
 
     h, jade = getmeds["owner"]["h"], getmeds["jade"]
     r = client.patch(f"/identity/access/people/{jade['id']}", json={"appDetails": {"crm": {"employeeId": "GM-0042"}, "pharmacy": {"licenseNo": "PRC-77"}}}, headers=h)
@@ -367,7 +367,7 @@ def test_each_apps_details_about_a_person_are_kept_here_and_sent(client, getmeds
     with app_.state.sessions() as db:
         company = db.get(Company, getmeds["company"]["id"])
         crm = db.query(Application).filter(Application.key == "crm").one()
-        from modules.platform.passes import public_key  # noqa: F401  (signing works in tests)
+        from modules.platform.auth.passes import public_key  # noqa: F401  (signing works in tests)
         token = access_roles.roles_note(db, app_.state.settings, company, crm)
     import base64, json
     claims = json.loads(base64.urlsafe_b64decode(token.split(".")[1] + "=="))
@@ -376,7 +376,7 @@ def test_each_apps_details_about_a_person_are_kept_here_and_sent(client, getmeds
 
 
 def test_only_someone_in_the_recycle_bin_can_be_deleted_permanently(app, client, getmeds):
-    from modules.platform.models import Account, Identity
+    from modules.platform.data.models import Account, Identity
     h, jade = getmeds["owner"]["h"], getmeds["jade"]
     erase = f"/identity/access/people/{jade['id']}/erase"
     assert client.post(erase, json={"email": "jade@getmeds.test"}, headers=h).status_code == 409  # not in the bin yet

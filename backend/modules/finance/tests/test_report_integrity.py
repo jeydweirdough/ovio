@@ -5,10 +5,10 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 import pytest
 from fastapi import HTTPException
-from modules.finance.db import Base
-from modules.finance.models import FundRequest, FundExpense, ExpenseCategory
-from modules.finance.routers import reports, invoices
-from modules.finance import inventory
+from modules.finance.data.db import Base
+from modules.finance.data.models import FundRequest, FundExpense, ExpenseCategory
+from modules.finance.api import reports, invoices
+from modules.finance.links import inventory
 
 def test_unchecked_liquidation_does_not_appear_as_recognized_expense():
     engine=create_engine('sqlite://');Base.metadata.create_all(engine)

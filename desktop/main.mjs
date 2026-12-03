@@ -1,4 +1,4 @@
-// Ovio in a window of its own: `npm run ovio-app:app`.
+// Ovio in a window of its own: `npm run desktop`.
 //
 // scripts/run-one.mjs starts the one backend and the one app's screens, then this,
 // which waits for the backend and the screens to answer and opens them. Each app is a program of its own:

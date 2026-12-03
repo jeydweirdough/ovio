@@ -3,7 +3,7 @@ locations) are changed only by the company's administrators (2026-10-31). Standa
 
 from sqlalchemy import select
 
-from modules.inventory.models import Role, RolePermission
+from modules.inventory.data.models import Role, RolePermission
 from modules.inventory.tests.test_company import platform  # noqa: F401 (fixture: a stand-in Platform)
 
 

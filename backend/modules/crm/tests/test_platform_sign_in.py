@@ -10,7 +10,7 @@ import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from modules.crm.models import User
+from modules.crm.data.models import User
 
 KEY = Ed25519PrivateKey.generate()
 PUBLIC = base64.b64encode(KEY.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)).decode()
@@ -135,7 +135,7 @@ def test_the_pass_names_the_company(client, linked):
 def test_the_pass_and_the_platform_must_agree_on_the_company(app, client, linked, monkeypatch):
     """With the platform checking companies, a pass whose company isn't the one
     the platform has under that name is refused."""
-    from modules.crm import company
+    from modules.crm.auth import company
     from modules.crm.tests.test_company import Answer, company_pass
 
     company.forget()
@@ -153,7 +153,7 @@ def test_the_platforms_key_is_fetched_from_the_platform(app, client, monkeypatch
     """No PLATFORM_PUBLIC_KEY on the server: the CRM asks the platform for it, and again when it's replaced."""
     import httpx
 
-    from modules.crm import company, platform_pass
+    from modules.crm.auth import company, platform_pass
     from modules.crm.tests.test_company import Answer, company_pass
 
     platform_pass.forget_key()

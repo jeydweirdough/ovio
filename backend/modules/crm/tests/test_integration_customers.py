@@ -15,8 +15,8 @@ KEY = "finance-key-that-is-long-enough-1234"
 def client(tmp_path):
     from sqlalchemy import select
 
-    from modules.crm.models import Role, User
-    from modules.crm.security import hash_password
+    from modules.crm.data.models import Role, User
+    from core.security import hash_password
 
     settings = Settings(_env_file=None, allowed_hosts=["testserver"], database_url=fresh_database(tmp_path), files_dir=tmp_path / "files", integration_keys=[f"finance:{KEY}"])
     app = create_app(settings)

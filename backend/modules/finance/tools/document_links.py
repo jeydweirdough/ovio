@@ -10,11 +10,11 @@ import argparse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from modules.finance import business_events
+from modules.finance.links import business_events
 from modules.finance.config import get_settings
-from modules.finance.db import make_engine
-from modules.finance.migrate import upgrade
-from modules.finance.models import Invoice
+from modules.finance.data.db import make_engine
+from modules.finance.data.migrate import upgrade
+from modules.finance.data.models import Invoice
 
 
 def main() -> int:

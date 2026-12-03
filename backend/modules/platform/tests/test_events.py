@@ -6,8 +6,8 @@ from datetime import UTC, datetime, timedelta
 import httpx
 import pytest
 
-from modules.platform import events
-from modules.platform.models import EventDelivery
+from modules.platform.links import events
+from modules.platform.data.models import EventDelivery
 from modules.platform.tests.conftest import app_id, make_company
 from modules.platform.tests.test_identity import claims_of
 

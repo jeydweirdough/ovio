@@ -6,7 +6,7 @@ from alembic import command
 from alembic.operations import Operations
 from alembic.migration import MigrationContext
 from sqlalchemy import create_engine,text
-from modules.inventory import migrate
+from modules.inventory.data import migrate
 from modules.inventory.config import API_DIR
 
 def old_branch(tmp_path):

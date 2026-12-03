@@ -2,9 +2,9 @@
 
 from sqlalchemy import select
 
-from modules.crm.access import access_of
-from modules.crm.models import Company, Team, User
-from modules.crm.scope import reachable_people, reaches, within
+from modules.crm.auth.access import access_of
+from modules.crm.data.models import Company, Team, User
+from modules.crm.auth.scope import reachable_people, reaches, within
 from modules.crm.tests.conftest import role_id
 
 

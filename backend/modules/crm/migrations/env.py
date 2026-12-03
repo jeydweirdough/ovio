@@ -4,10 +4,10 @@ from alembic import context
 from sqlalchemy import engine_from_config, pool
 
 from modules.crm.config import get_settings
-from modules.crm.db import Base
-from modules.crm.migrate import VERSION_TABLE
-from modules.crm import models  # noqa: F401  (registers the tables)
-from modules.crm import recycle_bin  # noqa: F401  (its table too)
+from modules.crm.data.db import Base
+from modules.crm.data.migrate import VERSION_TABLE
+from modules.crm.data import models# noqa: F401  (registers the tables)
+from modules.crm.data import recycle_bin# noqa: F401  (its table too)
 
 config = context.config
 if not config.get_main_option("sqlalchemy.url"):

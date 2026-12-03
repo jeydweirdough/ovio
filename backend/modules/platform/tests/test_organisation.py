@@ -3,7 +3,7 @@ units, branches, where people sit; the applications are sent it, and each pass c
 
 import pytest
 
-from modules.platform import org_push
+from modules.platform.links import org_push
 from modules.platform.tests.test_company_access import getmeds, modules  # noqa: F401 (fixtures)
 from modules.platform.tests.test_identity import claims_of
 
@@ -76,7 +76,7 @@ def test_placement_names_the_manager_above_a_unit_head(app, client, getmeds):
     top = client.post("/identity/organisation/units", json={"kind": "division", "name": "B2B", "managerId": getmeds["owner"]["id"]}, headers=h).json()["unit"]
     team = client.post("/identity/organisation/units", json={"kind": "team", "name": "NBD", "parentId": top["id"], "managerId": getmeds["rio"]["id"]}, headers=h).json()["unit"]
     client.put(f"/identity/organisation/people/{getmeds['rio']['id']}", json={"mainUnitId": team["id"]}, headers=h)
-    from modules.platform.models import Identity
+    from modules.platform.data.models import Identity
 
     with app.state.sessions() as db:
         rio = db.get(Identity, getmeds["rio"]["id"])

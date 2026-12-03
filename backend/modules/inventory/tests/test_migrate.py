@@ -6,7 +6,7 @@ from sqlalchemy import create_engine, text
 
 from modules.inventory.config import Settings
 from modules.inventory.main import create_app
-from modules.inventory.migrate import DatabaseTooNew
+from modules.inventory.data.migrate import DatabaseTooNew
 
 
 def test_an_older_copy_refuses_a_newer_database(tmp_path):

@@ -7,8 +7,8 @@ import pytest
 from cryptography.fernet import Fernet
 from pydantic import SecretStr
 from sqlalchemy import select, func
-from modules.finance import zoho_connection as zoho
-from modules.finance.models import Invoice, SalesOrder, JournalEntry
+from modules.finance.links.zoho import zoho_connection as zoho
+from modules.finance.data.models import Invoice, SalesOrder, JournalEntry
 from modules.finance.config import Settings
 from .test_tax_api import app, client, ana, ben  # noqa: F401
 

@@ -33,8 +33,8 @@ from sqlalchemy import MetaData, func, inspect, insert, select, text
 from sqlalchemy.engine import Engine
 
 from modules.finance.config import API_DIR, DATA_DIR, get_settings
-from modules.finance.db import make_engine
-from modules.finance.migrate import VERSION_TABLE, upgrade
+from modules.finance.data.db import make_engine
+from modules.finance.data.migrate import VERSION_TABLE, upgrade
 
 KEEP_BACKUPS = 30
 CHUNK = 1000

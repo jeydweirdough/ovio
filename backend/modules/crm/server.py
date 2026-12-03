@@ -27,7 +27,7 @@ log = logging.getLogger("crm.server")
 
 
 def _diagnose(error: Exception) -> dict:
-    from modules.crm.migrate import DatabaseTooNew
+    from modules.crm.data.migrate import DatabaseTooNew
 
     if isinstance(error, DatabaseTooNew):
         return {"problem": "version", "check": ["Ovio.exe"],

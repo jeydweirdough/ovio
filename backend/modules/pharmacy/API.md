@@ -1,7 +1,7 @@
 # Ovio Pharmacy — API
 
 The Pharmacy app's own backend. It is a module of the one backend (`backend/main.py`), under `/pharmacy`; its screens are in the one app
-(`ovio-app/frontend`, at `/pharmacy`).
+(`frontend`, at `/pharmacy`).
 
 It has **its own sign-in**. Accounts live in this app's own database, and an
 account here signs in to this app only.

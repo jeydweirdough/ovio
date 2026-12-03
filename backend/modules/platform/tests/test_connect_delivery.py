@@ -9,7 +9,7 @@ import httpx
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
-from modules.platform import links
+from modules.platform.links import app_links as links
 from modules.platform.tests.conftest import app_id
 
 

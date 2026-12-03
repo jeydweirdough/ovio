@@ -4,7 +4,7 @@ from .test_tax_api import app,client,ana
 from .test_vouchers import team,prepare,step
 from .test_purchase_intake import intake,linked,request
 from .test_ledger import balances
-from modules.finance import bir_reports
+from modules.finance.services.bir import bir_reports
 
 def test_partial_receipt_bill_payment_and_reports_agree(app,client,ana,team):
     item,supplier=linked(app,client,ana,intake(app,client,ana))

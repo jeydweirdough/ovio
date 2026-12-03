@@ -4,8 +4,8 @@ from collections import Counter
 from pathlib import Path
 import pytest
 from sqlalchemy import select,func
-from modules.finance.import_review import parse,build,ReviewError,key
-from modules.finance.models import Account,Invoice,Bill,JournalEntry
+from modules.finance.services.imports.import_review import parse,build,ReviewError,key
+from modules.finance.data.models import Account,Invoice,Bill,JournalEntry
 from .test_tax_api import app,client,ana,ben
 
 def file(name,rows):
@@ -101,7 +101,7 @@ def test_same_source_selected_twice_and_malformed_inputs_are_rejected():
     with pytest.raises(ReviewError):parse([{'name':'bad.csv','content':'\x00'}])
 
 def test_local_rehearsal_posts_actual_models_and_balanced_entries_separately(app,client,ana,tmp_path,monkeypatch):
-    monkeypatch.setattr('modules.finance.import_rehearsal.DATA_DIR',tmp_path)
+    monkeypatch.setattr('modules.finance.services.imports.import_rehearsal.DATA_DIR',tmp_path)
     choices=seed_choices(client,ana)
     result=client.post('/finance/import-review/rehearse',headers=ana,json={'files':pack(),'choices':choices,'confirm':True})
     assert result.status_code==200,result.text
@@ -158,7 +158,7 @@ def test_withholding_from_every_bill_row_is_checked_without_summing_headers(firs
 
 
 def test_conflicting_invoice_identity_blocks_posting_and_control_totals():
-    from modules.finance.import_review import compare
+    from modules.finance.services.imports.import_review import compare
     files=pack();row=list(csv.DictReader(io.StringIO(files[0]['content'])))[0]
     twin=dict(row);twin['Invoice ID']='i2'
     files[0]=file('invoices.csv',[row,twin])
@@ -178,7 +178,7 @@ def test_even_balanced_rehearsal_inputs_are_not_certified_for_tax():
 
 
 def test_control_does_not_treat_unsupported_supplier_withholding_as_zero():
-    from modules.finance.import_review import compare
+    from modules.finance.services.imports.import_review import compare
     files=pack();row=list(csv.DictReader(io.StringIO(files[1]['content'])))[0]
     row['TDS Amount']='1.00';files[1]=file('bills.csv',[row])
     docs=mapped_review(files)['documents']

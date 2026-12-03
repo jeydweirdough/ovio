@@ -1,9 +1,9 @@
 """Finance's roles: each action needs its permission, the Administrator runs
 users and roles, and every change is in the activity log."""
 
-from modules.finance.models import User
-from modules.finance.permissions import ROLE_AUDITOR_ID
-from modules.finance.security import hash_password
+from modules.finance.data.models import User
+from modules.finance.auth.permissions import ROLE_AUDITOR_ID
+from core.security import hash_password
 
 from .test_ledger import accounts
 from .test_tax_api import PASSWORD, REGISTRATION, app, ana, ben, bearer, client, sign_in  # noqa: F401 (fixtures)

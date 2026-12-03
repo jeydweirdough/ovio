@@ -18,7 +18,7 @@ def main():
     if not client_id or not secret or any(c in client_id + secret for c in '\r\n\x00'):
         raise SystemExit('Both values are required and must be single-line.')
     region = input('Zoho region [com]: ').strip() or 'com'
-    from modules.finance.zoho_connection import REGIONS
+    from modules.finance.links.zoho.zoho_connection import REGIONS
     if region not in REGIONS:
         raise SystemExit('Unsupported region; no settings changed.')
     key = existing.get('ZOHO_ENCRYPTION_KEY') or Fernet.generate_key().decode()

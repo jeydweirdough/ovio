@@ -34,9 +34,9 @@ from sqlalchemy import JSON, DateTime, String, Table, and_, delete, func, insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
-from __PACKAGE__.audit import audit
-from __PACKAGE__.db import Base
-from __PACKAGE__.deps import DB, CurrentUser
+from __PACKAGE__.data.audit import audit
+from __PACKAGE__.data.db import Base
+from __PACKAGE__.auth.deps import DB, CurrentUser
 
 PREFIX = "__PREFIX__"
 DAYS = 30

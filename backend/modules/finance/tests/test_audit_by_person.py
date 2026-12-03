@@ -2,7 +2,7 @@
 
 from sqlalchemy import select
 
-from modules.finance.models import AuditEntry, User
+from modules.finance.data.models import AuditEntry, User
 
 from .test_tax_api import app, bearer, client, sign_in  # noqa: F401 (fixtures)
 

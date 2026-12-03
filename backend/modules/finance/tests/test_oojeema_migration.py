@@ -3,9 +3,9 @@ from datetime import date
 
 from sqlalchemy import select
 
-from modules.finance import bir_reports
-from modules.finance.models import Account
-from modules.finance.oojeema_migration import post_gl_q1_movements
+from modules.finance.services.bir import bir_reports
+from modules.finance.data.models import Account
+from modules.finance.services.imports.oojeema_migration import post_gl_q1_movements
 from .test_tax_api import app, client, ana
 
 

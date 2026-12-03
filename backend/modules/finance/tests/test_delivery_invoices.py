@@ -3,7 +3,7 @@ warehouse (delivery.done) becomes its invoice, issued at once or waiting as a dr
 
 from sqlalchemy import select
 
-from modules.finance.business_events import OutboxEvent
+from modules.finance.links.business_events import OutboxEvent
 from .test_invoices import ready
 from .test_platform_roles import note
 from .test_platform_sign_in import PUBLIC
@@ -114,7 +114,7 @@ def test_a_consignment_settlement_becomes_a_draft_vendor_bill(app, client, ana):
     assert client.put('/finance/ledger/posting',headers=ana,json={'accounts':{'cogs_account_id':account(client,ana,'6500')}}).status_code==200
     for _ in range(2):
         send(client, event, slug='2mg')
-    from modules.finance.models import Bill, Supplier
+    from modules.finance.data.models import Bill, Supplier
 
     with app.state.sessions() as db:
         bills = db.scalars(select(Bill)).all()
@@ -125,7 +125,7 @@ def test_a_consignment_settlement_becomes_a_draft_vendor_bill(app, client, ana):
 
 def test_the_unit_sold_is_in_the_line_description_only():
     """Inventory step 4A: a line sold in packs says so in its description; quantity and price are untouched."""
-    from modules.finance.delivery_invoices import lines_of
+    from modules.finance.services.delivery_invoices import lines_of
 
     sale = {"lines": [{"sku": "AML-5", "name": "Amlodipine 5 mg", "quantity": 20, "freeQuantity": 10, "unitPriceCentavos": 1500, "soldAs": "2 Boxes of 10"},
                       {"sku": "PCM", "name": "Paracetamol", "quantity": 3, "unitPriceCentavos": 500}]}

@@ -10,13 +10,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from modules.pharmacy.config import Settings, get_settings
-from modules.pharmacy.db import make_engine, make_sessions
-from modules.pharmacy.discord import logs_for, mirror_audit
-from modules.pharmacy.models import AuditEntry
-from modules.pharmacy.first_admin import make_first_admin
-from modules.pharmacy.migrate import upgrade
-from modules.pharmacy.routers import admin, auth, profile, batches, dispensing, integration, medicines, patients, prescriptions, reports, sales, stock, suppliers, unset
-from modules.pharmacy.guard import install as install_guard
+from modules.pharmacy.data.db import make_engine, make_sessions
+from modules.pharmacy.links.discord import logs_for, mirror_audit
+from modules.pharmacy.data.models import AuditEntry
+from modules.pharmacy.auth.first_admin import make_first_admin
+from modules.pharmacy.data.migrate import upgrade
+from modules.pharmacy.api import admin, auth, profile, batches, dispensing, integration, medicines, patients, prescriptions, reports, sales, stock, suppliers, unset
+from core.guard import install as install_guard
 
 # Every response is someone's data: never cached, never framed, never sniffed.
 SECURITY_HEADERS = {
@@ -66,17 +66,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     for module in (auth, profile, admin, reports, medicines, patients, prescriptions, dispensing, sales, batches, stock, suppliers, integration, unset):
         app.include_router(module.router)
-    from modules.pharmacy.routers import material_reviews
+    from modules.pharmacy.api import material_reviews
 
     app.include_router(material_reviews.router)
     app.include_router(material_reviews.integration)
-    from modules.pharmacy import platform_connect, platform_roles
+    from modules.pharmacy.links import platform_connect
+    from modules.pharmacy.auth import platform_roles
 
     app.include_router(platform_connect.router)
     app.include_router(platform_roles.router)
     # Data clean-up and the recycle bin, for administrators (2026-10-30).
-    from modules.pharmacy.recycle_bin import make_router as recycle_router
-    from modules.pharmacy.recycle_kinds import KINDS as recycle_kinds
+    from modules.pharmacy.data.recycle_bin import make_router as recycle_router
+    from modules.pharmacy.data.recycle_kinds import KINDS as recycle_kinds
 
     app.include_router(recycle_router(recycle_kinds))
     # Connected on the Platform as soon as this runs, not when someone first uses it.

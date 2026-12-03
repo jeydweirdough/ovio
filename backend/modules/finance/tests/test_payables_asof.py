@@ -6,9 +6,9 @@ from datetime import date, timedelta
 
 from sqlalchemy import func, select
 
-from modules.finance import management
-from modules.finance.ledger import settings as posting_settings
-from modules.finance.models import JournalEntry, JournalLine
+from modules.finance.services import management
+from modules.finance.services.ledger import settings as posting_settings
+from modules.finance.data.models import JournalEntry, JournalLine
 
 from .test_payables import bill, supplier
 from .test_concurrent_saves import app  # noqa: F401 (the SQLite / PostgreSQL fixture)
@@ -92,7 +92,7 @@ def test_a_future_day_is_refused(client, ana):  # noqa: F811
 
 def test_opening_bill_without_entry_id_is_included_and_unreversed_void_excluded(client, app, ana, team):  # noqa: F811
     from datetime import datetime, timezone
-    from modules.finance.models import Bill
+    from modules.finance.data.models import Bill
 
     s = supplier(client, team["aubrey"], name="Opening vendor", tin="987654321")
     with app.state.sessions() as db:

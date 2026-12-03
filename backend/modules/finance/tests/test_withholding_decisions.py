@@ -8,9 +8,9 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from modules.finance.bir_readiness import readiness
-from modules.finance.models import Bill, Supplier
-from modules.finance.payables import origin_by_name, withholding_decision
+from modules.finance.services.bir.bir_readiness import readiness
+from modules.finance.data.models import Bill, Supplier
+from modules.finance.services.payables import origin_by_name, withholding_decision
 
 from .test_bill_flow import act
 from .test_payables import account, supplier

@@ -13,9 +13,9 @@ from fastapi.testclient import TestClient
 
 from modules.finance.config import Settings
 from modules.finance.main import create_app
-from modules.finance.models import User
-from modules.finance.routers.auth import attempts
-from modules.finance.security import hash_password
+from modules.finance.data.models import User
+from modules.finance.api.auth import attempts
+from core.security import hash_password
 
 PASSWORD = "correct horse battery"
 KEY = Ed25519PrivateKey.generate()
@@ -152,7 +152,7 @@ def test_the_first_pass_naming_the_company_signs_in_and_remembers_it(app, client
     Written while the sign-in held SQLite's write lock, through a second connection, it waited
     for that same request's lock and every sign-in failed with "database isn't answering"
     (2026-10-29, Malou on the local site). It's kept once the sign-in is saved."""
-    from modules.finance import business_events
+    from modules.finance.links import business_events
 
     assert business_events.company_slug(app.state.settings) is None
     r = take(client, make_pass(companySlug="2mg"))

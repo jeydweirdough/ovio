@@ -1,7 +1,7 @@
 import csv
 import io
 from datetime import date
-from modules.finance import bir_reports as bir
+from modules.finance.services.bir import bir_reports as bir
 from .test_tax_api import app, client, ana, ben
 from .test_invoices import ready, issued
 from .test_payables import supplier, bill
@@ -72,7 +72,7 @@ def test_invoice_and_receipts_keep_cash_and_withholding_separate(client,ana,ben)
 
 
 def test_export_is_not_limited_to_screen_page_and_permissions_are_kept(client,ana,app):
-    from modules.finance.models import Invoice
+    from modules.finance.data.models import Invoice
     from .test_dashboard import person,VIEW
     with app.state.sessions() as db:
         db.add_all([Invoice(customer_name='CSV pagination test',invoice_date=date(2026,1,1),lines=[],created_by='Test',treatment='regular') for _ in range(205)])

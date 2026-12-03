@@ -2,8 +2,8 @@
 from datetime import datetime,timezone
 import uuid
 from sqlalchemy import select,func
-from modules.platform import events
-from modules.platform.models import BusinessEvent,EventDelivery
+from modules.platform.links import events
+from modules.platform.data.models import BusinessEvent,EventDelivery
 from .conftest import app_id,make_company
 
 

@@ -3,8 +3,8 @@ under its own name; only those with prices.approve decide."""
 
 import pytest
 
-from modules.finance.crm import CrmUnavailable
-from modules.finance.routers import prices
+from modules.finance.links.crm import CrmUnavailable
+from modules.finance.api import prices
 
 from .test_tax_api import ana, app, ben, client  # noqa: F401 (fixtures)
 

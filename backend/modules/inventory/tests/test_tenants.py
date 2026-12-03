@@ -3,9 +3,9 @@ company keeps is seen by another, and a session opens its own company only."""
 
 from sqlalchemy import select
 
-from modules.inventory.models import Role, User
-from modules.inventory.security import hash_password
-from modules.inventory.tenants import database_url, slug_of_token
+from modules.inventory.data.models import Role, User
+from core.security import hash_password
+from modules.inventory.data.tenants import database_url, slug_of_token
 from modules.inventory.tests.conftest import PASSWORD, bearer, sign_in
 
 NORTHWIND = {"X-Ovio-Company": "northwind"}

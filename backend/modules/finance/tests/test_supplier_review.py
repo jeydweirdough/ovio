@@ -1,5 +1,5 @@
 """Supplier table saves use fictional records; no real supplier data."""
-from modules.finance.models import Supplier, AuditEntry
+from modules.finance.data.models import Supplier, AuditEntry
 from sqlalchemy import select, func
 from .test_tax_api import app, client, ana, ben  # noqa: F401
 from .test_payables import supplier, bill
@@ -26,7 +26,7 @@ def test_review_reaches_suppliers_after_500_and_filters_without_private_fields(a
                              withholding=None, created_by='TEST') for i in range(507)])
         db.add(Supplier(name='TEST Export Limited', origin='foreign', created_by='TEST'))
         db.flush()
-        from modules.finance.models import CompanyScopeReview
+        from modules.finance.data.models import CompanyScopeReview
         for vendor in db.scalars(select(Supplier)):
             db.add(CompanyScopeReview(subject_kind='supplier',subject_id=vendor.id,scope='2mg',evidence={'source':'fictional test directory'},reviewed_by='TEST'))
         db.commit()

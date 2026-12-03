@@ -23,13 +23,13 @@ from datetime import UTC, datetime
 from sqlalchemy import func, select
 
 from modules.inventory.config import get_settings
-from modules.inventory.db import make_engine, make_sessions
-from modules.inventory.tenants import for_tool
-from modules.inventory.demo import DEMO_ACCOUNTS, DEMO_PASSWORD, seed
-from modules.inventory.migrate import upgrade
-from modules.inventory.models import Role, User
-from modules.inventory.permissions import ADMINISTRATOR
-from modules.inventory.security import check_password_rules, hash_password
+from modules.inventory.data.db import make_engine, make_sessions
+from modules.inventory.data.tenants import for_tool
+from modules.inventory.data.demo import DEMO_ACCOUNTS, DEMO_PASSWORD, seed
+from modules.inventory.data.migrate import upgrade
+from modules.inventory.data.models import Role, User
+from modules.inventory.auth.permissions import ADMINISTRATOR
+from core.security import check_password_rules, hash_password
 
 
 def ask_password() -> str:

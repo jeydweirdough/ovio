@@ -24,8 +24,8 @@ def test_the_company_profile(client, getmeds):
 def test_the_profile_keeps_the_number_format_and_the_company_pass_carries_the_profile(client, getmeds):
     from sqlalchemy import select
 
-    from modules.platform import passes
-    from modules.platform.models import Application, Company
+    from modules.platform.auth import passes
+    from modules.platform.data.models import Application, Company
 
     h = getmeds["owner"]["h"]
     r = client.patch("/identity/company", json={"locale": "en-US", "address": "Unit 305, Vatican Bldg.", "tin": "605-059-166-00000"}, headers=h)

@@ -12,7 +12,7 @@ KEY = {"X-Ovio-Key": INTEGRATION_KEY}
 
 
 def priced(world, **more) -> dict:
-    """The CRM's order payload (modules/crm/orders.py), as a quote or the quote form priced it."""
+    """The CRM's order payload (modules/crm/links/orders.py), as a quote or the quote form priced it."""
     return {
         "customer": {"kind": "company", "id": "c-1", "name": "Agape Clinic Parañaque", "address": "Parañaque", "tin": "123-456-789-000",
                      "email": "orders@agape.example", "phone": "0917 000 0000"},

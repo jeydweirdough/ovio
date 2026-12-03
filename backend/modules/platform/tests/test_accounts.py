@@ -7,8 +7,8 @@ from types import SimpleNamespace
 from sqlalchemy import select, text
 
 from modules.platform.config import API_DIR
-from modules.platform.models import Account, Company, Identity, MembershipUnit, Unit, User
-from modules.platform.security import hash_password
+from modules.platform.data.models import Account, Company, Identity, MembershipUnit, Unit, User
+from core.security import hash_password
 from modules.platform.tools import org_chart
 from modules.platform.tests.conftest import PASSWORD, make_company
 

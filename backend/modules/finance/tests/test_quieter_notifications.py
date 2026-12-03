@@ -12,7 +12,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from modules.finance.models import JournalEntry
+from modules.finance.data.models import JournalEntry
 
 from .test_dashboard import DEPUTY, HEAD, BIR, person
 from .test_funds import approved, release

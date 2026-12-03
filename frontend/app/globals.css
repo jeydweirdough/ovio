@@ -1,0 +1,75 @@
+/* Every app wears the same look. Tailwind scans outward from here and skips
+   node_modules, so the source folder is named. */
+@import "../src/kit/styles/globals.css";
+
+@source "../src";
+
+/* Scrollbars in the Ovio look: thin, rounded, quiet until used. The
+   thumb is the rule colour and turns sage under the pointer; no track. */
+/* Firefox only: in Chrome, Edge and Brave these would switch off the rounded thumb below. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-rule-strong, #d6d6d4) transparent;
+  }
+}
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background-color: var(--color-rule-strong, #d6d6d4);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-ink-3);
+}
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--color-ink-2);
+}
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+html body .dialog-actions {
+  margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+/* A file uploading (src/kit/ui/file-drop.tsx): a bar going across. */
+@keyframes file-drop {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [role="progressbar"] > span { animation: none !important; width: 100% !important; opacity: 0.4; }
+}
+
+
+
+/* A report saved as a PDF document (src/kit/reports/save-as.tsx): only the document is printed. */
+#report-doc-print {
+  display: none;
+}
+@media print {
+  html.report-doc-printing body > *:not(#report-doc-print) {
+    display: none !important;
+  }
+  html.report-doc-printing #report-doc-print {
+    display: block;
+  }
+  html.report-doc-printing {
+    background: #fff;
+  }
+}

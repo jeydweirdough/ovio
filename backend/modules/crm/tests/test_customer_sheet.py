@@ -5,7 +5,7 @@ import io
 
 from openpyxl import load_workbook
 
-from modules.crm.models import FormField
+from modules.crm.data.models import FormField
 from modules.crm.tests.test_customers import company, contact, crew  # noqa: F401 (crew is a fixture)
 from modules.crm.tests.test_imports import read, xlsx
 

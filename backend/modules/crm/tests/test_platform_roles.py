@@ -10,9 +10,9 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from sqlalchemy import func, select
 
-from modules.crm import platform_roles
-from modules.crm.models import Role, User
-from modules.crm.permissions import ALL_PERMISSIONS
+from modules.crm.auth import platform_roles
+from modules.crm.data.models import Role, User
+from modules.crm.auth.permissions import ALL_PERMISSIONS
 from modules.crm.tests.test_platform_sign_in import KEY, b64, linked, make_pass, take  # noqa: F401 (fixtures)
 
 APP = "crm"
@@ -115,7 +115,7 @@ def test_the_sign_in_pass_brings_the_role_with_it(app, client, linked):
 
 def test_switched_off_on_the_platform_is_switched_off_here(app, client, linked):
     """R2: the Platform's note says who is switched off; their account here is too, and their sessions end."""
-    from modules.crm.models import SignInSession
+    from modules.crm.data.models import SignInSession
 
     with database(app)() as db:
         user = db.scalar(select(User).where(func.lower(User.email) == WHO))

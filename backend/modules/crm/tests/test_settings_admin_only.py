@@ -2,7 +2,7 @@
 a role that holds a settings permission may still read, but its changes are refused. Standalone, as before
 (tests/test_customers.py)."""
 
-from modules.crm.models import RolePermission
+from modules.crm.data.models import RolePermission
 from modules.crm.tests.conftest import role_id
 from modules.crm.tests.test_company import platform  # noqa: F401 (fixture: a stand-in Platform)
 

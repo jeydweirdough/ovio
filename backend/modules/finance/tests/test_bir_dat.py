@@ -93,5 +93,5 @@ def test_monthly_dat_exports_and_split_sawt_2550q_vs_1702q(client, ana, ben):  #
     assert "HSAWT,H1702Q," in sawt_1702.text and "WC158" in sawt_1702.text and "WV010" not in sawt_1702.text
 
     # Non-zero 5-digit branch uses trailing 4 digits per BIR DAT rules.
-    from modules.finance.bir_dat import branch4
+    from modules.finance.services.bir.bir_dat import branch4
     assert branch4("00001") == "0001"

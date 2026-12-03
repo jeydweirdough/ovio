@@ -4,9 +4,9 @@ with caps, bands, coaches scored on their district, and who sold nothing."""
 
 import pytest
 
-from modules.crm import finance
-from modules.crm.models import Role, RolePermission, Team, User
-from modules.crm.security import hash_password
+from modules.crm.links import finance
+from modules.crm.data.models import Role, RolePermission, Team, User
+from core.security import hash_password
 from modules.crm.tools.seed_scorecards import seed
 from modules.crm.tests.conftest import PASSWORD, bearer, role_id, sign_in
 from modules.crm.tests.test_customers import crew  # noqa: F401 (crew is a fixture)

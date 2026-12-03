@@ -1,4 +1,4 @@
-"""Price rules (benchmarks/decisions.md, D4): ordered, dated conditions an
+"""Price rules (docs/benchmarks/decisions.md, D4): ordered, dated conditions an
 admin sets, with tax from Finance as the last step.
 
 - nbcm_price_groups: groups of customers priced alike (Hospital, Drugstore chain).

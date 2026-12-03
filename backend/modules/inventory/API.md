@@ -2,7 +2,7 @@
 
 Inventory's own backend: what you have, where it is, how much, what is
 moving, and what needs attention. It is a module of the one backend (`backend/main.py`), under `/inventory`; its screens are in the one app
-(`ovio-app/frontend`, at `/inventory`).
+(`frontend`, at `/inventory`).
 
 It has **its own sign-in**. Accounts live in this app's own database, and an
 account here signs in to this app only.

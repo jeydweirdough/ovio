@@ -9,12 +9,12 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import OperationalError
 
 from modules.crm.config import Settings
-from modules.crm.db import make_engine
+from modules.crm.data.db import make_engine
 from modules.crm.main import create_app
-from modules.crm.models import Role, User
-from modules.crm.routers.auth import attempts
-from modules.crm.security import hash_password
-from modules.crm.tenants import database_url
+from modules.crm.data.models import Role, User
+from modules.crm.api.auth import attempts
+from core.security import hash_password
+from modules.crm.data.tenants import database_url
 
 PASSWORD = "correct horse battery"
 # Encrypts what Settings → Connections saves (app/connections.py); a fixed one, for tests only.

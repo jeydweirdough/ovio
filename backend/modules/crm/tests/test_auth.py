@@ -6,8 +6,8 @@ from fastapi.testclient import TestClient
 
 from modules.crm.config import Settings
 from modules.crm.main import create_app
-from modules.crm.models import SignInSession, User
-from modules.crm.security import hash_password
+from modules.crm.data.models import SignInSession, User
+from core.security import hash_password
 from modules.crm.tests.conftest import bearer, role_id, sign_in
 
 
@@ -107,7 +107,7 @@ def test_tokens_are_not_stored(client, app):
 
 
 def test_demo_accounts_list_only_what_exists_here(client, app):
-    from modules.crm.demo import DEMO_ACCOUNTS, DEMO_PASSWORD
+    from modules.crm.data.demo import DEMO_ACCOUNTS, DEMO_PASSWORD
 
     assert client.get("/auth/demo-accounts").json()["items"] == []
     first = DEMO_ACCOUNTS[0]

@@ -5,9 +5,9 @@ import datetime
 
 from sqlalchemy import func, select
 
-from modules.finance.business_events import OutboxEvent
-from modules.finance.ledger import settings as posting_settings
-from modules.finance.models import ImportedExpense, ImportLink, ImportRecord, Invoice, InvoicePayment, InvoiceSeries, JournalEntry
+from modules.finance.links.business_events import OutboxEvent
+from modules.finance.services.ledger import settings as posting_settings
+from modules.finance.data.models import ImportedExpense, ImportLink, ImportRecord, Invoice, InvoicePayment, InvoiceSeries, JournalEntry
 
 from .test_concurrent_saves import app  # noqa: F401 (the SQLite / PostgreSQL fixture)
 from .test_dashboard import VIEW, person
@@ -466,7 +466,7 @@ def test_deposit_accounts_need_a_confirmed_match_and_never_keep_a_bank_number(cl
     r = client.post(f"/finance/imports/matching/{m['id']}/records", json={"files": files}, headers=t["cristal"])
     assert r.status_code == 200 and r.json()["total"] == 1 and "001234567890" not in r.text
     with app.state.sessions() as db:
-        from modules.finance.models import ImportMatch
+        from modules.finance.data.models import ImportMatch
 
         assert all("001234567890" not in x.source_label for x in db.scalars(select(ImportMatch)))
 
@@ -625,14 +625,14 @@ def test_loading_one_export_leaves_the_others_rows_alone(client, ana, app):
 
 
 def test_oojeema_can_match_non_cash_accounts_without_importing_a_false_deposit(client, ana, app):
-    from modules.finance.models import Account
+    from modules.finance.data.models import Account
     t = sales_ready(client, ana)
     with app.state.sessions() as db:
         expense = Account(code="TEST-PEN", name="Penalties Expense", type="expense", is_active=True)
         liability = Account(code="TEST-LIAB", name="Synthetic settlement liability", type="liability", is_active=True)
         inactive = Account(code="TEST-OFF", name="Inactive settlement", type="expense", is_active=False)
         db.add_all([expense, liability, inactive]); db.flush()
-        from modules.finance.models import CompanyScopeReview
+        from modules.finance.data.models import CompanyScopeReview
         for a in (expense,liability,inactive):
             db.add(CompanyScopeReview(subject_kind='account',subject_id=a.id,scope='2mg',reviewed_by='Fixture review',evidence={'fixture':'explicit fictional company review'}))
         db.commit()

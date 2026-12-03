@@ -8,7 +8,7 @@ from .test_banking import account
 
 def test_budget_screen_request_uses_the_selected_year(client, ana):
     root = Path(__file__).resolve().parents[4]
-    screen = (root / 'ovio-app/frontend/src/modules/finance/screens/assets.tsx').read_text(encoding='utf-8')
+    screen = (root / 'frontend/src/modules/finance/screens/assets.tsx').read_text(encoding='utf-8')
     request = re.search(r'`(/finance/budgets\?[^`]+)`', screen).group(1)
     expense = account(client, ana, '6980', 'Budget contract test', 'expense')
     saved = []

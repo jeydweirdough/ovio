@@ -2,9 +2,9 @@
 from datetime import date,timedelta
 from sqlalchemy import func,select
 import pytest
-from modules.finance import bir_reports as bir
-from modules.finance.models import Bill,Invoice,JournalEntry,JournalLine,LedgerSettings,PaymentVoucher,VoucherLine,ZohoDelivery,BankReconciliation
-from modules.finance.routers.banking import period_moves
+from modules.finance.services.bir import bir_reports as bir
+from modules.finance.data.models import Bill,Invoice,JournalEntry,JournalLine,LedgerSettings,PaymentVoucher,VoucherLine,ZohoDelivery,BankReconciliation
+from modules.finance.api.banking import period_moves
 from .test_concurrent_saves import app  # noqa: F401
 from .test_tax_api import ana,ben,client  # noqa: F401
 from .test_ledger import accounts
@@ -177,7 +177,7 @@ def test_source_bill_changes_and_bank_choice_changes_need_new_preview(app,client
 
 
 def test_group_total_is_checked_again_under_bill_lock(app,client,ana,monkeypatch):
-    from modules.finance import zoho_import as zi
+    from modules.finance.links.zoho import zoho_import as zi
     team,files=setup_payment(client,ana,['20.00','20.00'],'40.00')
     p=preview(client,team['cristal'],'supplier-payments',files)
     real=zi.locked
@@ -238,7 +238,7 @@ def test_reopening_is_explicit_and_keeps_the_original_entry_date(app,client,ana,
 
 @pytest.mark.parametrize('closing_first',[True,False])
 def test_period_close_and_approval_have_a_consistent_order(app,client,ana,ben,monkeypatch,closing_first):
-    from modules.finance.routers import banking,ledger as journal
+    from modules.finance.api import banking,ledger as journal
     from .test_concurrent_saves import race
     on=date.today()-timedelta(days=40);e,_=entry(client,ben,on)
     close=lambda:client.put('/finance/period-lock',json={'lockedUntil':on.isoformat()},headers=ana)

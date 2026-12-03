@@ -4,9 +4,9 @@ from alembic import context
 from sqlalchemy import engine_from_config, pool
 
 from modules.in_licensing.config import get_settings
-from modules.in_licensing.db import Base
-from modules.in_licensing.migrate import VERSION_TABLE
-from modules.in_licensing import models  # noqa: F401  (registers the tables)
+from modules.in_licensing.data.db import Base
+from modules.in_licensing.data.migrate import VERSION_TABLE
+from modules.in_licensing.data import models# noqa: F401  (registers the tables)
 
 config = context.config
 if not config.get_main_option("sqlalchemy.url"):

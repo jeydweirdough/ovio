@@ -6,10 +6,10 @@ import logging
 
 from fastapi.testclient import TestClient
 
-from modules.platform import passes
+from modules.platform.auth import passes
 from modules.platform.config import Settings
 from modules.platform.main import create_app
-from modules.platform.models import PlatformSetting
+from modules.platform.data.models import PlatformSetting
 from modules.platform.tests.conftest import PASSWORD, fresh_database
 
 

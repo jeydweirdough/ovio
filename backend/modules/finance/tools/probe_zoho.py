@@ -6,7 +6,7 @@ import json
 import sys
 from fastapi import HTTPException
 from modules.finance.config import Settings
-from modules.finance.zoho_probe import Limits, ProbeStopped, ZohoReader, run_probe
+from modules.finance.links.zoho.zoho_probe import Limits, ProbeStopped, ZohoReader, run_probe
 
 
 def main():

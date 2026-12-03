@@ -9,9 +9,9 @@ import pytest
 from alembic import command
 from alembic.script import ScriptDirectory
 
-from modules.finance import migrate
-from modules.finance.db import make_engine
-from modules.finance.migrate import VERSION_TABLE, _config, upgrade
+from modules.finance.data import migrate
+from modules.finance.data.db import make_engine
+from modules.finance.data.migrate import VERSION_TABLE, _config, upgrade
 
 
 def one_before_head(engine) -> tuple[str, str]:

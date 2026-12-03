@@ -22,11 +22,11 @@ from datetime import UTC, date, datetime, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from modules.pharmacy.api import next_number, today
-from modules.pharmacy.audit import audit
+from modules.pharmacy.api.shared import next_number, today
+from modules.pharmacy.data.audit import audit
 from modules.pharmacy.config import get_settings
-from modules.pharmacy.db import make_engine, make_sessions
-from modules.pharmacy.demo import (
+from modules.pharmacy.data.db import make_engine, make_sessions
+from modules.pharmacy.data.demo import (
     DEMO_ACCOUNTS,
     DEMO_BATCHES,
     DEMO_BRANDS,
@@ -37,11 +37,11 @@ from modules.pharmacy.demo import (
     DEMO_PRESCRIPTIONS,
     DEMO_SUPPLIERS,
 )
-from modules.pharmacy.migrate import upgrade
-from modules.pharmacy.models import CHECK_KEYS, Batch, Brand, Category, Medicine, Patient, Prescription, PrescriptionItem, Receiving, Role, Supplier, User
-from modules.pharmacy.permissions import ADMINISTRATOR, ASSISTANT
-from modules.pharmacy.security import check_password_rules, hash_password
-from modules.pharmacy.stock import move
+from modules.pharmacy.data.migrate import upgrade
+from modules.pharmacy.data.models import CHECK_KEYS, Batch, Brand, Category, Medicine, Patient, Prescription, PrescriptionItem, Receiving, Role, Supplier, User
+from modules.pharmacy.auth.permissions import ADMINISTRATOR, ASSISTANT
+from core.security import check_password_rules, hash_password
+from modules.pharmacy.services.stock import move
 
 TOOL = "users tool"  # how the activity log names changes made from here
 

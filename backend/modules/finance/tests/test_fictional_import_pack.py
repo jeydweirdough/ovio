@@ -2,8 +2,8 @@
 import json
 from pathlib import Path
 from sqlalchemy import select, func
-from modules.finance.models import Invoice, InvoicePayment, Bill, PaymentVoucher, ImportedExpense, JournalLine, JournalEntry
-from modules.finance.ledger import settings as posting_settings
+from modules.finance.data.models import Invoice, InvoicePayment, Bill, PaymentVoucher, ImportedExpense, JournalLine, JournalEntry
+from modules.finance.services.ledger import settings as posting_settings
 from .test_concurrent_saves import app
 from .test_tax_api import ana, client
 from .test_payables import supplier, account

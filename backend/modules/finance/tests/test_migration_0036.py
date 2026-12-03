@@ -3,7 +3,7 @@ still holds a foreign currency, a rate or an exchange difference, it refuses and
 import pytest
 from alembic import command
 from sqlalchemy import create_engine, inspect, text
-from modules.finance.migrate import _config
+from modules.finance.data.migrate import _config
 
 SUPPLIER = "INSERT INTO nbfi_suppliers(id,name,vat_registered,terms_days,is_active,created_at,created_by) VALUES ('s1','Synthetic supplier',1,30,1,'2026-01-01','Synthetic')"
 BILL = ("INSERT INTO nbfi_bills(id,status,supplier_id,bill_number,bill_date,due_date,checked_po,checked_dr,amounts_include_vat,lines,net_centavos,"

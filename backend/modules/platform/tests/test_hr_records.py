@@ -1,7 +1,7 @@
 """HR records on employees (2026-11-18, step 4I): labelled details and documents, read and changed only by the
 company's administrators and holders of "Manage HR records"; never by anyone else, the employee included."""
 
-from modules.platform.models import AuditEntry, HrDocument, Identity
+from modules.platform.data.models import AuditEntry, HrDocument, Identity
 from modules.platform.tests.test_company_access import getmeds, modules  # noqa: F401 (fixtures)
 
 PDF = b"%PDF-1.4\n% test\n1 0 obj << >> endobj\ntrailer << >>\n%%EOF\n"

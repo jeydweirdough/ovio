@@ -11,7 +11,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from modules.finance.models import SignInSession, User
+from modules.finance.data.models import SignInSession, User
 
 from .test_auth import PASSWORD, bearer, sign_in
 from .test_dashboard import BIR, HEAD, person

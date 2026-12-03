@@ -5,8 +5,9 @@ from datetime import UTC, datetime
 
 from sqlalchemy import select
 
-from modules.platform import approvals, events
-from modules.platform.models import (AccessRole, AccessRolePermission, Application, Approval, BusinessEvent, Company, CompanyApp,
+from modules.platform.services import approvals
+from modules.platform.links import events
+from modules.platform.data.models import (AccessRole, AccessRolePermission, Application, Approval, BusinessEvent, Company, CompanyApp,
                                      EventDelivery, Identity, IdentityApp)
 from modules.platform.tests.test_company_access import getmeds, modules, person  # noqa: F401 (fixtures)
 from modules.platform.tests.test_unit_heads import unit
@@ -163,8 +164,8 @@ def test_files_are_added_while_it_waits_and_a_withdrawn_slip_is_cancelled(app, c
 
 
 def test_signing_keeps_the_signers_platform_signature(app, client, ana, getmeds):  # noqa: F811
-    from modules.platform import signatures
-    from modules.platform.accounts import account_of
+    from modules.platform.services import signatures
+    from modules.platform.auth.accounts import account_of
     from modules.platform.tests.test_signatures import png
 
     chart(client, getmeds, ana)
@@ -185,17 +186,17 @@ def test_a_sales_order_goes_up_the_chart_and_comes_back_approved_in_process(tmp_
     Inventory confirms the order as the coach."""
     from fastapi.testclient import TestClient
 
-    from modules import inprocess
-    from modules.inventory import business_events as inventory_events
+    from core import inprocess
+    from modules.inventory.links import business_events as inventory_events
     from modules.inventory.config import Settings as InventorySettings
     from modules.inventory.main import create_app as inventory_app
-    from modules.inventory.models import Role, SalesOrder, User as InventoryUser
-    from modules.inventory.security import hash_password as inventory_hash
-    from modules.platform import addresses
+    from modules.inventory.data.models import Role, SalesOrder, User as InventoryUser
+    from core.security import hash_password as inventory_hash
+    from modules.platform.links import addresses
     from modules.platform.config import Settings as PlatformSettings
     from modules.platform.main import create_app as platform_app
-    from modules.platform.models import User
-    from modules.platform.security import hash_password
+    from modules.platform.data.models import User
+    from core.security import hash_password
     from modules.platform.tests.conftest import PASSWORD, bearer, make_company, sign_in
 
     base, hosts = "http://127.0.0.1:8300", ["testserver", "127.0.0.1"]
@@ -240,7 +241,7 @@ def test_a_sales_order_goes_up_the_chart_and_comes_back_approved_in_process(tmp_
             inventory.state.settings.platform_public_key = key
             inventory.state.settings.platform_app_key = None
             monkeypatch.setitem(inventory_events._state, "settings", None)  # sent below, not on a thread
-            monkeypatch.setattr("modules.inventory.platform_connect.connect_key", lambda settings: "in-process")
+            monkeypatch.setattr("modules.inventory.links.platform_connect.connect_key", lambda settings: "in-process")
             inprocess.register(base, "platform", "/platform", platform)
             inprocess.register(base, "inventory", "/inventory", inventory)
             made = ic.post("/inventory/sales-orders", json={"customerName": "PGH", "lines": [{"productId": gloves, "quantity": 3}]}, headers=ij).json()

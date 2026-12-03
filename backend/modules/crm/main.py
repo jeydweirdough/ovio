@@ -10,17 +10,17 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from modules.crm.config import Settings, get_settings
-from modules.crm.discord import logs_for, mirror_audit
-from modules.crm.models import AuditEntry
-from modules.crm.first_admin import make_first_admin
-from modules.crm.inventory import srp_type
-from modules.crm.tenants import HEADER, Tenants, clean
-from modules.crm import graphql_api
-from modules.crm.routers import activities, admin, auth, bulk, catalogue, companies, customer_types, contacts, deals, duplicates, exports, field, imports, insights, kpis, people, price_rules, prices, quote_templates, quotes, retention, sales, crm, unset, integration, integration_prices, connections, attention, media, associations
-from modules.crm.routers import settings as settings_router
-from modules.crm.routers import reports as reports_router
-from modules.crm.routers import assistance, field_plan, photos, profile, quote_links, search, sharing, views
-from modules.crm.guard import install as install_guard
+from modules.crm.links.discord import logs_for, mirror_audit
+from modules.crm.data.models import AuditEntry
+from modules.crm.auth.first_admin import make_first_admin
+from modules.crm.links.inventory import srp_type
+from modules.crm.data.tenants import HEADER, Tenants, clean
+from modules.crm.api import graphql_api
+from modules.crm.api import activities, admin, auth, bulk, catalogue, companies, customer_types, contacts, deals, duplicates, exports, field, imports, insights, kpis, people, price_rules, prices, quote_templates, quotes, retention, sales, crm, unset, integration, integration_prices, connections, attention, media, associations
+from modules.crm.api import settings as settings_router
+from modules.crm.api import reports as reports_router
+from modules.crm.api import assistance, field_plan, photos, profile, quote_links, search, sharing, views
+from core.guard import install as install_guard
 
 # Every response is someone's data: never cached, never framed, never sniffed.
 SECURITY_HEADERS = {
@@ -50,7 +50,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         # would let one person into all of them.
         if tenant.slug == (clean(settings.first_admin_company) or (clean(settings.default_company) if not settings.is_production else None)):
             make_first_admin(tenant.sessions, settings)
-        from modules.crm.platform_links import effective
+        from modules.crm.links.platform_links import effective
 
         if effective(settings).inventory_linked:
             # The SRP price type, there before any page asks for the price types.
@@ -86,7 +86,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def health() -> dict:
         return {"ok": True, "app": "crm"}
 
-    from modules.crm import business_events, platform_connect, platform_org, platform_roles
+    from modules.crm.links import business_events, platform_connect, platform_org
+    from modules.crm.auth import platform_roles
 
     app.include_router(platform_connect.router)
     app.include_router(platform_roles.router)
@@ -95,12 +96,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Connected on the Platform as soon as this runs, not when someone first uses it.
     platform_connect.connect_now(settings)
     # The platform's word when a company changes there (hidden: app/company.py).
-    from modules.crm import company as company_check
+    from modules.crm.auth import company as company_check
 
     app.include_router(company_check.router)
     # Data clean-up and the recycle bin, for administrators (2026-10-30).
-    from modules.crm.recycle_bin import make_router as recycle_router
-    from modules.crm.recycle_kinds import KINDS as recycle_kinds
+    from modules.crm.data.recycle_bin import make_router as recycle_router
+    from modules.crm.data.recycle_kinds import KINDS as recycle_kinds
 
     app.include_router(recycle_router(recycle_kinds))
     app.include_router(auth.router)
@@ -145,7 +146,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(quote_links.router)
     app.include_router(integration.router)
     app.include_router(integration_prices.router)
-    from modules.crm.routers import materials
+    from modules.crm.api import materials
 
     app.include_router(materials.router)
     app.include_router(materials.integration)

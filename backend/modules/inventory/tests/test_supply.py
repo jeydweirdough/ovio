@@ -77,7 +77,7 @@ def test_consignment_is_settled_once_and_sent_to_finance(app, ana, world):
 
 
 def test_a_sales_documents_are_emailed_to_the_customer(ana, world, monkeypatch):
-    from modules.inventory import mail
+    from modules.inventory.links import mail
 
     sent = []
     monkeypatch.setattr(mail, "send", lambda settings, company, to, subject, text, attachments: sent.append((to, subject, [a[0] for a in attachments])))
@@ -100,7 +100,7 @@ def test_without_an_email_service_it_says_how_to_set_one_up(ana, world):
 def test_a_cpr_file_is_the_proof_and_fills_the_registration(ana, world):
     from datetime import date
 
-    from modules.inventory.cpr import from_file_name
+    from modules.inventory.services.cpr import from_file_name
 
     assert from_file_name("CPR DR-XY12345 valid 2027-05-31.pdf") == ("DR-XY12345", date(2027, 5, 31))
     assert from_file_name("cpr_31-05-2028.pdf") == (None, date(2028, 5, 31))

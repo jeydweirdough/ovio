@@ -8,9 +8,10 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy import select
 
-from modules.crm import finance, trade
-from modules.crm.models import Deal, DealStage, FormField, Role, RolePermission, Team, User
-from modules.crm.security import hash_password
+from modules.crm.links import finance
+from modules.crm.services import trade
+from modules.crm.data.models import Deal, DealStage, FormField, Role, RolePermission, Team, User
+from core.security import hash_password
 from modules.crm.tests.conftest import PASSWORD, bearer, sign_in
 from modules.crm.tests.test_customers import company, crew  # noqa: F401 (crew is a fixture)
 from modules.crm.tests.test_quotes import catalogue, ids, line, save  # noqa: F401 (fixtures)

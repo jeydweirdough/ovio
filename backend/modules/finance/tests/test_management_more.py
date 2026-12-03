@@ -20,8 +20,8 @@ def retag(client, ana, a, **tags):  # noqa: F811
 
 def entry(client, ana, on, legs):  # noqa: F811
     """A journal entry by hand, approved by someone else is how the books work; posted straight for the test."""
-    from modules.finance.models import Account, User
-    from modules.finance.ledger import Leg, post
+    from modules.finance.data.models import Account, User
+    from modules.finance.services.ledger import Leg, post
 
     app_ = client.app
     with app_.state.sessions() as db:

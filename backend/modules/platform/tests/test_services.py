@@ -1,8 +1,8 @@
 """A company's outside services (Zoho Books, the email providers) are filled in
 here, and given only to the applications that use them (app/services.py)."""
 
-from modules.platform import services
-from modules.platform.models import ServiceConnection
+from modules.platform.services import company_services as services
+from modules.platform.data.models import ServiceConnection
 from modules.platform.tests.conftest import make_company
 from modules.platform.tests.test_connections import connect
 

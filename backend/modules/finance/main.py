@@ -10,16 +10,16 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from modules.finance.config import Settings, get_settings
-from modules.finance.db import make_engine, make_sessions
-from modules.finance.discord import log_requests, logs_for
-from modules.finance.first_admin import make_first_admin
-from modules.finance.migrate import upgrade
-from modules.finance.routers import admin, assets, auth, banking, exports, finance, funds, integration, invoices, ledger, prices, profile, receivables, tax, unset
-from modules.finance.routers import bank as bank_router
-from modules.finance.routers import bir as bir_router
-from modules.finance.routers import reports as reports_router
-from modules.finance.tax import rates as tax_rates
-from modules.finance.guard import install as install_guard
+from modules.finance.data.db import make_engine, make_sessions
+from modules.finance.links.discord import log_requests, logs_for
+from modules.finance.auth.first_admin import make_first_admin
+from modules.finance.data.migrate import upgrade
+from modules.finance.api import admin, assets, auth, banking, exports, finance, funds, integration, invoices, ledger, prices, profile, receivables, tax, unset
+from modules.finance.api import bank as bank_router
+from modules.finance.api import bir as bir_router
+from modules.finance.api import reports as reports_router
+from modules.finance.services.tax import rates as tax_rates
+from core.guard import install as install_guard
 
 # Every response is someone's data: never cached, never framed, never sniffed.
 SECURITY_HEADERS = {
@@ -69,7 +69,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def health() -> dict:
         return {"ok": True, "app": "finance"}
 
-    from modules.finance import business_events, platform_connect, platform_roles
+    from modules.finance.links import business_events, platform_connect
+    from modules.finance.auth import platform_roles
 
     app.include_router(platform_connect.router)
     app.include_router(platform_roles.router)
@@ -94,22 +95,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(bank_router.router)
     app.include_router(prices.router)
     app.include_router(unset.router)
-    from modules.finance.purchase_intake import router as purchase_router
+    from modules.finance.services.purchase_intake import router as purchase_router
     app.include_router(purchase_router)
     app.include_router(integration.funds_router)
     app.include_router(integration.customers_router)
     app.include_router(integration.sales_router)
-    from modules.finance.routers import zoho
+    from modules.finance.api import zoho
     app.include_router(zoho.router)
-    from modules.finance.routers import zoho_deliveries
+    from modules.finance.api import zoho_deliveries
     app.include_router(zoho_deliveries.router)
-    from modules.finance.routers import import_review
+    from modules.finance.api import import_review
     app.include_router(import_review.router)
-    from modules.finance.routers import imports
+    from modules.finance.api import imports
     app.include_router(imports.router)
     # Data clean-up and the recycle bin, for administrators (2026-10-30).
-    from modules.finance.recycle_bin import make_router as recycle_router
-    from modules.finance.recycle_kinds import KINDS as recycle_kinds
+    from modules.finance.data.recycle_bin import make_router as recycle_router
+    from modules.finance.data.recycle_kinds import KINDS as recycle_kinds
 
     app.include_router(recycle_router(recycle_kinds))
     return app

@@ -1,7 +1,7 @@
 ﻿from datetime import date
 import json
 import pytest
-from modules.finance.zoho_probe import Limits, ProbeStopped, ZohoReader, marker_summary, order_ids, run_probe
+from modules.finance.links.zoho.zoho_probe import Limits, ProbeStopped, ZohoReader, marker_summary, order_ids, run_probe
 
 
 class Reader:
@@ -87,7 +87,7 @@ def test_paths_and_organization_override_rejected_before_network():
                       'line_items':[{'salesorder_id':'three'}]})=={'one','two','three'}
 
 def test_shared_reference_prioritizes_candidates_without_confirming_relationship():
-    from modules.finance.zoho_probe import sample_rows,company_field_evidence
+    from modules.finance.links.zoho.zoho_probe import sample_rows,company_field_evidence
     a=invoice('a','2MG-ONE',[]); b=invoice('b','GPI-ONE',[]); c=invoice('c','INV-ONE',[])
     a['reference_number']=b['reference_number']='same business reference'
     assert {row['invoice_id'] for row in sample_rows([c,a,b],2)}=={'a','b'}

@@ -2,10 +2,10 @@
 
 from sqlalchemy import text
 
-from modules.inventory.db import make_engine
-from modules.inventory.tenants import database_url
+from modules.inventory.data.db import make_engine
+from modules.inventory.data.tenants import database_url
 from modules.inventory.main import create_app
-from modules.inventory.models import User
+from modules.inventory.data.models import User
 from modules.inventory.tests.conftest import Api, receive, settings_for
 
 

@@ -1,7 +1,7 @@
 """Several heads per unit, and everyone above sees everyone below (2026-11-04)."""
 
-from modules.platform import org_push
-from modules.platform.models import Company, Identity
+from modules.platform.links import org_push
+from modules.platform.data.models import Company, Identity
 from modules.platform.tests.test_company_access import getmeds, modules  # noqa: F401 (fixtures)
 
 

@@ -7,9 +7,9 @@ from fastapi.testclient import TestClient
 
 from modules.regulatory.config import Settings
 from modules.regulatory.main import create_app
-from modules.regulatory.models import SignInSession, User
-from modules.regulatory.routers.auth import attempts
-from modules.regulatory.security import hash_password
+from modules.regulatory.data.models import SignInSession, User
+from modules.regulatory.api.auth import attempts
+from core.security import hash_password
 
 PASSWORD = "correct horse battery"
 
@@ -121,7 +121,7 @@ def test_tokens_are_not_stored(client, app):
 
 
 def test_demo_accounts_list_only_what_exists_here(client, app):
-    from modules.regulatory.demo import DEMO_ACCOUNTS, DEMO_PASSWORD
+    from modules.regulatory.data.demo import DEMO_ACCOUNTS, DEMO_PASSWORD
 
     assert client.get("/auth/demo-accounts").json()["items"] == []
     first = DEMO_ACCOUNTS[0]

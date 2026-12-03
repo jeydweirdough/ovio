@@ -2,7 +2,7 @@
 
 The Platform app's own backend: the control tower above every Ovio
 application. It is a module of the one backend (`backend/main.py`), under `/platform`; its screens are in the one app
-(`ovio-app/frontend`, at `/platform`).
+(`frontend`, at `/platform`).
 
 It doesn't run the pharmacy, the CRM or the inventory. It keeps the record of
 the platform itself — companies, the people at them and which applications

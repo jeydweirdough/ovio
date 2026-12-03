@@ -45,7 +45,7 @@ branch into `main` (README section 8). Before merging:
    migrations use their own version table (`<prefix>alembic_version`).
 4. **Nothing is committed that shouldn't be:** no `.env`, no `node_modules/`,
    no `.venv/`, no database files.
-5. **It meets the benchmark** ([`benchmarks/`](benchmarks/README.md)): each
+5. **It meets the benchmark** ([`docs/benchmarks/`](docs/benchmarks/README.md)): each
    feature it adds follows its row's decision in `benchmark-matrix.md` (an
    `open` row needs deciding first) and the rules in `patterns-to-adopt.md`,
    and its "Ours today" cells are filled in.
@@ -95,7 +95,7 @@ setting for one module only is written with its prefix: `CRM_…`,
 
 | Coolify field | Value |
 |---|---|
-| Base directory | `ovio-app/frontend` |
+| Base directory | `frontend` |
 | Build / start | `npm run build` / `npm run start` |
 | Ports Exposes | `4301` |
 | Domain | `https://one.bishnoi.ai` (through the Cloudflare tunnel) |
@@ -214,7 +214,7 @@ Inventory, Finance…, ports 8300–8308). To move to the one backend:
 > for the backend running without the Platform: settings go in `backend/.env`, with the module's prefix.
 >
 > Since stage M2 (2026-11-18) the modules of the one backend call each other directly, inside the
-> process (`backend/modules/inprocess.py`), and need **no keys at all** (here, for Finance and for
+> process (`backend/core/inprocess.py`), and need **no keys at all** (here, for Finance and for
 > Pharmacy alike): an address under `BACKEND_URL` is enough. The keys below, and the link keys on
 > Connections, are only for a module running outside the one backend. A link switched off on
 > Connections is still off.
@@ -344,7 +344,7 @@ Other apps can use the same check. `POST /integration/checks` sends an order
 (customer, prescription, lines by product code) and `GET
 /integration/checks/{sourceId}` reads the verdict, with the header
 `X-Ovio-Key`. The fields are in
-`backend/modules/pharmacy/routers/integration.py`. Give each app its own
+`backend/modules/pharmacy/api/integration.py`. Give each app its own
 entry in `INTEGRATION_KEYS`, e.g. `["crm:<key>", "orders:<key>"]`.
 
 ---
@@ -366,7 +366,7 @@ In the backend's settings, for the CRM:
 The CRM calls `POST {ORDERS_API_URL}/orders` with the headers `X-Ovio-Key`
 and `Idempotency-Key` (the quote's id, the same on a retry), and expects
 `{"id", "number"}` back, with an optional `"url"` for the "Order SO-..." link.
-The payload is described at the top of `backend/modules/crm/orders.py`; to
+The payload is described at the top of `backend/modules/crm/links/orders.py`; to
 see it for a real quote, call `GET /crm/quotes/{id}/order-payload` on the backend.
 
 The printed quotation (**Print** on a quote) takes its letterhead from
@@ -386,14 +386,14 @@ To set it up:
 
 1. Nothing to make: the Platform makes its key pair on its first start and
    keeps it in the database (`PASS_SIGNING_KEY` overrides it; to make one by
-   hand, `uv run python -m modules.platform.passes` in `backend/`).
+   hand, `uv run python -m modules.platform.auth.passes` in `backend/`).
 2. Every module finds the Platform at `BACKEND_URL` + `/platform` and fetches
    the public half from its `/pass/key`, and again when the key is replaced;
    `PLATFORM_PUBLIC_KEY` is only for pinning it.
 3. The screens are the one app: one Ovio sign-in there opens every
    module, and roles are managed centrally in the Admin Console. Its
    `BACKEND_URL` = the backend (see
-   [ovio-app/README.md](ovio-app/README.md)).
+   [frontend/README.md](frontend/README.md)).
 4. Platform > Applications: each application's screens address (where it
    opens, e.g. `https://one.bishnoi.ai/crm`): the pass goes back only there.
    Its API address is worked out (`BACKEND_URL` + its path).

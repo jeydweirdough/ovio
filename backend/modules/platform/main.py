@@ -12,15 +12,17 @@ from fastapi.middleware.cors import CORSMiddleware
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from modules.platform import accounts, addresses, passes, setup  # noqa: F401 (accounts: keeps each person's account in step)
-from modules.platform.announcements import import_from_database, make_table
+from modules.platform.auth import accounts, passes# noqa: F401 (accounts: keeps each person's account in step)
+from modules.platform.links import addresses
+from modules.platform.services import setup
+from modules.platform.services.announcements import import_from_database, make_table
 from modules.platform.config import Settings, get_settings
-from modules.platform.db import make_engine, make_sessions
-from modules.platform.discord import DiscordError, logs_for, mirror_audit
-from modules.platform.first_admin import make_first_admin
-from modules.platform.migrate import upgrade
-from modules.platform.models import AuditEntry
-from modules.platform.routers import (
+from modules.platform.data.db import make_engine, make_sessions
+from modules.platform.links.discord import DiscordError, logs_for, mirror_audit
+from modules.platform.auth.first_admin import make_first_admin
+from modules.platform.data.migrate import upgrade
+from modules.platform.data.models import AuditEntry
+from modules.platform.api import (
     access,
     approvals as approvals_router,
     activity,
@@ -47,10 +49,10 @@ from modules.platform.routers import (
     unset,
     users,
 )
-from modules.platform.routers import services as services_router
-from modules.platform.routers import settings as settings_router
-from modules.platform.traffic import traffic
-from modules.platform.guard import install as install_guard
+from modules.platform.api import services as services_router
+from modules.platform.api import settings as settings_router
+from modules.platform.services.traffic import traffic
+from core.guard import install as install_guard
 
 # Every response is someone's data: never cached, never framed, never sniffed.
 SECURITY_HEADERS = {
@@ -169,7 +171,7 @@ class RegisteredOrigins(CORSMiddleware):
 
         from sqlalchemy import select
 
-        from modules.platform.models import Application
+        from modules.platform.data.models import Application
 
         at, known = self._known
         if time.monotonic() - at < 60:

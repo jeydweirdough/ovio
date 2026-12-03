@@ -3,7 +3,7 @@ adjustments in the admin's order, then tax from Finance (benchmarks D4)."""
 
 import pytest
 
-from modules.crm import finance
+from modules.crm.links import finance
 from modules.crm.tests.test_customers import company, crew  # noqa: F401 (crew is a fixture)
 from modules.crm.tests.test_quotes import catalogue, ids, line, preview  # noqa: F401 (fixtures)
 

@@ -5,8 +5,8 @@ administrator set."""
 import pytest
 from sqlalchemy import select
 
-from modules.crm.models import CustomerType, Role, Team, User
-from modules.crm.security import hash_password
+from modules.crm.data.models import CustomerType, Role, Team, User
+from core.security import hash_password
 from modules.crm.tests.conftest import PASSWORD, bearer, role_id, sign_in
 
 MONTH = "2026-09"
@@ -20,8 +20,8 @@ def field(app, client, ana) -> dict[str, dict]:
     (field agent). Ana is the Administrator. The company works as GetMeds does:
     its field agents visit doctors (Settings → Terms, the Doctor type on)."""
     with app.state.sessions() as db:
-        from modules.crm.pricing import sales_settings
-        from modules.crm.terms import PHARMA
+        from modules.crm.services.pricing import sales_settings
+        from modules.crm.services.terms import PHARMA
 
         db.scalar(select(CustomerType).where(CustomerType.code == "doctor")).is_active = True
         sales_settings(db).terms = dict(PHARMA)

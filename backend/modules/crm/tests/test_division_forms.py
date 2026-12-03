@@ -3,8 +3,8 @@ division's own types and fields, and only what fits each kind of customer."""
 
 import pytest
 
-from modules.crm.models import Product, Team, User
-from modules.crm.security import hash_password
+from modules.crm.data.models import Product, Team, User
+from core.security import hash_password
 from modules.crm.tools import division_forms, rx_form
 from modules.crm.tests.conftest import PASSWORD, bearer, role_id, sign_in
 
@@ -57,7 +57,7 @@ def test_setting_up_twice_changes_nothing(app, team):
         assert division_forms.set_up(db)  # runs again without adding anything twice
         from sqlalchemy import func, select
 
-        from modules.crm.models import FormField
+        from modules.crm.data.models import FormField
 
         assert db.scalar(select(func.count()).select_from(FormField).where(FormField.key == "x_formulary")) == 1
 

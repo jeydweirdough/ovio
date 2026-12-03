@@ -26,11 +26,11 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from modules.crm.audit import audit
+from modules.crm.data.audit import audit
 from modules.crm.config import get_settings
-from modules.crm.db import make_engine, make_sessions
-from modules.crm.migrate import upgrade
-from modules.crm.models import (
+from modules.crm.data.db import make_engine, make_sessions
+from modules.crm.data.migrate import upgrade
+from modules.crm.data.models import (
     AssistanceApplication,
     AuditEntry,
     Balance,
@@ -46,9 +46,9 @@ from modules.crm.models import (
     Visit,
     WeekPlan,
 )
-from modules.crm.tenants import for_tool
+from modules.crm.data.tenants import for_tool
 from modules.crm.tools.fill_demo import FIRST, LAST, SAMPLE, SPECIALTIES, refuse_real
-from modules.crm.trail import Point, encode, metres, path_metres
+from modules.crm.services.trail import Point, encode, metres, path_metres
 
 TOOL = "fill field tool"
 DAYS_BACK = 60

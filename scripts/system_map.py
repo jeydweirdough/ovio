@@ -14,13 +14,13 @@ from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-FRONT = ROOT / "ovio-app" / "frontend" / "src" / "modules"
+FRONT = ROOT / "frontend" / "src" / "modules"
 OUT = ROOT / "docs" / "system-map.md"
 
 # module (backend/modules/<module>, API at /<address> in the one backend), name shown, its module folder in the
 # one app, address in the one app (the same as its path in the backend)
 APPS = [
-    ("platform", "Platform (Admin Console)", "../one/admin-console/frame.tsx", "/platform"),
+    ("platform", "Platform (Admin Console)", "../ovio/admin-console/frame.tsx", "/platform"),
     ("crm", "CRM", "crm", "/crm"),
     ("inventory", "Inventory", "inventory", "/inventory"),
     ("finance", "Finance (Books)", "finance", "/finance"),
@@ -69,8 +69,8 @@ def screens(module: str, base: str) -> list[tuple[str, list[tuple[str, str]]]]:
 
 
 def tables(backend: Path) -> list[tuple[str, str, str]]:
-    """(table, class, what it is) from models.py."""
-    text = read(backend / "models.py")
+    """(table, class, what it is) from data/models.py."""
+    text = read(backend / "data" / "models.py")
     out = []
     for m in re.finditer(r'^class (\w+)\([^)]*\):\n(?:\s+"""(.*?)"""\n)?(?:.*\n){0,6}?\s+__tablename__ = "([^"]+)"', text, re.M | re.S):
         cls, doc, table = m.groups()
@@ -87,7 +87,7 @@ def tables(backend: Path) -> list[tuple[str, str, str]]:
 def endpoints(backend: Path) -> list[tuple[str, list[str]]]:
     """Per router file: METHOD path."""
     out = []
-    for f in sorted((backend / "routers").glob("*.py")):
+    for f in sorted((backend / "api").glob("*.py")):
         text = read(f)
         prefix = re.search(r'APIRouter\([^)]*prefix="([^"]*)"', text)
         prefix = prefix.group(1) if prefix else ""
@@ -99,7 +99,7 @@ def endpoints(backend: Path) -> list[tuple[str, list[str]]]:
 
 def permissions(backend: Path) -> list[tuple[str, str, str]]:
     """(area name, group, actions)."""
-    text = read(backend / "permissions.py")
+    text = read(backend / "auth" / "permissions.py")
     consts = {name: re.findall(r'"([a-z_]+)"', body) for name, body in re.findall(r'^([A-Z_]+)\s*=\s*\(([^)]*)\)', text, re.M)}
     out = []
     for m in re.finditer(r'Area\(\s*"([^"]+)",\s*"([^"]+)",\s*"([^"]+)",\s*(\([^)]*\)|[A-Z_]+)', text):
@@ -112,7 +112,7 @@ def permissions(backend: Path) -> list[tuple[str, str, str]]:
 def reports(backend: Path) -> list[tuple[str, str, bool]]:
     """(group, title, fixed) from the reports registry."""
     out = []
-    for f in list((backend / "routers").glob("*.py")) + list(backend.glob("*.py")):
+    for f in [p for p in backend.rglob("*.py") if "tests" not in p.parts and "migrations" not in p.parts]:
         for m in re.finditer(r'Report\(\s*"[a-z0-9-]+",\s*"([^"]+)",\s*"([^"]+)"(.*?)\)\s*,?\s*$', read(f), re.M):
             title, group, rest = m.groups()
             out.append((group, title, "fixed=True" in rest))
@@ -129,7 +129,7 @@ def settings(backend: Path) -> list[str]:
 
 def links(backend: Path) -> tuple[list[str], list[str]]:
     """(apps it calls, endpoints it offers other apps)."""
-    uses = re.search(r"USES[^=]*=\s*\{(.*?)\n\}", read(backend / "platform_links.py"), re.S)
+    uses = re.search(r"USES[^=]*=\s*\{(.*?)\n\}", read(backend / "links" / "platform_links.py"), re.S)
     calls = re.findall(r'^\s*"([a-z_]+)":', uses.group(1), re.M) if uses else []
     offers = []
     for name, found in endpoints(backend):
@@ -151,7 +151,7 @@ def main() -> None:
         "",
         f"What each app has, read from the code on {date.today().isoformat()} by `scripts/system_map.py`.",
         "Don't edit by hand: change the code, then run `python scripts/system_map.py` again.",
-        "Settings are listed by name only. The feature plan (Desktop, `ovio-feature-plan.html`) says where each app is going.",
+        "Settings are listed by name only. The feature plan (Desktop, `bishnoi-one-feature-plan.html`) says where each app is going.",
         "",
         "## At a glance",
         "",

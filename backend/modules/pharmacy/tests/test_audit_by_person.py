@@ -2,7 +2,7 @@
 
 from sqlalchemy import select
 
-from modules.pharmacy.models import AuditEntry, User
+from modules.pharmacy.data.models import AuditEntry, User
 from modules.pharmacy.tests.conftest import bearer, sign_in
 
 

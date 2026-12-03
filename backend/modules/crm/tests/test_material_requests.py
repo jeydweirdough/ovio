@@ -6,7 +6,7 @@ import pytest
 from pydantic import SecretStr
 from sqlalchemy import select
 
-from modules.crm.models import Team, User
+from modules.crm.data.models import Team, User
 from modules.crm.tests.test_customers import crew  # noqa: F401 (a fixture)
 from modules.crm.tests.test_managers import make_manager
 

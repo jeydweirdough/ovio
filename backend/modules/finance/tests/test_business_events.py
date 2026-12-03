@@ -5,8 +5,8 @@ import httpx
 from pydantic import SecretStr
 from sqlalchemy import select
 
-from modules.finance import business_events
-from modules.finance.business_events import InboxEvent, OutboxEvent
+from modules.finance.links import business_events
+from modules.finance.links.business_events import InboxEvent, OutboxEvent
 from .test_invoices import issued, ready
 from .test_platform_roles import note
 from .test_platform_sign_in import PUBLIC

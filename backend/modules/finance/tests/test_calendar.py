@@ -6,8 +6,8 @@ from datetime import date, timedelta
 
 import pytest
 
-from modules.finance.calendar_events import occurrences
-from modules.finance.models import CalendarEvent
+from modules.finance.services.calendar_events import occurrences
+from modules.finance.data.models import CalendarEvent
 
 from .test_dashboard import BIR, DEPUTY, HEAD, person
 from .test_funds import approved, release

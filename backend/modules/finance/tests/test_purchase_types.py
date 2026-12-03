@@ -5,9 +5,9 @@ from pathlib import Path
 
 import sqlalchemy as sa
 
-from modules.finance import bir_reports as bir
-from modules.finance.models import Account, JournalEntry, JournalLine
-from modules.finance.routers.bank import money_accounts
+from modules.finance.services.bir import bir_reports as bir
+from modules.finance.data.models import Account, JournalEntry, JournalLine
+from modules.finance.api.bank import money_accounts
 from .test_payables import account, bill, cleared, supplier
 from .test_tax_api import ana, app, ben, client  # noqa: F401
 

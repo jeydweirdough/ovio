@@ -1,6 +1,6 @@
 """Single-company service ownership is derived from and pinned in Platform data."""
 from sqlalchemy import select
-from modules.platform.models import Application, Company, CompanyApp, AuditEntry
+from modules.platform.data.models import Application, Company, CompanyApp, AuditEntry
 from modules.platform.tests.conftest import make_company, app_id
 from modules.platform.tests.test_connections import connect, asks
 

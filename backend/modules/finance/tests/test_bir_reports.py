@@ -4,7 +4,7 @@ from what they pay (their Form 2307)."""
 
 from datetime import date
 
-from modules.finance import bir_reports as bir
+from modules.finance.services.bir import bir_reports as bir
 from .test_invoices import TODAY, issued, ready
 from .test_ledger import balances
 from .test_tax_api import REGISTRATION, ana, app, ben, client  # noqa: F401 (fixtures)
@@ -169,7 +169,7 @@ def test_1702q_excludes_vat_withholding_wv010(client, ana, ben):  # noqa: F811 (
 def test_per_bill_and_per_voucher_2307_and_1601eq_ten_atcs_continuation(client, ana, ben):  # noqa: F811 (fixtures)
     from io import BytesIO
     from pypdf import PdfReader
-    from modules.finance import bir_withholding_pdf
+    from modules.finance.services.bir import bir_withholding_pdf
     from .test_payables import account, bill, cleared, supplier
 
     ready(client, ana)

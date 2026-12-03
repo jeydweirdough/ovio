@@ -4,9 +4,9 @@ Oojeema's lists silently leave out journal entries to VAT and withholding accoun
 
 from datetime import date, timedelta
 
-from modules.finance.ledger import Leg, post
-from modules.finance.ledger import settings as posting_settings
-from modules.finance.models import Account
+from modules.finance.services.ledger import Leg, post
+from modules.finance.services.ledger import settings as posting_settings
+from modules.finance.data.models import Account
 
 from .test_invoices import issued, ready
 from .test_payables_asof import ago, posted_bill
@@ -77,7 +77,7 @@ def test_an_end_before_the_start_is_refused(client, ana):  # noqa: F811
 
 
 def test_secondary_trade_receivable_and_oojeema_closing_are_tracked(client, app, ana):  # noqa: F811
-    from modules.finance import company_scope
+    from modules.finance.auth import company_scope
 
     ready(client, ana)
     with app.state.sessions() as db:

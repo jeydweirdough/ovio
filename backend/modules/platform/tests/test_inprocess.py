@@ -1,4 +1,4 @@
-"""Stage M2 (2026-11-18): modules of the one backend call each other in-process (modules/inprocess.py),
+"""Stage M2 (2026-11-18): modules of the one backend call each other in-process (core/inprocess.py),
 without connection keys; a request from outside is never taken for a module's.
 
 Real module apps (Platform, Inventory) on fresh SQLite databases, registered the way backend/main.py
@@ -12,13 +12,13 @@ from fastapi import FastAPI, Request
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
-from modules import inprocess
-from modules.dispatch import Modules
-from modules.platform import addresses, events
+from core import inprocess
+from core.dispatch import Modules
+from modules.platform.links import addresses, events
 from modules.platform.config import Settings as PlatformSettings
 from modules.platform.main import create_app as platform_app
-from modules.platform.models import User
-from modules.platform.security import hash_password
+from modules.platform.data.models import User
+from core.security import hash_password
 from modules.platform.tests.conftest import PASSWORD, bearer, make_company, sign_in
 
 BASE = "http://127.0.0.1:8300"
@@ -30,8 +30,8 @@ def inventory(tmp_path):
     """Inventory, with two products, registered at /inventory; no integration keys at all."""
     from modules.inventory.config import Settings
     from modules.inventory.main import create_app
-    from modules.inventory.models import Role, User as InventoryUser
-    from modules.inventory.security import hash_password as inventory_hash
+    from modules.inventory.data.models import Role, User as InventoryUser
+    from core.security import hash_password as inventory_hash
 
     (tmp_path / "inventory").mkdir()
     app = create_app(Settings(_env_file=None, allowed_hosts=HOSTS, database_url=f"sqlite:///{(tmp_path / 'inventory' / 'test.db').as_posix()}"))
@@ -51,7 +51,7 @@ def inventory(tmp_path):
 
 
 def test_the_crm_reads_inventorys_products_in_process_without_a_key(inventory, tmp_path):
-    from modules.crm import inventory as crm_inventory
+    from modules.crm.links import inventory as crm_inventory
     from modules.crm.config import Settings
 
     crm = Settings(_env_file=None, database_url=f"sqlite:///{(tmp_path / 'crm.db').as_posix()}", inventory_api_url=f"{BASE}/inventory")
@@ -64,7 +64,7 @@ def test_the_crm_reads_inventorys_products_in_process_without_a_key(inventory, t
 
 
 def test_finance_reads_what_each_product_costs_in_process(inventory, tmp_path):
-    from modules.finance import inventory as finance_inventory
+    from modules.finance.links import inventory as finance_inventory
     from modules.finance.config import Settings
 
     finance = Settings(_env_file=None, database_url=f"sqlite:///{(tmp_path / 'finance.db').as_posix()}", inventory_api_url=f"{BASE}/inventory")

@@ -17,12 +17,13 @@ import sys
 
 from sqlalchemy import select
 
-from modules.platform import access_roles, org_push, passes, standard_actions
-from modules.platform.audit import audit
+from modules.platform.auth import access_roles, passes, standard_actions
+from modules.platform.links import org_push
+from modules.platform.data.audit import audit
 from modules.platform.config import get_settings
-from modules.platform.db import make_engine, make_sessions
-from modules.platform.migrate import upgrade
-from modules.platform.models import AccessRole, Account, Company, Identity, IdentityApp, Unit
+from modules.platform.data.db import make_engine, make_sessions
+from modules.platform.data.migrate import upgrade
+from modules.platform.data.models import AccessRole, Account, Company, Identity, IdentityApp, Unit
 
 TOOL = "align access tool"
 APP = "crm"

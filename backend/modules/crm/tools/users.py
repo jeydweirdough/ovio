@@ -22,11 +22,11 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
-from modules.crm.audit import audit
+from modules.crm.data.audit import audit
 from modules.crm.config import get_settings
-from modules.crm.db import make_engine, make_sessions
-from modules.crm.tenants import for_tool
-from modules.crm.demo import (
+from modules.crm.data.db import make_engine, make_sessions
+from modules.crm.data.tenants import for_tool
+from modules.crm.data.demo import (
     DEMO_ACCOUNTS,
     DEMO_ACTIVITIES,
     DEMO_BUNDLES,
@@ -40,10 +40,10 @@ from modules.crm.demo import (
     DEMO_PRODUCTS,
     DEMO_PROMOS,
 )
-from modules.crm.migrate import upgrade
-from modules.crm.models import PLANNED_KINDS, Activity, Bundle, Quote, Company, Contact, Issuer, PriceType, Product, ProductPrice, Promo, Role, Team, User
-from modules.crm.permissions import ADMINISTRATOR
-from modules.crm.security import check_password_rules, hash_password
+from modules.crm.data.migrate import upgrade
+from modules.crm.data.models import PLANNED_KINDS, Activity, Bundle, Quote, Company, Contact, Issuer, PriceType, Product, ProductPrice, Promo, Role, Team, User
+from modules.crm.auth.permissions import ADMINISTRATOR
+from core.security import check_password_rules, hash_password
 
 TOOL = "users tool"  # how the audit log names changes made from here
 

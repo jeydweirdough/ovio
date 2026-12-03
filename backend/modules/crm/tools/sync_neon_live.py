@@ -140,7 +140,7 @@ TEAMS_CONFIG = {
 }
 
 def get_password_hash():
-    from modules.crm.security import hash_password
+    from core.security import hash_password
     return hash_password(DEFAULT_PASSWORD)
 
 def load_data():

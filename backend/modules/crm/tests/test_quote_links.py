@@ -5,7 +5,7 @@ it, once, before it expires."""
 import json
 from datetime import UTC, datetime, timedelta
 
-from modules.crm.models import Company, QuoteLink
+from modules.crm.data.models import Company, QuoteLink
 from modules.crm.tests.test_customers import company, crew  # noqa: F401 (crew is a fixture)
 from modules.crm.tests.test_quotes import catalogue, ids  # noqa: F401 (fixtures)
 
@@ -168,7 +168,7 @@ PNG = b"\x89PNG\r\n\x1a\n" + b"\0" * 64
 
 
 def test_rx_medicines_need_the_prescription_and_a_pharmacist_sees_it(app, client, crew, ids):
-    from modules.crm.models import Product, Quote
+    from modules.crm.data.models import Product, Quote
 
     with app.state.sessions() as db:
         db.get(Product, ids["AMX-500"]).needs_prescription = True
@@ -255,7 +255,7 @@ def test_the_rep_sets_what_the_customer_sends(app, client, crew, ids):
 
 def test_files_go_straight_to_storage_when_it_is_set_up(app, client, crew, ids, monkeypatch):
     """With storage: a signed form per file, only for what the link asks for, and the file checked before the order is taken."""
-    from modules.crm import storage
+    from modules.crm.links import storage
 
     held: dict[str, tuple[str, int]] = {}
     monkeypatch.setattr(storage, "configured", lambda settings: True)

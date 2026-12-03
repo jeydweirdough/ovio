@@ -22,13 +22,13 @@ from datetime import UTC, datetime
 
 from sqlalchemy import func, select
 
-from modules.platform.audit import audit
+from modules.platform.data.audit import audit
 from modules.platform.config import get_settings
-from modules.platform.db import make_engine, make_sessions
-from modules.platform.demo import DEMO_ACCOUNTS, DEMO_PASSWORD, seed_sample
-from modules.platform.migrate import upgrade
-from modules.platform.models import User
-from modules.platform.security import check_password_rules, hash_password
+from modules.platform.data.db import make_engine, make_sessions
+from modules.platform.data.demo import DEMO_ACCOUNTS, DEMO_PASSWORD, seed_sample
+from modules.platform.data.migrate import upgrade
+from modules.platform.data.models import User
+from core.security import check_password_rules, hash_password
 
 TOOL = "users tool"
 
@@ -98,7 +98,7 @@ def main() -> int:
         if args.command == "password":
             from datetime import UTC, datetime
 
-            from modules.platform import passwords
+            from modules.platform.auth import passwords
 
             passwords.set_for(db, user.email, hash_password(ask_password()), datetime.now(UTC))
             user.password_changed_at = datetime.now(UTC)  # ends every session it had

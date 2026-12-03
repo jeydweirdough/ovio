@@ -10,12 +10,12 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import OperationalError
 
 from modules.inventory.config import Settings
-from modules.inventory.db import make_engine
+from modules.inventory.data.db import make_engine
 from modules.inventory.main import create_app
-from modules.inventory.models import Role, User
-from modules.inventory.routers.auth import attempts
-from modules.inventory.security import hash_password
-from modules.inventory.tenants import database_url
+from modules.inventory.data.models import Role, User
+from modules.inventory.api.auth import attempts
+from core.security import hash_password
+from modules.inventory.data.tenants import database_url
 
 PASSWORD = "correct horse battery"
 # The key the CRM reads the product list and stock with.

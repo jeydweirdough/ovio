@@ -22,11 +22,11 @@ from collections import Counter
 
 from sqlalchemy import func, select, text
 
-from modules.platform.audit import audit
+from modules.platform.data.audit import audit
 from modules.platform.config import get_settings
-from modules.platform.db import make_engine, make_sessions
-from modules.platform.migrate import upgrade
-from modules.platform.models import Company, Identity, MembershipUnit, Unit
+from modules.platform.data.db import make_engine, make_sessions
+from modules.platform.data.migrate import upgrade
+from modules.platform.data.models import Company, Identity, MembershipUnit, Unit
 
 TOOL = "org chart tool"
 

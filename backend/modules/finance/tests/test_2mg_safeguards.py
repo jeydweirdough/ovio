@@ -3,8 +3,8 @@ from datetime import date
 import pytest
 from fastapi import HTTPException
 from sqlalchemy import select, delete
-from modules.finance.models import Account, CompanyScopeReview, Bill, JournalEntry
-from modules.finance.ledger import post, Leg
+from modules.finance.data.models import Account, CompanyScopeReview, Bill, JournalEntry
+from modules.finance.services.ledger import post, Leg
 from .test_tax_api import app, client, ana
 from .test_payables import supplier, bill, account
 
@@ -128,8 +128,8 @@ def test_reclassified_bill_cannot_be_approved(app,client,ana,approved):
 
 
 def test_unknown_consignment_vendor_is_held_without_committing_a_bill(app):
-    from modules.finance.consignment_bills import from_settlement
-    from modules.finance.models import Supplier
+    from modules.finance.services.consignment_bills import from_settlement
+    from modules.finance.data.models import Supplier
     with app.state.sessions() as db:
         with pytest.raises(HTTPException,match='2MG'):
             from_settlement(db,{'number':'TEST-CS-HOLD','supplier':{'name':'TEST unknown source'},
@@ -141,8 +141,8 @@ def test_unknown_consignment_vendor_is_held_without_committing_a_bill(app):
 
 
 def test_finance_takes_its_own_companys_events(app,client,monkeypatch):
-    from modules.finance import business_events
-    from modules.finance.business_events import InboxEvent
+    from modules.finance.links import business_events
+    from modules.finance.links.business_events import InboxEvent
     from .test_platform_roles import note
     from .test_platform_sign_in import PUBLIC
     app.state.settings.platform_public_key=PUBLIC

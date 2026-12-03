@@ -1,7 +1,7 @@
 """Journal paging must reach older entries without changing filters or exports."""
 from datetime import date
 from sqlalchemy import select
-from modules.finance.models import JournalEntry, User
+from modules.finance.data.models import JournalEntry, User
 from .test_tax_api import app, client, ana  # noqa: F401
 
 

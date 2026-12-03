@@ -9,7 +9,7 @@ import csv
 
 from sqlalchemy import func, select
 
-from modules.finance.models import Bill, ImportRecord, JournalEntry, PaymentVoucher, ZohoDelivery
+from modules.finance.data.models import Bill, ImportRecord, JournalEntry, PaymentVoucher, ZohoDelivery
 
 from .test_concurrent_saves import app  # noqa: F401 (the SQLite / PostgreSQL fixture)
 from .test_dashboard import VIEW, person
@@ -128,7 +128,7 @@ def test_loading_saves_each_label_once_and_nothing_is_matched_by_guess(client, a
 
 
 def test_payment_import_holds_a_bill_after_supplier_company_reclassification(client,ana,app):
-    from modules.finance.models import CompanyScopeReview
+    from modules.finance.data.models import CompanyScopeReview
     t,files=matched(client,ana)
     p=preview(client,t['cristal'],'bills',files)
     run(client,t['cristal'],'bills',files,p['planKey'])
@@ -259,7 +259,7 @@ def test_a_labels_records_can_be_seen_and_nothing_is_saved(client, ana, app):
 
 def test_parent_accounts_are_offered_as_on_the_bill_screen(client, ana, app):
     """Corrected 2026-10-29: the bill screen accepts a parent expense/asset account; so does matching."""
-    from modules.finance.models import Account
+    from modules.finance.data.models import Account
     t = staff(client, ana)
     with app.state.sessions() as db:
         parent = db.scalar(select(Account).where(Account.code == "6500"))
@@ -279,7 +279,7 @@ def rule(client, who, m, expect=200, **body):
 def test_a_label_that_depends_on_the_record_takes_supplier_rules_and_line_choices(client, ana, app):
     """Sir Mel, 2026-10-29: one Zoho account can stand for several of ours (Government Mandatories →
     SSS, PhilHealth, Pag-IBIG), and purchase types vary within one account."""
-    from modules.finance.models import Account
+    from modules.finance.data.models import Account
     gov = "Government Mandatories"
     bills = [bill_row("b1", "SI-1", account_name=gov), bill_row("b2", "SI-2", account_name=gov)]
     bills[1]["Vendor Name"] = "Other Agency"
@@ -287,7 +287,7 @@ def test_a_label_that_depends_on_the_record_takes_supplier_rules_and_line_choice
     t, files = matched(client, ana, files)  # every label confirmed to 6500 · other goods
     supplier(client, ana, name="Other Agency", tin="987654321")
     with app.state.sessions() as db:
-        from modules.finance.models import CompanyScopeReview
+        from modules.finance.data.models import CompanyScopeReview
         synthetic=Account(code="6113-T", name="Synthetic ER contribution", type="expense")
         db.add(synthetic);db.flush()
         db.add(CompanyScopeReview(subject_kind="account",subject_id=synthetic.id,scope="2mg",reviewed_by="Fixture review",evidence={"fixture":"explicit fictional company review"}))

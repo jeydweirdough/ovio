@@ -2,7 +2,7 @@
 
 from sqlalchemy import select
 
-from modules.platform.models import Company, Identity, Unit
+from modules.platform.data.models import Company, Identity, Unit
 from modules.platform.tools.seed_employees import seed
 from modules.platform.tests.test_company_access import getmeds, modules  # noqa: F401 (fixtures)
 
@@ -30,8 +30,8 @@ def test_a_plan_fills_the_chart_and_runs_safely_twice(app, getmeds):
         again, _, _ = seed(db, company, plan)
         assert again["units made"] == 0 and again["employees added"] == 0 and again["employees placed"] == 0 and again["heads set"] == 0
         # A first password for the new, who must change it; nobody who has one is touched.
-        from modules.platform.accounts import account_of
-        from modules.platform.security import verify_password
+        from modules.platform.auth.accounts import account_of
+        from core.security import verify_password
         from modules.platform.tools.seed_employees import give_passwords, rename_roles
 
         jade = db.scalar(select(Identity).where(Identity.email == f"jade@{domain}"))

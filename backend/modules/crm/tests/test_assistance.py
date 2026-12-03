@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
 
-from modules.crm.models import Product
+from modules.crm.data.models import Product
 from modules.crm.tests.test_field import doctor, field  # noqa: F401 (field is a fixture)
 
 TODAY = datetime.now(ZoneInfo("Asia/Manila")).date().isoformat()

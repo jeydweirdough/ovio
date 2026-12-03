@@ -4,7 +4,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from modules.finance.models import Bill, JournalEntry, OPEN_VOUCHERS, PaymentVoucher, Supplier, VoucherLine
+from modules.finance.data.models import Bill, JournalEntry, OPEN_VOUCHERS, PaymentVoucher, Supplier, VoucherLine
 from .test_dashboard import person
 from .test_payables import bill, supplier
 from .test_tax_api import app, ana, ben, client  # noqa: F401
@@ -151,9 +151,9 @@ def test_permissions_and_team_drafts_do_not_guess_creator_identity(client, ana):
 
 
 def test_due_groups_do_not_overlap_and_self_approval_is_excluded(app, client, ana, team):
-    from modules.finance.access import access_of
-    from modules.finance.payables_work import filter_bills
-    from modules.finance.models import User
+    from modules.finance.auth.access import access_of
+    from modules.finance.services.payables_work import filter_bills
+    from modules.finance.data.models import User
     from sqlalchemy import select
 
     with app.state.sessions() as db:

@@ -32,7 +32,7 @@ def test_an_issued_invoice_goes_with_its_journal_entry_and_comes_back(client, an
 def test_a_closed_period_refuses(app, client, ana):  # noqa: F811
     from datetime import date
 
-    from modules.finance.models import LedgerSettings
+    from modules.finance.data.models import LedgerSettings
 
     ready(client, ana)
     inv = issued(client, ana)

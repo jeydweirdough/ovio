@@ -10,12 +10,12 @@ import argparse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from modules.inventory import business_events
+from modules.inventory.links import business_events
 from modules.inventory.config import get_settings
-from modules.inventory.db import make_engine
-from modules.inventory.migrate import upgrade
-from modules.inventory.models import Adjustment, Count, PurchaseOrder, Receipt
-from modules.inventory.tenants import database_url
+from modules.inventory.data.db import make_engine
+from modules.inventory.data.migrate import upgrade
+from modules.inventory.data.models import Adjustment, Count, PurchaseOrder, Receipt
+from modules.inventory.data.tenants import database_url
 
 
 def main() -> int:

@@ -7,7 +7,7 @@ from alembic.operations import Operations
 from alembic.migration import MigrationContext
 from sqlalchemy import create_engine, text, inspect
 from modules.finance.config import API_DIR
-from modules.finance.migrate import _config, upgrade
+from modules.finance.data.migrate import _config, upgrade
 
 def apply_step(connection,name):
     step=runpy.run_path(str(API_DIR/'migrations/versions'/name))['upgrade']
@@ -49,7 +49,7 @@ def test_partial_legacy_history_refuses_and_restores_version(tmp_path):
 def test_refused_main_step_restores_legacy_revision(tmp_path):
     engine=old_branch(tmp_path,'0038')
     # The same safety boundary must restore even when a main migration refuses.
-    from modules.finance import migrate
+    from modules.finance.data import migrate
     def refuse(config,revision):
         raise RuntimeError('foreign money requires separate review')
     with pytest.MonkeyPatch.context() as m:

@@ -18,12 +18,12 @@ import sys
 
 from sqlalchemy import func, select
 
-from modules.inventory.audit import audit
+from modules.inventory.data.audit import audit
 from modules.inventory.config import get_settings
-from modules.inventory.db import make_engine, make_sessions
-from modules.inventory.migrate import upgrade
-from modules.inventory.models import Product, PurchaseOrder, Supplier, SupplierProduct
-from modules.inventory.tenants import database_url
+from modules.inventory.data.db import make_engine, make_sessions
+from modules.inventory.data.migrate import upgrade
+from modules.inventory.data.models import Product, PurchaseOrder, Supplier, SupplierProduct
+from modules.inventory.data.tenants import database_url
 
 DEMO = ("ABC", "PHX", "VIS")
 WHO = "Zoho vendors import"

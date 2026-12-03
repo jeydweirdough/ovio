@@ -1,7 +1,7 @@
 """BIR files (2026-10-22): the Sales DAT screen is only for a role given "Prepare
 BIR files", which no role has until it's ticked (Sir Rommel's, for now)."""
 
-from modules.finance.permissions import ALL_PERMISSIONS, STARTING_ROLES
+from modules.finance.auth.permissions import ALL_PERMISSIONS, STARTING_ROLES
 
 from .test_dashboard import BIR, HEAD, person
 from .test_tax_api import app, ana, ben, client  # noqa: F401 (fixtures)

@@ -1,6 +1,6 @@
 """Stage M3, second part (2026-11-18): one sign-in for the whole system. A module of the one backend
 takes the Ovio account's own session token, asking the Platform in-process who it is
-(GET /internal/session, modules/one_session.py); nothing outside can ask that.
+(GET /internal/session, core/one_session.py); nothing outside can ask that.
 
 Real apps on fresh SQLite databases, registered the way backend/main.py registers them."""
 
@@ -9,13 +9,13 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
-from modules import inprocess, one_session
-from modules.dispatch import Modules
-from modules.platform import addresses
+from core import inprocess, one_session
+from core.dispatch import Modules
+from modules.platform.links import addresses
 from modules.platform.config import Settings as PlatformSettings
 from modules.platform.main import create_app as platform_app
-from modules.platform.models import Account, User
-from modules.platform.security import hash_password
+from modules.platform.data.models import Account, User
+from core.security import hash_password
 from modules.platform.tests.conftest import PASSWORD, app_id, bearer, make_company, sign_in
 
 BASE = "http://127.0.0.1:8300"
@@ -64,7 +64,7 @@ def build(name: str, tmp_path):
 
     config = importlib.import_module(f"modules.{name}.config")
     main = importlib.import_module(f"modules.{name}.main")
-    for cache in ("company", "platform_links"):
+    for cache in ("auth.company", "links.platform_links"):
         try:
             forget = importlib.import_module(f"modules.{name}.{cache}").forget
         except (ImportError, AttributeError):
@@ -106,7 +106,7 @@ def test_a_module_takes_the_account_token(platform, tmp_path, name):
             assert again.status_code == 200 and again.json() == r.json()
         # Added once, from the Platform, as a pass would have added her.
         sessions = app.state.tenants.get(jade["company"]["slug"]).sessions if hasattr(app.state, "tenants") else app.state.sessions
-        users = __import__(f"modules.{name}.models", fromlist=["User"]).User
+        users = __import__(f"modules.{name}.data.models", fromlist=["User"]).User
         with sessions() as db:
             found = db.scalars(select(users).where(users.email == "jade@getmeds.test")).all()
             assert len(found) == 1 and found[0].platform_identity_id
@@ -200,9 +200,9 @@ def test_outside_the_one_backend_a_module_takes_only_its_own_sessions(platform, 
 
 
 def test_view_as_works_with_the_account_token(platform, tmp_path):
-    from modules.finance.models import Role as FinanceRole, User as FinanceUser
-    from modules.finance.platform_roles import VIEW_AS_HEADER
-    from modules.finance.security import hash_password as finance_hash
+    from modules.finance.data.models import Role as FinanceRole, User as FinanceUser
+    from modules.finance.auth.platform_roles import VIEW_AS_HEADER
+    from core.security import hash_password as finance_hash
 
     jade = person(platform)
     app = build("finance", tmp_path)

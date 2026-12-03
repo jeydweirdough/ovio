@@ -1,10 +1,10 @@
 """Bounded background deliveries. Never run this from a bill/payment HTTP request."""
 import argparse,time,json
 from modules.finance.config import Settings
-from modules.finance.db import make_engine,make_sessions
+from modules.finance.data.db import make_engine,make_sessions
 from modules.finance.tools.sync_zoho_orders import sync_lock
-from modules.finance.zoho_delivery import ZohoSender,process
-from modules.finance.zoho_outbox import claim,SetupNeeded
+from modules.finance.links.zoho.zoho_delivery import ZohoSender,process
+from modules.finance.links.zoho.zoho_outbox import claim,SetupNeeded
 from fastapi import HTTPException
 
 
@@ -23,7 +23,7 @@ def main():
             with sync_lock(settings):
                 sender=ZohoSender(settings)
                 if args.reconcile:
-                    from modules.finance.models import ZohoDelivery
+                    from modules.finance.data.models import ZohoDelivery
                     with sessions() as db:
                         job=db.get(ZohoDelivery,args.reconcile)
                         if not job or job.environment!='official' or job.status not in ('uncertain','needs_attention'):

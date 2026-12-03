@@ -4,10 +4,10 @@ from pathlib import Path
 from fastapi import HTTPException
 from sqlalchemy.exc import SQLAlchemyError
 from modules.finance.config import Settings
-from modules.finance.db import make_engine,make_sessions
-from modules.finance.migrate import upgrade
-from modules.finance.zoho_probe import ZohoReader,ProbeStopped
-from modules.finance.zoho_month_sync import sync_month,month_window,WORK_HOURS
+from modules.finance.data.db import make_engine,make_sessions
+from modules.finance.data.migrate import upgrade
+from modules.finance.links.zoho.zoho_probe import ZohoReader,ProbeStopped
+from modules.finance.links.zoho.zoho_month_sync import sync_month,month_window,WORK_HOURS
 from modules.finance.tools.sync_zoho_orders import sync_lock
 
 

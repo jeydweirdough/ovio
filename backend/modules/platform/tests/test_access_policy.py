@@ -2,7 +2,7 @@
 import json
 import pytest
 from sqlalchemy import select
-from modules.platform.models import AuditEntry, AccessPolicyImport
+from modules.platform.data.models import AuditEntry, AccessPolicyImport
 from modules.platform.tests.test_company_access import modules, getmeds, person  # noqa: F401
 
 ROOT = "/identity/access/policy"

@@ -6,7 +6,7 @@ from datetime import date, timedelta
 
 from modules.inventory.tests.conftest import receive, sold
 
-from modules.inventory.documents import today  # noqa: E402 (the company's day, not the computer's or UTC's)
+from modules.inventory.services.documents import today  # noqa: E402 (the company's day, not the computer's or UTC's)
 
 YESTERDAY = (today() - timedelta(days=1)).isoformat()
 TOMORROW = (today() + timedelta(days=1)).isoformat()

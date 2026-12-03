@@ -3,7 +3,7 @@ contacts and open deals the previous owner was working on there."""
 
 from sqlalchemy import select
 
-from modules.crm.models import User
+from modules.crm.data.models import User
 from modules.crm.tests.test_customers import company, contact, crew  # noqa: F401 (crew is a fixture)
 from modules.crm.tests.test_deals import deal
 from modules.crm.tests.test_quotes import errors

@@ -9,9 +9,9 @@ from fastapi.testclient import TestClient
 
 from modules.pharmacy.config import Settings
 from modules.pharmacy.main import create_app
-from modules.pharmacy.models import User
-from modules.pharmacy.routers.auth import attempts
-from modules.pharmacy.security import hash_password
+from modules.pharmacy.data.models import User
+from modules.pharmacy.api.auth import attempts
+from core.security import hash_password
 from modules.pharmacy.tests.conftest import PASSWORD, bearer, fresh_database, role_id, sign_in
 
 KEY = "a" * 32

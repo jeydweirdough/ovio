@@ -6,8 +6,8 @@
  *   npm run one                  # prepare what's missing, then run both; Ctrl+C stops both
  *   npm run one -- --setup       # prepare only (npm run setup)
  *   npm run backend              # the backend only   (= npm run one -- --backend)
- *   npm run ovio-app      # the screens only   (= npm run one -- --web)
- *   npm run ovio-app:app  # both, the screens in a desktop window (desktop/main.mjs)
+ *   npm run frontend      # the screens only   (= npm run one -- --web)
+ *   npm run desktop       # both, the screens in a desktop window (desktop/main.mjs)
  *
  * Each line is marked [backend], [one] or [app]. If one part stops, the others are stopped too.
  * The backend starts first and the screens once it answers /health.

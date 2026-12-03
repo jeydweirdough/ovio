@@ -3,11 +3,11 @@
 Customers, and everything that happens with them: deals, quotes, visits, calls and emails.
 
 This folder is the CRM module of Ovio's one backend (`backend/`), under
-`/crm`. Its screens are in the one app, `ovio-app/`, with every other module's.
+`/crm`. Its screens are in the one app, `frontend/`, with every other module's.
 
 | | |
 |---|---|
-| Screens | In the one app (`ovio-app/`) · http://localhost:4301, at `/crm` |
+| Screens | In the one app (`frontend/`) · http://localhost:4301, at `/crm` |
 | API | `backend/modules/crm` · http://127.0.0.1:8300/crm (docs at `/crm/docs`) |
 
 ## Run it
@@ -70,7 +70,7 @@ Want a branch for a change? Branch from `main`, but never name it `ovio-…`.
 
 ## Put it online
 
-It goes online with the one backend: on the office Coolify server, **Redeploy** the backend application (every module at once), then the one app (`ovio-app/frontend`) if its screens changed.
+It goes online with the one backend: on the office Coolify server, **Redeploy** the backend application (every module at once), then the one app (`frontend`) if its screens changed.
 
 Pushing doesn't deploy; nothing goes online until you deploy it yourself (MAINTAINING.md has the steps).
 
@@ -82,6 +82,6 @@ Pushing doesn't deploy; nothing goes online until you deploy it yourself (MAINTA
 ## More
 
 - [API.md](API.md): how this module's API works
-- [The one app's README](../../../ovio-app/README.md): the screens for every module
+- [The one app's README](../../../frontend/README.md): the screens for every module
 - [The repo's main README](../../../README.md): every app, and how to set them up
 - [Benchmarks](../../../benchmarks/README.md): what every feature is measured against

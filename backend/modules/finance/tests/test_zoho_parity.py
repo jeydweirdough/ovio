@@ -11,8 +11,8 @@ from __future__ import annotations
 import base64
 from datetime import date, timedelta
 
-from modules.finance.models import Account
-from modules.finance.receipt_scan import extract_pdf_text
+from modules.finance.data.models import Account
+from modules.finance.services.receipt_scan import extract_pdf_text
 
 from .test_bir_readiness import readiness
 from .test_concurrent_saves import app  # noqa: F401
@@ -157,7 +157,7 @@ def test_vendor_credit_reduces_bill_voucher_slp_and_readiness(client, ana, team)
 
 
 def test_advances_deposits_reduce_open_balances_and_tie_out(client, app, ana, team):  # noqa: F811
-    from modules.finance import company_scope
+    from modules.finance.auth import company_scope
 
     ready(client, ana)
     with app.state.sessions() as db:

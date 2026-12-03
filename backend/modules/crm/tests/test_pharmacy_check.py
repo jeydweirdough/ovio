@@ -7,7 +7,7 @@ from datetime import date
 
 import pytest
 
-from modules.crm import pharmacy
+from modules.crm.links import pharmacy
 from modules.crm.tests.test_customers import company, crew  # noqa: F401 (crew is a fixture)
 from modules.crm.tests.test_quotes import catalogue, ids, line, save  # noqa: F401 (fixtures)
 

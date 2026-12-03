@@ -15,8 +15,8 @@ import pytest
 from fastapi import HTTPException
 from sqlalchemy import select
 
-from modules.finance.models import JournalEntry, User
-from modules.finance.routers.ledger import decide
+from modules.finance.data.models import JournalEntry, User
+from modules.finance.api.ledger import decide
 
 from .test_dashboard import DEPUTY, HEAD, BIR, person
 from .test_funds import KEY, approved, categories, check_all, release, spend

@@ -4,7 +4,7 @@ it has a connect key (app/platform_links.py). The platform is stood in for."""
 import httpx
 from pydantic import SecretStr
 
-from modules.inventory import platform_links
+from modules.inventory.links import platform_links
 from modules.inventory.config import Settings
 
 

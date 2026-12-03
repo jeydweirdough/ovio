@@ -4,11 +4,11 @@ path, whatever address was once registered for it in Applications."""
 import pytest
 from fastapi.testclient import TestClient
 
-from modules.platform import addresses, links
+from modules.platform.links import addresses, app_links as links
 from modules.platform.config import Settings
 from modules.platform.main import create_app
-from modules.platform.models import User
-from modules.platform.security import hash_password
+from modules.platform.data.models import User
+from core.security import hash_password
 from modules.platform.tests.conftest import PASSWORD, app_id, bearer, fresh_database, sign_in
 
 

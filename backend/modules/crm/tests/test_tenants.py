@@ -1,9 +1,9 @@
 """Each company's data in a database of its own (app/tenants.py): nothing one
 company keeps is seen by another, and a session opens its own company only."""
 
-from modules.crm.models import Role, User
-from modules.crm.security import hash_password
-from modules.crm.tenants import database_url, slug_of_token
+from modules.crm.data.models import Role, User
+from core.security import hash_password
+from modules.crm.data.tenants import database_url, slug_of_token
 from modules.crm.tests.conftest import PASSWORD, role_id
 
 NORTHWIND = {"X-Ovio-Company": "northwind"}

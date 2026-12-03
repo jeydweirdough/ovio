@@ -10,7 +10,7 @@ import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from modules.pharmacy.models import User
+from modules.pharmacy.data.models import User
 
 from .conftest import PASSWORD
 

@@ -9,9 +9,9 @@ from cryptography.fernet import Fernet
 from pydantic import SecretStr
 from fastapi import HTTPException
 from sqlalchemy import select, func
-from modules.finance import zoho_connection as oauth, zoho_storage as storage, zoho_runtime as runtime
-from modules.finance.models import ZohoConnection, ZohoRuntime, Invoice, Bill, JournalEntry
-from modules.finance.postgres_driver import connection_options, channel_bound_connection
+from modules.finance.links.zoho import zoho_connection as oauth, zoho_storage as storage, zoho_runtime as runtime
+from modules.finance.data.models import ZohoConnection, ZohoRuntime, Invoice, Bill, JournalEntry
+from modules.finance.data.postgres_driver import connection_options, channel_bound_connection
 from .test_tax_api import app, client, ana, ben  # noqa: F401
 
 
@@ -156,8 +156,8 @@ def test_updater_control_requires_permission_and_local_mode_is_not_modified(clie
 
 def test_upgrade_from_0022_preserves_all_existing_columns_and_rows(tmp_path):
     from alembic import command
-    from modules.finance.db import make_engine
-    from modules.finance.migrate import _config
+    from modules.finance.data.db import make_engine
+    from modules.finance.data.migrate import _config
     from sqlalchemy import MetaData, Table
     engine=make_engine('sqlite:///'+(tmp_path/'old-finance.db').as_posix())
     command.upgrade(_config(engine),'0022')

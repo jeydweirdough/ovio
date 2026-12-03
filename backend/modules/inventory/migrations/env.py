@@ -4,10 +4,10 @@ from alembic import context
 from sqlalchemy import engine_from_config, pool
 
 from modules.inventory.config import get_settings
-from modules.inventory.db import Base
-from modules.inventory.migrate import VERSION_TABLE
-from modules.inventory import models  # noqa: F401  (registers the tables)
-from modules.inventory import recycle_bin  # noqa: F401  (its table too)
+from modules.inventory.data.db import Base
+from modules.inventory.data.migrate import VERSION_TABLE
+from modules.inventory.data import models# noqa: F401  (registers the tables)
+from modules.inventory.data import recycle_bin# noqa: F401  (its table too)
 
 config = context.config
 if not config.get_main_option("sqlalchemy.url"):

@@ -6,8 +6,8 @@ import httpx
 import pytest
 from sqlalchemy import select
 
-from modules.platform import company_push
-from modules.platform.models import CompanyPass
+from modules.platform.links import company_push
+from modules.platform.data.models import CompanyPass
 from modules.platform.tests.conftest import app_id, make_company
 from modules.platform.tests.test_connect_delivery import claims_of
 

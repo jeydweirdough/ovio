@@ -14,8 +14,8 @@ backend's own (which modules started).
 
 One address: BACKEND_URL (default http://127.0.0.1:8300; on the server the backend's internal
 address). A module's address is BACKEND_URL + its path, for the other modules (PLATFORM_API_URL,
-INVENTORY_API_URL... default to it, modules/module_settings.py link_defaults) and for the
-Platform's Applications (modules/platform/addresses.py).
+INVENTORY_API_URL... default to it, core/module_settings.py link_defaults) and for the
+Platform's Applications (modules/platform/links/addresses.py).
 
 How the modules start: a module's create_app() brings its database up to date (migrations)
 and starts its background work when it is called, not in a startup event, so this file calls
@@ -42,9 +42,9 @@ from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from modules import inprocess
-from modules.dispatch import Modules
-from modules.module_settings import link_defaults
+from core import inprocess
+from core.dispatch import Modules
+from core.module_settings import link_defaults
 
 log = logging.getLogger("ovio.backend")
 
@@ -123,7 +123,7 @@ if __name__ == "__main__":
     raise SystemExit(0)
 
 
-# Where every module is: BACKEND_URL + its path (modules/module_settings.py). Set before any
+# Where every module is: BACKEND_URL + its path (core/module_settings.py). Set before any
 # module reads its settings, so PLATFORM_API_URL, INVENTORY_API_URL... need no setting of their own.
 BACKEND_URL = link_defaults(BACKEND_DIR / ".env")
 
@@ -131,7 +131,7 @@ APPS: dict[str, FastAPI] = {}
 STARTED: dict[str, bool] = {}
 for _name, _path in MODULES:
     APPS[_name], STARTED[_name] = _start(_name)
-    # From now on the others reach it in-process (modules/inprocess.py): no network, no keys.
+    # From now on the others reach it in-process (core/inprocess.py): no network, no keys.
     # Registered as each starts, so a module starting later reaches those before it at once.
     inprocess.register(BACKEND_URL, KEYS.get(_name, _name), _path, APPS[_name])
 

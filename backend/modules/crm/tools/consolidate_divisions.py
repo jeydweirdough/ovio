@@ -33,12 +33,12 @@ import sys
 from sqlalchemy import inspect, select, text, update
 from sqlalchemy.orm import Session
 
-from modules.crm.audit import audit
-from modules.crm.db import make_engine, make_sessions
-from modules.crm.migrate import upgrade
-from modules.crm.models import Base, Owned, Role, RolePermission, Team, TeamPriceType, User, UserTeam
-from modules.crm.security import hash_password
-from modules.crm.tenants import for_tool
+from modules.crm.data.audit import audit
+from modules.crm.data.db import make_engine, make_sessions
+from modules.crm.data.migrate import upgrade
+from modules.crm.data.models import Base, Owned, Role, RolePermission, Team, TeamPriceType, User, UserTeam
+from core.security import hash_password
+from modules.crm.data.tenants import for_tool
 
 TOOL = "consolidate divisions tool"
 DISTRICT_COACH = "District coach"

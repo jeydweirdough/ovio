@@ -135,7 +135,7 @@ def test_only_admins_set_templates_up(client, crew):  # noqa: F811
 
 def test_a_control_number_taken_by_another_pc_moves_to_the_next(app, client, ana, crew, ids, pcso_quote):  # noqa: F811
     """Two PCs printing at once: if the next number was just taken, this one takes the one after."""
-    from modules.crm.models import QuoteControl, QuoteTemplate
+    from modules.crm.data.models import QuoteControl, QuoteTemplate
 
     t = client.post("/admin/quote-templates", json={"name": "PCSO", "payer": "PCSO", "controlPrefix": "PCSOG", "controlNext": 780, "controlDigits": 5}, headers=ana).json()
     taken = f"PCSOG-{pcso_quote['createdAt'][:7]}-00780"

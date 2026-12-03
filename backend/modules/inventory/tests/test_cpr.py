@@ -4,7 +4,7 @@ missing, without a date, expired or about to expire."""
 
 from datetime import timedelta
 
-from modules.inventory.out import today
+from modules.inventory.services.out import today
 
 
 def day(days: int) -> str:
@@ -66,7 +66,7 @@ def test_many_at_once_from_a_spreadsheet_checked_before_saving(ana, world):
 
 def test_the_crm_is_given_the_cpr_with_the_products(client, ana, world, app):
     ana.patch(f"/inventory/products/{world['pcm']}", {"cprNumber": "DR-XY12345", "cprValidUntil": "2027-03-31"})
-    from modules.inventory.routers import integration
+    from modules.inventory.api import integration
 
     with app.state.sessions() as db:  # the integration feed, read directly (its key check is tested in test_integration.py)
         items = {i["sku"]: i for i in integration.products(db)["items"]}

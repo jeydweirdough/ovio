@@ -7,8 +7,8 @@ from datetime import date, timedelta
 
 import pytest
 
-from modules.finance.crm import CrmUnavailable
-from modules.finance.routers import finance
+from modules.finance.links.crm import CrmUnavailable
+from modules.finance.api import finance
 
 from .test_auth import PASSWORD, bearer, sign_in
 from .test_funds import KEY, approved, categories, check_all, release, spend
@@ -107,7 +107,7 @@ def test_waiting_counts_reviews_but_not_ones_you_released(client, ana, ben, malo
 
 
 def test_overdue_liquidations_are_counted(app, client, ben, malou):
-    from modules.finance.models import FundRequest
+    from modules.finance.data.models import FundRequest
 
     r = release(client, ben, approved(client)["id"])
     with app.state.sessions() as db:

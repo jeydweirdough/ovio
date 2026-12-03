@@ -2,8 +2,8 @@
 from datetime import date
 import pytest
 from sqlalchemy import select, text
-from modules.finance.models import Account, JournalEntry, LedgerSettings
-from modules.finance.ledger import Leg, post
+from modules.finance.data.models import Account, JournalEntry, LedgerSettings
+from modules.finance.services.ledger import Leg, post
 from .test_petty_cash import MAKER, CHECKER, attach_all, fund, voucher
 from .test_dashboard import person
 from .test_concurrent_saves import app  # noqa: F401
@@ -98,7 +98,7 @@ def test_closed_period_guard_and_administrator_permission_remain(app,client,ana)
 
 def test_document_cleanup_cannot_take_a_petty_cash_entry_indirectly(app,client,ana):
     from .test_invoices import issued,ready
-    from modules.finance.models import Invoice
+    from modules.finance.data.models import Invoice
     v,_,_=posted(app,client,ana)
     ready(client,ana)
     invoice=issued(client,ana)

@@ -12,8 +12,8 @@ from fastapi.testclient import TestClient
 
 from modules.finance.config import Settings
 from modules.finance.main import create_app
-from modules.finance.models import ExpenseCategory, FundRequest
-from modules.finance.routers.auth import attempts
+from modules.finance.data.models import ExpenseCategory, FundRequest
+from modules.finance.api.auth import attempts
 
 from .test_funds import KEY, PNG, approved, categories, release, spend
 from .test_ledger import balances

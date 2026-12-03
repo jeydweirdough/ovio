@@ -1,5 +1,5 @@
 """Directory-first imports need no vendor-by-vendor accounting decisions."""
-from modules.finance.models import Supplier, CompanyScopeReview
+from modules.finance.data.models import Supplier, CompanyScopeReview
 from .test_tax_api import app, ana, ben, client  # noqa: F401
 from .test_payables import account
 from .test_dashboard import VIEW, person

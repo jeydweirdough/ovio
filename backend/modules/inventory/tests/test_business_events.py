@@ -5,7 +5,7 @@ from datetime import date, timedelta
 
 from sqlalchemy import select
 
-from modules.inventory.business_events import OutboxEvent
+from modules.inventory.links.business_events import OutboxEvent
 from modules.inventory.tests.conftest import receive, sold
 from modules.inventory.tests.test_platform_roles import database
 

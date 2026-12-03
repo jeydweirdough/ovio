@@ -1,7 +1,7 @@
 """Raising an order from a ready quote (step 11: through the Sales app, as the event quote.ordered), and the printed
 quotation's letterhead."""
 
-from modules.crm import orders
+from modules.crm.links import orders
 from modules.crm.tests.test_customers import company, crew  # noqa: F401 (crew is a fixture)
 from modules.crm.tests.test_quotes import catalogue, ids, line, save  # noqa: F401 (fixtures)
 
@@ -10,7 +10,7 @@ def sent(app) -> list:
     """The events the CRM saved to send (the outbox)."""
     from sqlalchemy import select
 
-    from modules.crm.business_events import OutboxEvent
+    from modules.crm.links.business_events import OutboxEvent
     from modules.crm.tests.test_platform_roles import database
 
     with database(app)() as db:
@@ -123,7 +123,7 @@ def test_a_sales_order_made_directly_is_priced_as_a_quote(app, client, crew, ids
     order carries, with the promo and extra discount apart, the price type and why it needs approval."""
     import json
 
-    from modules.crm.routers import quotes
+    from modules.crm.api import quotes
 
     acme = company(client, crew["ria"])
     body = {"priceType": "PATIENT", "rx": False, "lines": [line(ids["AMX-500"], 2, discount={"kind": "percent", "value": 1500})],
@@ -160,7 +160,7 @@ def test_a_quote_order_carries_its_pricing(app, client, crew, ids):
 
 def test_a_customer_no_team_looks_after_is_priced_with_the_makers_team(app, client, crew, ids):
     """2026-11-23: promos and bundles are per division; a customer with no team takes the division of whoever quotes."""
-    from modules.crm.models import Company
+    from modules.crm.data.models import Company
 
     acme = company(client, crew["ria"])
     mine = client.get(f"/companies/{acme['id']}/price-list", headers=crew["ria"]).json()

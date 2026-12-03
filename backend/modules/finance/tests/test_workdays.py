@@ -2,7 +2,7 @@
 
 from datetime import UTC, date, datetime
 
-from modules.finance.workdays import is_workday, next_workday, one_workday_later
+from modules.finance.services.workdays import is_workday, next_workday, one_workday_later
 
 MANILA = "Asia/Manila"
 

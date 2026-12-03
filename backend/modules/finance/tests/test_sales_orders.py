@@ -1,6 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
 from sqlalchemy import select,func
-from modules.finance.models import SalesOrder,JournalEntry,Invoice,Notification,RolePermission
+from modules.finance.data.models import SalesOrder,JournalEntry,Invoice,Notification,RolePermission
 from .test_tax_api import app,ana,ben,client  # noqa: F401
 from .test_dashboard import person
 
@@ -86,7 +86,7 @@ def test_editor_cannot_approve_someone_elses_draft_they_changed(client,ana):
  assert step(client,ana,sent,'approve').status_code==200
 
 def test_restoration_cannot_edit_source_ids_or_write_source_routes(client,ana,app):
- from modules.finance.models import ZohoSourceDocument
+ from modules.finance.data.models import ZohoSourceDocument
  with app.state.sessions() as db:
   db.add(ZohoSourceDocument(organization_id='test-org',kind='salesorder',source_id='source-only-id',data={'id':'source-only-id','number':'SO-SOURCE'}))
   db.commit()

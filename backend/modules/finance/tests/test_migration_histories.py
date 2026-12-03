@@ -17,7 +17,7 @@ from alembic import command
 from alembic.script import ScriptDirectory
 from sqlalchemy import create_engine,inspect,text
 from modules.finance.config import API_DIR
-from modules.finance.migrate import _config
+from modules.finance.data.migrate import _config
 
 MAIN_0023_0026=('0023_account_term','0024_cost_of_goods_sold','0025_invoice_division','0026_business_events')
 MAIN_0027_0029=('0027_invoices_from_deliveries','0028_banks_payments_equity','0029_management_reports')

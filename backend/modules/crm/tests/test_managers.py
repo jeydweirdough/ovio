@@ -3,8 +3,8 @@ reaches the people who report to them (filled from the teams they head), and the
 
 from sqlalchemy import select
 
-from modules.crm.models import Role, Team, User
-from modules.crm.security import hash_password
+from modules.crm.data.models import Role, Team, User
+from core.security import hash_password
 from modules.crm.tests.conftest import PASSWORD, bearer, role_id, sign_in
 from modules.crm.tests.test_customers import company, crew  # noqa: F401 (crew is a fixture)
 

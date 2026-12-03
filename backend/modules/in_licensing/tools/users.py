@@ -20,11 +20,11 @@ from datetime import UTC, datetime
 from sqlalchemy import func, select
 
 from modules.in_licensing.config import get_settings
-from modules.in_licensing.db import make_engine, make_sessions
-from modules.in_licensing.migrate import upgrade
-from modules.in_licensing.demo import DEMO_ACCOUNTS, DEMO_PASSWORD
-from modules.in_licensing.models import User
-from modules.in_licensing.security import check_password_rules, hash_password
+from modules.in_licensing.data.db import make_engine, make_sessions
+from modules.in_licensing.data.migrate import upgrade
+from modules.in_licensing.data.demo import DEMO_ACCOUNTS, DEMO_PASSWORD
+from modules.in_licensing.data.models import User
+from core.security import check_password_rules, hash_password
 
 
 def ask_password() -> str:

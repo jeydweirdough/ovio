@@ -87,7 +87,7 @@ keeps its name but its pages say where items come from (Ovio Inventory).
 
 ## 6. Where names live (what changes once decided)
 
-- `ovio-app/frontend/src/platform/lib/modules.ts`: each app's label and one-line blurb (module switcher, sidebar head, home page tiles).
+- `frontend/src/kit/lib/modules.ts`: each app's label and one-line blurb (module switcher, sidebar head, home page tiles).
 - Each module's sidebar (`…/shell/nav.tsx`) for area and page names.
 - Each API's `ORG`/app name settings and Platform > Applications names (sign-in, emails, passes).
 - `CLAUDE.md`, `README.md`, the benchmarks and the Desktop status pages.

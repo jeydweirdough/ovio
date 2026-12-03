@@ -1,14 +1,14 @@
 ﻿from datetime import datetime,timezone
 import pytest
 from sqlalchemy import select,func
-from modules.finance.zoho_month_sync import sync_month,save_document
-from modules.finance.zoho_probe import ProbeStopped
-from modules.finance.models import ZohoSourceDocument,Invoice,JournalEntry
+from modules.finance.links.zoho.zoho_month_sync import sync_month,save_document
+from modules.finance.links.zoho.zoho_probe import ProbeStopped
+from modules.finance.data.models import ZohoSourceDocument,Invoice,JournalEntry
 from .test_tax_api import app,client,ana,ben  # noqa:F401
 from .test_zoho_source import inv,order,staged,coverage
 from .test_zoho_connection import configured,connect  # noqa:F401
-from modules.finance.zoho_source import persist
-from modules.finance import zoho_connection as oauth
+from modules.finance.links.zoho.zoho_source import persist
+from modules.finance.links.zoho import zoho_connection as oauth
 
 class Reader:
     organization='org';calls=0;refreshes=0
@@ -72,8 +72,8 @@ def test_daily_self_cap_stops_before_another_provider_read(app):
 # --- the request budget (Plan - Zoho reader budget, 2026-10-30) ---------------------------------------------
 from zoneinfo import ZoneInfo
 from math import ceil
-from modules.finance.zoho_month_sync import backfill_allowance
-from modules.finance.zoho_probe import ZohoLimit
+from modules.finance.links.zoho.zoho_month_sync import backfill_allowance
+from modules.finance.links.zoho.zoho_probe import ZohoLimit
 
 MNL=ZoneInfo('Asia/Manila')
 MONDAY_8=datetime(2026,10,26,8,0,tzinfo=MNL)

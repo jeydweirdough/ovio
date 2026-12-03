@@ -1,7 +1,7 @@
 """The CRM's reports (app/routers/reports.py): each role gets the reports for the data it may see,
 every figure narrowed to its reach, and every report answers in the report kit's shape."""
 
-from modules.crm import finance
+from modules.crm.links import finance
 from modules.crm.tests.test_customers import company, crew  # noqa: F401 (crew is a fixture)
 
 

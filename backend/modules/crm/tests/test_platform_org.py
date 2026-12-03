@@ -6,8 +6,8 @@ import time
 import pytest
 from sqlalchemy import func, select
 
-from modules.crm import platform_org
-from modules.crm.models import UserManager, Team, User
+from modules.crm.links import platform_org
+from modules.crm.data.models import UserManager, Team, User
 from modules.crm.tests.test_platform_roles import WHO, database, note
 from modules.crm.tests.test_platform_sign_in import linked  # noqa: F401 (fixture)
 
@@ -64,7 +64,7 @@ def test_once_connected_teams_are_arranged_on_the_platform(app, client):
 
 def test_finance_is_given_the_salespersons_team_and_division(app, client, linked):
     """Each invoice keeps its salesperson's division and team (Finance migration 0025)."""
-    from modules.crm.routers.integration import owner_out
+    from modules.crm.api.integration import owner_out
 
     client.post("/platform/organisation", json={"pass": note("organisation", units=UNITS, people=[{"email": WHO, "unit": FIELD}])})
     with database(app)() as db:
@@ -79,7 +79,7 @@ def test_finance_is_given_the_salespersons_team_and_division(app, client, linked
 
 def test_the_org_chart_arrives_as_a_business_event_once(app, client, linked):
     """Feature plan step 7: the Platform sends the chart as the event "organisation.changed"."""
-    from modules.crm.business_events import InboxEvent
+    from modules.crm.links.business_events import InboxEvent
 
     event = {"id": "ev-22222222", "kind": "organisation.changed", "source": "platform",
              "data": {"units": UNITS, "people": [{"email": WHO, "unit": FIELD, "otherUnits": []}]}, "occurredAt": "2026-10-28T00:00:00+00:00"}
@@ -93,9 +93,9 @@ def test_the_org_chart_arrives_as_a_business_event_once(app, client, linked):
 
 
 def test_a_unit_head_reaches_its_children_even_without_reporting_links(app, client, linked):
-    from modules.crm.access import access_of
-    from modules.crm.models import Role
-    from modules.crm.scope import reachable_people
+    from modules.crm.auth.access import access_of
+    from modules.crm.data.models import Role
+    from modules.crm.auth.scope import reachable_people
 
     with database(app)() as db:
         role = db.scalar(select(Role).where(Role.name == "Salesperson"))
@@ -125,7 +125,7 @@ def test_a_unit_head_reaches_its_children_even_without_reporting_links(app, clie
         # mgr with managed role reaches sam
         mgr.role = db.scalar(select(User).where(User.email == "mia@example.com")).role if db.scalar(select(User).where(User.email == "mia@example.com")) else mgr.role
         # Set mgr to Manager role (scope = managed)
-        from modules.crm.models import Role
+        from modules.crm.data.models import Role
         mgr.role = db.scalar(select(Role).where(Role.name == "Manager"))
         db.flush()
         access = access_of(mgr)
@@ -156,9 +156,9 @@ def people_plain(people):
 
 def test_a_chain_of_links_reaches_to_any_depth_and_an_assistant_reaches_what_the_manager_does(app, client, linked):
     """Department > division > team (2026-11-03): the head of the department reaches the people three levels down."""
-    from modules.crm.access import access_of
-    from modules.crm.models import Role
-    from modules.crm.scope import reachable_people
+    from modules.crm.auth.access import access_of
+    from modules.crm.data.models import Role
+    from modules.crm.auth.scope import reachable_people
 
     with database(app)() as db:
         role = db.scalar(select(Role).where(Role.name == "Salesperson"))
@@ -193,8 +193,8 @@ def test_a_chain_of_links_reaches_to_any_depth_and_an_assistant_reaches_what_the
 
 def test_the_chart_event_sets_who_reports_to_whom(app, client, linked):
     """The chart reaches the CRM as an event (business_events), not only as a signed note: both set the links."""
-    from modules.crm import business_events
-    from modules.crm.models import Role
+    from modules.crm.links import business_events
+    from modules.crm.data.models import Role
 
     with database(app)() as db:
         role = db.scalar(select(Role).where(Role.name == "Salesperson"))
@@ -210,10 +210,10 @@ def test_the_chart_event_sets_who_reports_to_whom(app, client, linked):
 
 def test_everyone_the_platform_lists_as_seeing_a_person_reaches_them_even_before_signing_in(app, client, linked):
     """The platform sends each person's managers by email (every head above them); they count whenever they get here."""
-    from modules.crm import business_events
-    from modules.crm.access import access_of
-    from modules.crm.models import Role
-    from modules.crm.scope import reachable_people
+    from modules.crm.links import business_events
+    from modules.crm.auth.access import access_of
+    from modules.crm.data.models import Role
+    from modules.crm.auth.scope import reachable_people
 
     with database(app)() as db:
         role = db.scalar(select(Role).where(Role.name == "Salesperson"))
@@ -243,10 +243,10 @@ def test_everyone_the_platform_lists_as_seeing_a_person_reaches_them_even_before
 def test_a_head_keeps_watching_someone_who_moved_while_the_platform_lists_them(app, client, linked):
     """Step 4E (2026-11-18): the Platform's "managers" are the chart's plus the watchers, so a head whose person moved to
     another unit is still sent as one of their managers; the CRM reach follows that list, and drops them once it doesn't."""
-    from modules.crm import business_events
-    from modules.crm.access import access_of
-    from modules.crm.models import Role
-    from modules.crm.scope import reachable_people
+    from modules.crm.links import business_events
+    from modules.crm.auth.access import access_of
+    from modules.crm.data.models import Role
+    from modules.crm.auth.scope import reachable_people
 
     team_a, team_b = "44444444-0000-4000-8000-000000000001", "44444444-0000-4000-8000-000000000002"
     units = [{"id": team_a, "kind": "team", "name": "Team A", "parentId": None, "manager": WHO, "managers": [WHO], "areas": [], "active": True},

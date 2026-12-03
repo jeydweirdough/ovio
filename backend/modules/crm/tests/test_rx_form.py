@@ -5,8 +5,8 @@ their form. Also the look-alikes shown while a new customer is typed in."""
 import pytest
 from sqlalchemy import select
 
-from modules.crm.models import FormField, Role, Team, User
-from modules.crm.security import hash_password
+from modules.crm.data.models import FormField, Role, Team, User
+from core.security import hash_password
 from modules.crm.tools.rx_form import set_up
 from modules.crm.tests.conftest import PASSWORD, bearer, role_id, sign_in
 from modules.crm.tests.test_quotes import errors
@@ -102,7 +102,7 @@ def test_look_alikes_while_typing(client, rx):
 
 def test_what_a_customer_is_asked_follows_its_type(app, client, rx):
     with app.state.sessions() as db:
-        from modules.crm.models import Product
+        from modules.crm.data.models import Product
 
         db.add_all([Product(code="ONC-1", name="Onco One", generic_name="Imatinib"), Product(code="ANE-1", name="Sleepwell", generic_name="Propofol")])
         db.commit()
@@ -128,7 +128,7 @@ def test_what_a_customer_is_asked_follows_its_type(app, client, rx):
 
 def test_a_products_field_can_leave_products_out(app, client, rx, ana):
     with app.state.sessions() as db:
-        from modules.crm.models import Product
+        from modules.crm.data.models import Product
 
         db.add(Product(code="ANE-1", name="Sleepwell", generic_name="Propofol"))
         db.commit()

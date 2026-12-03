@@ -5,7 +5,7 @@ from sqlalchemy import select
 
 from modules.finance.config import Settings
 from modules.finance.main import create_app
-from modules.finance.models import User
+from modules.finance.data.models import User
 
 
 def settings(tmp_path, **extra) -> Settings:

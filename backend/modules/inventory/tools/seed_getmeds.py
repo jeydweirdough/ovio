@@ -20,12 +20,12 @@ from pathlib import Path
 
 from sqlalchemy import func, select
 
-from modules.inventory.audit import audit
+from modules.inventory.data.audit import audit
 from modules.inventory.config import get_settings
-from modules.inventory.db import make_engine, make_sessions
-from modules.inventory.migrate import upgrade
-from modules.inventory.models import Brand, Category, Courier, Location, Supplier, Unit, Warehouse
-from modules.inventory.tenants import create_postgres_database, database_url
+from modules.inventory.data.db import make_engine, make_sessions
+from modules.inventory.data.migrate import upgrade
+from modules.inventory.data.models import Brand, Category, Courier, Location, Supplier, Unit, Warehouse
+from modules.inventory.data.tenants import create_postgres_database, database_url
 
 DATA = Path(__file__).with_name("getmeds_setup_data.json")
 WHO = "Getmeds set-up seed"

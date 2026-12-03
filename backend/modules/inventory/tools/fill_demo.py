@@ -26,11 +26,11 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from modules.inventory.audit import audit
+from modules.inventory.data.audit import audit
 from modules.inventory.config import get_settings
-from modules.inventory.db import make_engine, make_sessions
-from modules.inventory.migrate import upgrade
-from modules.inventory.models import (
+from modules.inventory.data.db import make_engine, make_sessions
+from modules.inventory.data.migrate import upgrade
+from modules.inventory.data.models import (
     Adjustment,
     AdjustmentLine,
     AuditEntry,
@@ -53,9 +53,9 @@ from modules.inventory.models import (
     User,
     Warehouse,
 )
-from modules.inventory.routers.adjustments import post_adjustment
-from modules.inventory.stock import Ref, available, next_number, pick_out, post, resolve_batch
-from modules.inventory.tenants import for_tool
+from modules.inventory.api.adjustments import post_adjustment
+from modules.inventory.services.stock import Ref, available, next_number, pick_out, post, resolve_batch
+from modules.inventory.data.tenants import for_tool
 
 TOOL = "fill demo tool"
 

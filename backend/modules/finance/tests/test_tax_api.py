@@ -6,9 +6,9 @@ from fastapi.testclient import TestClient
 
 from modules.finance.config import Settings
 from modules.finance.main import create_app
-from modules.finance.models import User
-from modules.finance.routers.auth import attempts
-from modules.finance.security import hash_password
+from modules.finance.data.models import User
+from modules.finance.api.auth import attempts
+from core.security import hash_password
 
 from .test_auth import PASSWORD, bearer, sign_in
 
@@ -138,7 +138,7 @@ def test_other_apps_ask_with_their_key(client):
 
 def review_fixture_accounts(app):
     from sqlalchemy import select
-    from modules.finance.models import Account, CompanyScopeReview
+    from modules.finance.data.models import Account, CompanyScopeReview
     with app.state.sessions() as db:
         for a in db.scalars(select(Account)):
             db.merge(CompanyScopeReview(subject_kind='account', subject_id=a.id, scope='2mg', evidence={'source':'fictional test chart'}, reviewed_by='TEST'))

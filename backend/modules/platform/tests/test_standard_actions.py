@@ -1,6 +1,6 @@
 """The standard actions (2026-11-04): one vocabulary over every app's own permissions, and what the three levels hold by default."""
 
-from modules.platform import standard_actions as sa
+from modules.platform.auth import standard_actions as sa
 from modules.platform.tests.test_company_access import getmeds, modules  # noqa: F401 (fixtures)
 
 

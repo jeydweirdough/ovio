@@ -1,9 +1,9 @@
 """Fictional regressions for consignment supplier origin and optional brokerage tax."""
 import pytest
 
-from modules.finance.consignment_bills import vendor_for
-from modules.finance.models import Supplier
-from modules.finance.payables import withholding_out
+from modules.finance.services.consignment_bills import vendor_for
+from modules.finance.data.models import Supplier
+from modules.finance.services.payables import withholding_out
 from .test_tax_api import app, ana, client  # noqa: F401
 
 

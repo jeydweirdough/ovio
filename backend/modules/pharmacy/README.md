@@ -3,11 +3,11 @@
 The pharmacy's own work: prescriptions from inbox to verified, with the pharmacist's check.
 
 This folder is the Pharmacy module of Ovio's one backend (`backend/`), under
-`/pharmacy`. Its screens are in the one app, `ovio-app/`, with every other module's.
+`/pharmacy`. Its screens are in the one app, `frontend/`, with every other module's.
 
 | | |
 |---|---|
-| Screens | In the one app (`ovio-app/`) · http://localhost:4301, at `/pharmacy` |
+| Screens | In the one app (`frontend/`) · http://localhost:4301, at `/pharmacy` |
 | API | `backend/modules/pharmacy` · http://127.0.0.1:8300/pharmacy (docs at `/pharmacy/docs`) |
 
 ## Run it
@@ -70,7 +70,7 @@ Want a branch for a change? Branch from `main`, but never name it `ovio-…`.
 
 ## Put it online
 
-It goes online with the one backend: on the office Coolify server, **Redeploy** the backend application (every module at once), then the one app (`ovio-app/frontend`) if its screens changed.
+It goes online with the one backend: on the office Coolify server, **Redeploy** the backend application (every module at once), then the one app (`frontend`) if its screens changed.
 
 Pushing doesn't deploy; nothing goes online until you deploy it yourself (MAINTAINING.md has the steps).
 
@@ -82,6 +82,6 @@ Pushing doesn't deploy; nothing goes online until you deploy it yourself (MAINTA
 ## More
 
 - [API.md](API.md): how this module's API works
-- [The one app's README](../../../ovio-app/README.md): the screens for every module
+- [The one app's README](../../../frontend/README.md): the screens for every module
 - [The repo's main README](../../../README.md): every app, and how to set them up
 - [Benchmarks](../../../benchmarks/README.md): what every feature is measured against

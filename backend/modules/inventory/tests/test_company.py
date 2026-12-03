@@ -10,7 +10,7 @@ import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from modules.inventory import company
+from modules.inventory.auth import company
 from modules.inventory.tests.conftest import PASSWORD, bearer, sign_in as password_sign_in
 
 KEY = Ed25519PrivateKey.generate()
