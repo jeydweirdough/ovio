@@ -142,22 +142,33 @@ _DIVISION = (*_LEAD, "orders.credit", "prices.manage", "margins.see", "targets.s
 _WAREHOUSE = ("stock.see", "stock.receive", "stock.deliver", "stock.move", "stock.count")
 _FINANCE = ("invoices.make", "payments.record", "bills.enter")
 
+# Corporate roles (2026-12-04, owner): the defaults for every company, whatever its business. A company copies
+# one, then renames it and switches abilities on or off. Who is a company administrator is set per person
+# (Employees), not by a role.
+_GM = ("customers.work", "quotes.make", "sales.approve", "discounts.approve", "orders.credit", "prices.manage", "targets.set",
+       "margins.see", "stock.see", "stock.approve", "purchasing.approve", "bills.approve", "reports.management", "reports.export",
+       "activity.see")
+_ACCOUNTANT = (*_FINANCE, "month.close", "bir.prepare", "reports.management")
+_AUDITOR = ("stock.see", "margins.see", "reports.management", "reports.export", "activity.see")
+
 JOB_ROLES: tuple[JobRole, ...] = (
-    JobRole("sales_rep", "Sales rep", "Their own", _REP, {"crm": "own"}, {"discounts.give": 5}),
-    JobRole("team_lead", "Team lead", "Their team", _LEAD, {"crm": "team"}, {"discounts.give": 10, "discounts.approve": 10}),
-    JobRole("division_head", "Division head", "Their division", _DIVISION, {"crm": "managed"}, {"discounts.give": 15, "discounts.approve": 20}),
-    JobRole("warehouse_staff", "Warehouse staff", "Their warehouse", _WAREHOUSE),
-    JobRole("warehouse_head", "Warehouse head", "Their warehouses", (*_WAREHOUSE, "stock.approve", "products.manage", "reports.management")),
-    JobRole("purchasing_officer", "Purchasing officer", "Whole company", ("stock.see", "purchasing.order", "vendors.manage")),
-    JobRole("finance_officer", "Finance officer", "Whole company", _FINANCE),
-    JobRole("finance_head", "Finance head", "Whole company",
-            (*_FINANCE, "bills.approve", "payments.release", "month.close", "bir.prepare", "margins.see", "reports.management", "reports.export", "activity.see"),
+    JobRole("owner", "Owner / President", "Whole company", (), admin=True),
+    JobRole("general_manager", "General Manager", "Whole company", _GM, {"crm": "all"},
+            {"discounts.approve": 100, "purchasing.approve": 100_000_000, "bills.approve": 100_000_000}),
+    JobRole("department_head", "Department Head", "Their department and everyone below", (*_DIVISION, "stock.approve"), {"crm": "managed"},
+            {"discounts.give": 15, "discounts.approve": 20}),
+    JobRole("supervisor", "Supervisor", "Their team", _LEAD, {"crm": "team"}, {"discounts.give": 10, "discounts.approve": 10}),
+    JobRole("staff", "Staff", "Their own", ("customers.work", "quotes.make", "stock.see"), {"crm": "own"}),
+    JobRole("sales_officer", "Sales Officer", "Their own", _REP, {"crm": "own"}, {"discounts.give": 5}),
+    JobRole("accountant", "Accountant", "Whole company", _ACCOUNTANT),
+    JobRole("finance_manager", "Finance Manager", "Whole company",
+            (*_ACCOUNTANT, "bills.approve", "payments.release", "margins.see", "reports.export", "activity.see"),
             limits={"bills.approve": 500_000}),
-    JobRole("business_manager", "Business manager", "Whole company",
-            ("customers.work", "stock.see", "discounts.approve", "sales.approve", "orders.credit", "purchasing.approve", "bills.approve", "margins.see",
-             "reports.management", "reports.export", "activity.see"),
-            {"crm": "all"}, {"discounts.approve": 100, "purchasing.approve": 100_000_000, "bills.approve": 100_000_000}),
-    JobRole("company_admin", "Company administrator", "Whole company", (), admin=True),
+    JobRole("cashier", "Cashier", "Their own", ("invoices.make", "payments.record")),
+    JobRole("purchasing_officer", "Purchasing Officer", "Whole company", ("stock.see", "purchasing.order", "vendors.manage")),
+    JobRole("warehouse_officer", "Inventory / Warehouse Officer", "Their warehouses", _WAREHOUSE),
+    JobRole("hr_officer", "HR Officer", "Employees", ("hr.records",)),
+    JobRole("auditor", "Auditor", "Whole company, read-only", _AUDITOR),
 )
 
 JOB = {j.key: j for j in JOB_ROLES}

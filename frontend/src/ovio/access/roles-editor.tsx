@@ -16,7 +16,7 @@ import { Choice, Field, FormError, Input, Textarea } from "@/src/kit/ui/field";
 import { PermissionMatrix } from "@/src/kit/ui/permission-matrix";
 import { PickList, SaveBar } from "@/src/kit/ui/pick-list";
 import { Empty, Sheet } from "@/src/kit/ui/sheet";
-import { createRole, deleteRole, importRoles, standardDefaults, updateRole } from "./actions";
+import { createRole, deleteRole, importRoles, standardDefaults, updateRole, type StandardLevel } from "./actions";
 import { moduleLabel, ROLE_ACTIONS } from "./labels";
 import { AbilitiesSection, CopyJobRole } from "./abilities";
 import type { AbilityCatalogue, AccessData, AccessModule, AccessRole, RoleInput } from "./types";
@@ -285,10 +285,12 @@ export function AccessRolesEditor({ data, catalogue }: { data: AccessData; catal
   );
 }
 
-/** Start a role from what Mentor, Coach or Coachee may do by default: loaded into the role being edited, saved only when you Save. */
+/** Start a role from what a corporate level may do by default: loaded into the role being edited, saved only when you Save. */
+const LEVELS: [StandardLevel, string][] = [["staff", "Staff"], ["supervisor", "Supervisor"], ["department_head", "Department Head"], ["general_manager", "General Manager"]];
+
 function StartFrom({ onLoad }: { onLoad: (permissions: Record<string, string[]>, scopes: Record<string, string>) => void }) {
   const [busy, start] = useTransition();
-  const pick = (level: "mentor" | "coach" | "coachee") =>
+  const pick = (level: StandardLevel) =>
     start(async () => {
       const r = await standardDefaults(level);
       if (!r.ok) return void toast.error(r.error);
@@ -298,12 +300,12 @@ function StartFrom({ onLoad }: { onLoad: (permissions: Record<string, string[]>,
     <Sheet className="flex flex-wrap items-center gap-x-3 gap-y-2 px-5 py-3">
       <span className="text-sm font-medium text-ink">Start from</span>
       <AboutTip>
-        What each level may do by default, in every app: a Coachee creates, reads, updates, submits and prints their own; a Coach also approves, rejects, returns, assigns and exports for their coachees; a Mentor also imports, cancels,
-        reopens and transfers for everyone under them. Delete, Post and Void are never given by default. It replaces this role&apos;s permissions below until you Save.
+        What each level may do by default, in every app: Staff create, read, update, submit and print their own; a Supervisor also approves, rejects, returns, assigns and exports for their team; a Department Head also imports, cancels,
+        reopens and transfers for everyone below them; a General Manager does the same for the whole company. Delete, Post and Void are never given by default. It replaces this role&apos;s permissions below until you Save.
       </AboutTip>
-      {(["coachee", "coach", "mentor"] as const).map((level) => (
+      {LEVELS.map(([level, label]) => (
         <Button key={level} size="sm" disabled={busy} onClick={() => pick(level)}>
-          {level.charAt(0).toUpperCase() + level.slice(1)}
+          {label}
         </Button>
       ))}
     </Sheet>

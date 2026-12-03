@@ -225,8 +225,11 @@ export async function bulkSetManager(ids: string[], managerId: string | null) {
   return eachOf(managerId ? "Set manager" : "Clear manager", ids, (id) => setReporting(id, { reportsToId: managerId }));
 }
 
-/** What Mentor, Coach or Coachee hold by default in each app, to start a role from (nothing is saved). */
-export async function standardDefaults(level: "mentor" | "coach" | "coachee"): Promise<Result<{ permissions: Record<string, string[]>; scopes: Record<string, string> }>> {
+/** The corporate levels a role can start from (2026-12-04); the Platform also takes the Pharma preset's mentor, coach, coachee. */
+export type StandardLevel = "staff" | "supervisor" | "department_head" | "general_manager";
+
+/** What a corporate level holds by default in each app, to start a role from (nothing is saved). */
+export async function standardDefaults(level: StandardLevel): Promise<Result<{ permissions: Record<string, string[]>; scopes: Record<string, string> }>> {
   return attempt(async () => accountSend<{ permissions: Record<string, string[]>; scopes: Record<string, string> }>("GET", `/identity/access/standard/${level}`));
 }
 

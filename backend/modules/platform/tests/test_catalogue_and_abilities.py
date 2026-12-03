@@ -16,20 +16,20 @@ def test_the_abilities_and_job_roles_are_offered_to_company_administrators(clien
     assert client.get("/identity/access/abilities", headers=getmeds["jade"]["h"]).status_code == 403
     offered = client.get("/identity/access/abilities", headers=getmeds["owner"]["h"]).json()
     assert [g["name"] for g in offered["groups"]] == ["CRM and Sales", "Operations", "Books", "Company"]
-    assert {j["key"] for j in offered["jobRoles"]} >= {"sales_rep", "team_lead", "finance_head", "company_admin"}
+    assert {j["key"] for j in offered["jobRoles"]} >= {"owner", "general_manager", "department_head", "supervisor", "staff", "accountant", "cashier", "auditor"}
 
 
 def test_a_role_copied_from_a_job_role_holds_what_its_abilities_need(client, getmeds):
     h = getmeds["owner"]["h"]
-    r = client.post("/identity/access/roles/from-job", json={"jobRole": "team_lead", "name": "URO team lead"}, headers=h)
+    r = client.post("/identity/access/roles/from-job", json={"jobRole": "supervisor", "name": "URO team lead"}, headers=h)
     assert r.status_code == 201, r.text
     role = r.json()
-    assert role["jobRole"] == "team_lead" and role["scopes"]["crm"] == "team"
+    assert role["jobRole"] == "supervisor" and role["scopes"]["crm"] == "team"
     # Only the company's apps (CRM and Pharmacy here): what the abilities bundle for the CRM.
-    assert role["permissions"]["crm"] == ab.permissions_for(list(ab.JOB["team_lead"].abilities), {"crm"})["crm"]
+    assert role["permissions"]["crm"] == ab.permissions_for(list(ab.JOB["supervisor"].abilities), {"crm"})["crm"]
     assert "quotes.approve" in role["permissions"]["crm"]
     assert {"key": "discounts.approve", "limit": 10} in role["abilities"]
-    assert client.post("/identity/access/roles/from-job", json={"jobRole": "team_lead", "name": "URO team lead"}, headers=h).status_code == 422
+    assert client.post("/identity/access/roles/from-job", json={"jobRole": "supervisor", "name": "URO team lead"}, headers=h).status_code == 422
 
     # Switched off in plain words: the permission goes; the limit changes.
     kept = [a for a in role["abilities"] if a["key"] != "discounts.approve"]
@@ -47,7 +47,7 @@ def test_a_role_copied_from_a_job_role_holds_what_its_abilities_need(client, get
 
 
 def test_the_company_administrator_job_role_has_everything(client, getmeds):
-    r = client.post("/identity/access/roles/from-job", json={"jobRole": "company_admin", "name": "Owners"}, headers=getmeds["owner"]["h"]).json()
+    r = client.post("/identity/access/roles/from-job", json={"jobRole": "owner", "name": "Owners"}, headers=getmeds["owner"]["h"]).json()
     assert r["isAdmin"] and r["abilities"] == []
     assert client.put(f"/identity/access/roles/{r['id']}/abilities", json={"abilities": []}, headers=getmeds["owner"]["h"]).status_code == 409
 

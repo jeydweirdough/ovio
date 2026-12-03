@@ -13,7 +13,7 @@ def test_an_apps_action_words_are_named_the_standard_way_and_the_rest_are_never_
 
 
 def test_each_level_holds_what_the_one_below_does_and_never_delete_post_or_void():
-    assert set(sa.COACHEE) < set(sa.COACH) < set(sa.MENTOR)
+    assert set(sa.STAFF) < set(sa.SUPERVISOR) < set(sa.DEPARTMENT_HEAD) <= set(sa.GENERAL_MANAGER)
     for level in sa.LEVELS.values():
         assert not {"delete", "post", "void"} & set(level)
     areas = [{"key": "quotes", "actions": [
@@ -25,6 +25,11 @@ def test_each_level_holds_what_the_one_below_does_and_never_delete_post_or_void(
     # A module with fewer scopes gets the nearest one it has; an unscoped module gets none.
     assert sa.defaults(areas, [{"key": "own"}, {"key": "all"}], "mentor")[1] == "own"
     assert sa.defaults(areas, [], "mentor")[1] is None
+    # The corporate levels (the defaults since 2026-12-04): Coachee/Coach/Mentor are the Pharma names for them.
+    assert sa.defaults(areas, scopes, "staff") == sa.defaults(areas, scopes, "coachee")
+    assert sa.defaults(areas, scopes, "supervisor") == (["quotes.approve", "quotes.edit", "quotes.view"], "team")
+    assert sa.defaults(areas, scopes, "department_head")[1] == "managed"
+    assert sa.defaults(areas, scopes, "general_manager")[1] == "all"
 
 
 def test_the_roles_screen_gets_standard_names_and_the_defaults_for_the_companys_apps(client, getmeds):

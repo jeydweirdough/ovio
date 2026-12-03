@@ -6,7 +6,7 @@ Special:   import, export, print, assign, transfer, post, void
 Other:     anything an app offers that isn't one of these (receive, dispatch, release, verify...): kept as the app names it.
 
 Each app keeps declaring and enforcing its own permissions ("customers.edit"); this only names them the same way, so a
-role is read, compared and set in one vocabulary, and the defaults of Mentor, Coach and Coachee are written once.
+role is read, compared and set in one vocabulary, and the defaults of each corporate level are written once.
 Nothing here grants anything by itself: a standard action is only what an app's own action word means.
 """
 
@@ -18,13 +18,22 @@ STANDARD = CRUD + WORKFLOW + SPECIAL
 # What an app's own action word means. Only words with one clear meaning: the rest stay "other", never guessed.
 WORDS = {"view": "read", "edit": "update", **{a: a for a in STANDARD if a not in ("read", "update")}}
 
-# What a role may do by default (Mentor above Coach above Coachee). Delete, post and void are never default.
-COACHEE = ("read", "create", "update", "submit", "print")
-COACH = COACHEE + ("approve", "reject", "return", "assign", "export")
-MENTOR = COACH + ("import", "cancel", "reopen", "transfer")
-LEVELS = {"coachee": COACHEE, "coach": COACH, "mentor": MENTOR}
+# What a role may do by default, by corporate level (2026-12-04: corporate roles are the default; the Pharma
+# preset's Coachee, Coach and Mentor are the same levels by other names). Delete, post and void are never default.
+STAFF = ("read", "create", "update", "submit", "print")
+SUPERVISOR = STAFF + ("approve", "reject", "return", "assign", "export")
+DEPARTMENT_HEAD = SUPERVISOR + ("import", "cancel", "reopen", "transfer")
+GENERAL_MANAGER = DEPARTMENT_HEAD
+LEVELS = {"staff": STAFF, "supervisor": SUPERVISOR, "department_head": DEPARTMENT_HEAD, "general_manager": GENERAL_MANAGER}
 # Whose records each level reaches, in the order a module's scopes are tried.
-REACH = {"coachee": ("own",), "coach": ("managed", "team", "own"), "mentor": ("managed", "team", "own")}
+REACH = {"staff": ("own",), "supervisor": ("team", "managed", "own"), "department_head": ("managed", "team", "own"),
+         "general_manager": ("all", "managed", "team", "own")}
+# The Pharma preset's names for the same levels (Getmeds' Mentor, Coach, Coachee).
+ALIASES = {"coachee": "staff", "coach": "supervisor", "mentor": "department_head"}
+for _alias, _level in ALIASES.items():
+    LEVELS[_alias], REACH[_alias] = LEVELS[_level], REACH[_level]
+# Mentor, Coach and Coachee reached people below them (managed) before their team, as before.
+REACH["coach"] = ("managed", "team", "own")
 
 
 def standard_of(action_key: str) -> str | None:
