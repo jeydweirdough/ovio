@@ -33,7 +33,7 @@ SetPrices = Annotated[Access, Depends(require("products.prices"))]
 
 def is_finance_user(access: Access, me: User) -> bool:
     """Finance (products.approve), or an Administrator. Finance's people mostly
-    decide in Bishnoi One Finance (app/routers/integration_prices.py)."""
+    decide in Ovio Finance (app/routers/integration_prices.py)."""
     return access.can("products.approve") or (access.scope == "all" and "admin.settings" in access.permissions)
 
 

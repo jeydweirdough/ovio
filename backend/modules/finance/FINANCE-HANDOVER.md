@@ -88,7 +88,7 @@ The release was assembled in an isolated checkout to avoid restarting the user's
 
 Remaining, not delivered: native Finance Sales DAT adapter and purchases/QAP/SAWT/annual DAT generators; official BIR validator acceptance; separate raw-Oojeema packaging-fee import correction. Review PDFs remain review drafts, not evidence of online filing. Do not claim all CSV fields/tax decisions independently validated merely because totals agree.
 
-Continuity for the user's Claude session is in the local Bishnoi Finance Obsidian vault: Work Log, Review - CSV and DAT repair 2026-11-04, Guide - Sir Mel export files 2026-11-04, and Review - Sir Mel recording 11 and Finance impact 2026-11-04. The transcript review proposes withholding completeness checks, confirmed gross-up treatment and linked replenishment; it does not authorise changing company tax settings/accounts or implementing those proposals. Raw recordings, identities, bank details, databases and generated review files stay outside Git.
+Continuity for the user's Claude session is in the local Ovio Finance Obsidian vault: Work Log, Review - CSV and DAT repair 2026-11-04, Guide - Sir Mel export files 2026-11-04, and Review - Sir Mel recording 11 and Finance impact 2026-11-04. The transcript review proposes withholding completeness checks, confirmed gross-up treatment and linked replenishment; it does not authorise changing company tax settings/accounts or implementing those proposals. Raw recordings, identities, bank details, databases and generated review files stay outside Git.
 
 ---
 # Finance: handover for merging (as of 2026-10-24)
@@ -97,7 +97,7 @@ For Jade, from the Finance work on branch `feature/finance-safe-improvements`. I
 
 **⚠ Before the next deployment:** main now carries Finance migrations **0013–0020**. The next deploy of Finance's API runs them on the online Finance database (they add tables and columns in place; nothing is deleted except retired permission ticks; see §3). Please take a backup of that database first.
 
-**In one paragraph:** since 5 Oct, all Finance work had been on our branch only; it reaches main with this push. It adds journal approval, notifications, a per-person calendar, e-signatures, the BIR Sales DAT screen, downloads, chart import, payables (suppliers, bills with an approval flow, payment vouchers) and more. The API side is complete and merged with main's `61a34b3`, Platform roles included; tests pass. The screens are being moved from the old `bishnoi-finance/frontend` into `bishnoi-one-app/frontend/src/modules/finance` in batches. Batches 1–5 are done; **Payables (suppliers, bills, vouchers) is the one left** (batch 6). Finance migrations run **0013–0020** on our branch; main's newest is 0012.
+**In one paragraph:** since 5 Oct, all Finance work had been on our branch only; it reaches main with this push. It adds journal approval, notifications, a per-person calendar, e-signatures, the BIR Sales DAT screen, downloads, chart import, payables (suppliers, bills with an approval flow, payment vouchers) and more. The API side is complete and merged with main's `61a34b3`, Platform roles included; tests pass. The screens are being moved from the old `ovio-finance/frontend` into `ovio-app/frontend/src/modules/finance` in batches. Batches 1–5 are done; **Payables (suppliers, bills, vouchers) is the one left** (batch 6). Finance migrations run **0013–0020** on our branch; main's newest is 0012.
 
 ---
 
@@ -107,10 +107,10 @@ For Jade, from the Finance work on branch `feature/finance-safe-improvements`. I
 |---|---|
 | Branch | `feature/finance-safe-improvements`; **pushed to `main` on 2026-10-24 at your request** (a fast-forward from `61a34b3`, nothing of yours changed) |
 | Commits since `61a34b3` | `87b8130` payment vouchers + bill approval flow (0.4.12–0.4.13) · `8edb03d` merge of main `61a34b3` · `8944202` batch 2 · `f4bb085` batch 3 · `c8b4c23` batch 4 · batch 5 (Calendar, Sales DAT) + this handover |
-| Backup branches | `backup/finance-before-one-app-2026-10-24` (= `87b8130`, last state with the old frontend), `backup/finance-before-main-merge-2026-10-23`, `-2026-10-22`, `backup/finance-before-bishnoi-merge` |
+| Backup branches | `backup/finance-before-one-app-2026-10-24` (= `87b8130`, last state with the old frontend), `backup/finance-before-main-merge-2026-10-23`, `-2026-10-22`, `backup/finance-before-ovio-merge` |
 | Our old screens, for anything not yet moved | `git show 87b8130:bishnoi-finance/frontend/<path>` |
 | Version | Finance's own numbering: 0.4.0 = everything of 22 Oct, then +0.0.1 per change; latest **0.4.13**. List: `src/modules/finance/version/changes.ts` (What's new page) |
-| User guide | `bishnoi-finance/FINANCE-GUIDE.md` (written for the finance team; addresses still the old app's: updated in batch 7) |
+| User guide | `ovio-finance/FINANCE-GUIDE.md` (written for the finance team; addresses still the old app's: updated in batch 7) |
 
 Commits not on main (oldest last): `87b8130` vouchers + bill flow · `8fbaf82` payables, chart and supplier import, invoice reissue, tax messages · `d217fa2` no false build warning · `4dc3fe3` e-signatures, journal vouchers, liquidation reports · `127d09a` calendar · `658c2c4` quieter notifications, approve several, PH working days · `8499d01` journal approval + notifications · `5ac0450` Deputy's Overview · `e955e11` BIR Sales DAT · `818c327` Overview per role · `215d420` CRM company on every call · `3997fe8` version + What's new · `4552bab` release/review by different people · `8fd6894`, `8e79ec6`, `1ac4b51`, `582c944`, `7582970` (Oct 5: tests, guide, search + CSV downloads).
 
@@ -150,7 +150,7 @@ This dated update supersedes the older pending-work statements below.
 
 **Merged as `8edb03d` with `git merge -X no-renames`.** Without it, Git's rename detection treats main's moved Finance files as renames and half-applies our old screens into the one app *unconverted*, and puts two of our files (`lib/tin.ts`, the account page) into the **Admin** module because they look alike. **Please merge our branch with `-X no-renames` too**, or the same happens.
 
-After the merge: the one app was left exactly as main had it; our old `bishnoi-finance/frontend` was removed (as `check-apps` requires); our screens are moved in batches:
+After the merge: the one app was left exactly as main had it; our old `ovio-finance/frontend` was removed (as `check-apps` requires); our screens are moved in batches:
 
 | Batch | What | State |
 |---|---|---|
@@ -181,7 +181,7 @@ Things the converter can't see, done by hand:
 
 ## 3. Backend architecture (what we added)
 
-`bishnoi-finance/backend/app/`:
+`ovio-finance/backend/app/`:
 
 | File | What |
 |---|---|
@@ -226,8 +226,8 @@ How they're written (please keep if you touch them):
 - **Numbering:** main's newest Finance migration is 0012. If main adds Finance migrations, they'd need to come after 0020 (or ours be renumbered: it happened once, on 22 Oct, when both sides made a 0012).
 
 ### Tests
-- API: `cd bishnoi-finance/backend && uv run python -m pytest` → **239 passed** after merging `61a34b3` (ours + your 6 Platform-roles tests).
-- Screens: `cd bishnoi-one-app/frontend && node --import ./src/modules/finance/tests/support/register.mjs --test "src/modules/finance/tests/*.test.mjs"` → **21 passed** (CSV readers, TIN, signature clean-up, version check, and the Sales DAT matched byte for byte against the original converter; that one needs the converter folder, `BIR_CONVERTER_DIR`, outside the repo, else it skips).
+- API: `cd ovio-finance/backend && uv run python -m pytest` → **239 passed** after merging `61a34b3` (ours + your 6 Platform-roles tests).
+- Screens: `cd ovio-app/frontend && node --import ./src/modules/finance/tests/support/register.mjs --test "src/modules/finance/tests/*.test.mjs"` → **21 passed** (CSV readers, TIN, signature clean-up, version check, and the Sales DAT matched byte for byte against the original converter; that one needs the converter folder, `BIR_CONVERTER_DIR`, outside the repo, else it skips).
 - `npx tsc --noEmit -p .` in the one app: clean after each batch.
 
 ---
@@ -254,13 +254,13 @@ How they're written (please keep if you touch them):
 - Finance still declares its ticks; the Platform shows them. At every sign-in Finance sets the person's role from the pass (`role_from` in `routers/auth.py`): an app admin → Administrator; a Platform role name matching a Finance role → that role; **anything else, or none → Finance Staff**.
 - **Found 2026-10-24:** in Access → People, switching someone's Finance access off and on brings it back **without a role name**, so their next sign-in makes them Finance Staff (it happened to a test account, which then saw Price approvals). Worth keeping the role, asking for one, or warning.
 - We haven't used "Bring in today's roles" yet; planned after the payables screens move (so the Platform becomes the master copy once, not mid-move).
-- On our PC only: the Platform set up from its example (company `2mg` with Finance; Bishnoi One accounts for the Administrator and four test people, given Finance under Finance's role names, so no central roles yet).
+- On our PC only: the Platform set up from its example (company `2mg` with Finance; Ovio accounts for the Administrator and four test people, given Finance under Finance's role names, so no central roles yet).
 
 ---
 
 ## 6. Where a merge with your changes may conflict
 
-- `bishnoi-finance/backend/app/main.py` (we include `exports.router`), `models.py`, `permissions.py`, `routers/finance.py` (includes the calendar, payables and vouchers routers, so `main.py` is otherwise untouched), `routers/auth.py`, `routers/admin.py`, `routers/profile.py`, `migrations/versions/` numbering.
+- `ovio-finance/backend/app/main.py` (we include `exports.router`), `models.py`, `permissions.py`, `routers/finance.py` (includes the calendar, payables and vouchers routers, so `main.py` is otherwise untouched), `routers/auth.py`, `routers/admin.py`, `routers/profile.py`, `migrations/versions/` numbering.
 - In the one app, Finance's own files we changed: `src/modules/finance/platform/shell/nav.tsx` (footer slot, `/finance/prices`, `/finance/bir`, `/finance/calendar` rules and entries; batch 6 adds the Payables group and an `also` list so a group stays open on its other addresses), `platform/app/shell-layout.tsx` (`footer`), `app/(app)/finance/layout.tsx`, `lib/types.ts` (`calendarOn`, `hasSignature` on Me), `components/admin.tsx`, `app/(app)/finance/account/page.tsx` (signature card), the screens of invoices, ledger, funds, tax, prices, finance-home.
 - New folders only we add: `modules/finance/{notifications,version,dashboard,exports,signature,calendar,bir,lib/links.ts,lib/tin.ts,tests}`, `app/(app)/finance/{whats-new,calendar,bir,ledger/voucher,…/export,funds/[id]/report,funds/export}`.
 - Suggested order: merge with `-X no-renames`; take both sides in the files above; run the 239 API tests, the 21 screen tests and the one app's type check.
@@ -290,7 +290,7 @@ Reversal date not validated, and fund/invoice entries can be reversed from the j
 - Questions about this work: zie1203 (bermas.zictc@gmail.com).
 
 ## Print-layout update —26 October2026 (local0.4.16)
-Finance-owned printing/{frame.tsx,print-action.tsx,print.css} supplies common branding/frame; existing page bodies remain authoritative.2MG asset copied to public/finance/brand/2mg-logo.jpg (original root2MGlogo.jpg preserved), existing Bishnoi mark copied beside it. Company branding uses cached Platform getAccount().company because Finance's local Org is generic bishnoi/Bishnoi One; no settings/roles/database changed. Other companies do not get2MG logo. Finance-local shell/sheet/actions/signature classes scope print CSS; no shared-kit/other-app stylesheet edits. Report/record print toolbar added; existing invoice/dedicated print actions reused, new/edit/settings forms do not get a new print action. Named A4 portrait/landscape pages, repeated table headers, totals once, signature-group breaks, applied-filter context and printed-time footer. No page-counter guarantee.24screen tests/type check,55HTTP role checks,17branded page renders/assets and component controller checks passed. Browser unavailable: actual PDF visual/pagination acceptance remains pending. Uncommitted/unpushed; no new migration.
+Finance-owned printing/{frame.tsx,print-action.tsx,print.css} supplies common branding/frame; existing page bodies remain authoritative.2MG asset copied to public/finance/brand/2mg-logo.jpg (original root2MGlogo.jpg preserved), existing Ovio mark copied beside it. Company branding uses cached Platform getAccount().company because Finance's local Org is generic ovio/Ovio; no settings/roles/database changed. Other companies do not get2MG logo. Finance-local shell/sheet/actions/signature classes scope print CSS; no shared-kit/other-app stylesheet edits. Report/record print toolbar added; existing invoice/dedicated print actions reused, new/edit/settings forms do not get a new print action. Named A4 portrait/landscape pages, repeated table headers, totals once, signature-group breaks, applied-filter context and printed-time footer. No page-counter guarantee.24screen tests/type check,55HTTP role checks,17branded page renders/assets and component controller checks passed. Browser unavailable: actual PDF visual/pagination acceptance remains pending. Uncommitted/unpushed; no new migration.
 
 ### Supplier importer0.4.18
 Approved phases1-4 retain existing inline UI and Finance kit. Frontend payables/csv.ts+import-review.ts+import.tsx; backend app/supplier_import.py and routers/payables.py. Existing/check endpoint accepts source rows plus temporary review decisions; final/import now accepts rows+confirmed and recomputes eligibility under a supplier writer lock. Old suppliers-only payload rejected,preventing bypass of explicit tax/TIN review. Existing DB fields only;no migration. Source identities separately deferred. Deploy paired frontend/API versions;no deployment performed here. Tax defaults are unconfirmed in preview;no VAT/ATC inference. Real file only read for aggregate mapping coverage;not imported.

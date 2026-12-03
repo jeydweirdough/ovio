@@ -1,9 +1,9 @@
 """The CRM's tables. Changes to them go through a migration (migrations/versions).
 
-Every table's name starts with nbcm_ (Bishnoi One CRM), so it is plain which app a
+Every table's name starts with nbcm_ (Ovio CRM), so it is plain which app a
 table belongs to, whatever database it ends up in.
 
-Accounts here are the CRM's own: nobody signed in here exists in any other Bishnoi One app.
+Accounts here are the CRM's own: nobody signed in here exists in any other Ovio app.
 """
 
 import uuid
@@ -127,7 +127,7 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     # Every session started before this ends (see deps.current_user).
     password_changed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
-    # Their Bishnoi One account on the platform, once they have signed in with it (app/platform_pass.py).
+    # Their Ovio account on the platform, once they have signed in with it (app/platform_pass.py).
     platform_identity_id: Mapped[str | None] = mapped_column(String(36), unique=True, default=None)
     # Who they report to, and whose assistant they are (2026-11-03, kept on the platform): a manager reaches the people who
     # report to them and theirs below; an assistant reaches what the one they assist reaches (app/reporting.py).
@@ -424,7 +424,7 @@ class Product(Base):
     is_active: Mapped[bool] = mapped_column(default=True)
     # Sold only on a doctor's prescription (Rx): an order of it needs the prescription attached.
     needs_prescription: Mapped[bool] = mapped_column(default=False)
-    # The product in Bishnoi One Inventory this one is, when the list comes from there:
+    # The product in Ovio Inventory this one is, when the list comes from there:
     # then its code, name, unit, state and SRP are Inventory's.
     inventory_id: Mapped[str | None] = mapped_column(String(36), unique=True, default=None)
     # Its FDA Certificate of Product Registration, as Inventory keeps it (migration 0078).
@@ -658,10 +658,10 @@ class Quote(Owned, Base):
     terms: Mapped[str | None] = mapped_column(Text, default=None)
     # Values of the fields an admin added (Settings → Forms), by key.
     extra: Mapped[dict] = mapped_column(JSON, default=dict)
-    # The order Bishnoi One Order made from it: {"id", "number", "url", "status", "by": {"id", "name"}, "at"}.
+    # The order Ovio Order made from it: {"id", "number", "url", "status", "by": {"id", "name"}, "at"}.
     # None: not ordered yet. A quote is ordered once.
     sales_order: Mapped[dict | None] = mapped_column(JSON, default=None)
-    # A quote marked Rx is checked by a pharmacist in Bishnoi One Pharmacy before
+    # A quote marked Rx is checked by a pharmacist in Ovio Pharmacy before
     # it's ordered (app/pharmacy.py). What was sent: {"prescriberName",
     # "prescriberLicense", "prescriberClinic", "prescribedOn", "notes",
     # "sentBy", "sentAt"}; Pharmacy's last answer (its check_out); when it was
@@ -1108,7 +1108,7 @@ class Deal(Owned, Base):
 class MergedRecord(Base):
     """A customer or contact merged into another (Customers → Possible
     duplicates). The merged one is gone; its id still leads to the one kept, for
-    old links and for the other Bishnoi One apps that saved it."""
+    old links and for the other Ovio apps that saved it."""
 
     __tablename__ = "nbcm_merged_records"
 
@@ -1238,7 +1238,7 @@ class KpiEntry(Base):
 
 class Connection(Base):
     """No longer used (since 2026-10-09): outside services are connected on
-    Bishnoi One Platform, per company (app/connections.py). The table stays
+    Ovio Platform, per company (app/connections.py). The table stays
     for what was saved in it before."""
 
     __tablename__ = "nbcm_connections"

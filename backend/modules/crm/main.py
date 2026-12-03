@@ -1,4 +1,4 @@
-"""Bishnoi One CRM API.
+"""Ovio CRM API.
 
 Run with:  uv run main.py   (port 8302)
 """
@@ -36,7 +36,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     # The interactive docs map every endpoint; nobody outside development needs them.
     docs = {} if not settings.is_production else {"docs_url": None, "redoc_url": None, "openapi_url": None}
-    app = FastAPI(title="Bishnoi One CRM API", version="0.1.0", **docs)
+    app = FastAPI(title="Ovio CRM API", version="0.1.0", **docs)
     # Rate limits, request size, and errors in plain words (app/guard.py).
     install_guard(app, "CRM")
     app.state.settings = settings

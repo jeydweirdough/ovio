@@ -1,7 +1,7 @@
-# Bishnoi One Finance — API
+# Ovio Finance — API
 
 The Finance app's own backend. It is a module of the one backend (`backend/main.py`), under `/finance`; its screens are in the one app
-(`bishnoi-one-app/frontend`, at `/finance`).
+(`ovio-app/frontend`, at `/finance`).
 
 It has **its own sign-in**. Accounts live in this app's own database, and an
 account here signs in to this app only.
@@ -53,7 +53,7 @@ one email make it wait 15 minutes (`LOGIN_ATTEMPTS`, `LOGIN_LOCKOUT_MINUTES`).
 |---|---|---|
 | `DATABASE_URL` | This app's own database | `sqlite:///.data/finance.db` |
 | `SESSION_HOURS` | How long a sign-in lasts | `10` |
-| `ORG_NAME`, `ORG_CURRENCY`, `ORG_LOCALE`, `ORG_TIMEZONE` | The company, as the screens show it | Bishnoi One, PHP, en-PH, Asia/Manila |
+| `ORG_NAME`, `ORG_CURRENCY`, `ORG_LOCALE`, `ORG_TIMEZONE` | The company, as the screens show it | Ovio, PHP, en-PH, Asia/Manila |
 | `ALLOWED_HOSTS` | Host names this API answers to | `["localhost", "127.0.0.1"]` |
 | `CORS_ORIGINS` | Browser origins allowed to call it directly | none |
 
@@ -73,7 +73,7 @@ Port: none of its own: it answers under its path in the one backend (port 8300),
 
 ## Tax
 
-Finance owns tax for every Bishnoi One app (benchmarks/decisions.md, D8): quotes,
+Finance owns tax for every Ovio app (benchmarks/decisions.md, D8): quotes,
 pharmacy sales and invoices are all taxed by the rules here.
 
 | Path | What it's for |
@@ -82,7 +82,7 @@ pharmacy sales and invoices are all taxed by the rules here.
 | `tax/packs/ph.py` | The Philippines: VAT, zero-rated, exempt, senior citizen and PWD, percentage tax, the Sales Invoice summary. **Confirm with your accountant before filing** |
 | `tax/rates.py` | Dated rates in `nbfi_tax_rates`: seeded from the packs on start; a change in the law is a new row from its first day |
 | `routers/tax.py` | `/tax/setup`, `/tax/profile` (admins), `/tax/rates` (admins), `/tax/compute` |
-| `routers/integration.py` | `/integration/tax/setup` and `/integration/tax/compute` for the other apps, with `X-Bishnoi-Key` |
+| `routers/integration.py` | `/integration/tax/setup` and `/integration/tax/compute` for the other apps, with `X-Ovio-Key` |
 
 Other apps get a key in `INTEGRATION_KEYS` (see `.env.example`). Screens: **Tax** in the sidebar,
 with Registration, Rates and Try a sale.

@@ -1,7 +1,7 @@
 """Quotes waiting for their team lead, on approval slips (Step 4C, 2026-11-18).
 
 A quote that needs approval for a reason the team lead decides (a discount over the limit, a free-goods offer...)
-opens an approval slip on the Platform when the CRM is connected to Bishnoi One (approval.requested, kind "quote"),
+opens an approval slip on the Platform when the CRM is connected to Ovio (approval.requested, kind "quote"),
 signed up the rep's org chart; the slip's end comes back as approval.decided and decides the quote as its last signer,
 telling the rep as before. A quote at a requested price is Finance's to approve (routers/integration_prices.py): it
 gets no slip and nothing about it changes. Standalone, the team lead decides on the quote, as before.
@@ -17,7 +17,7 @@ REASONS = {"discount": "Discount over the limit"}
 
 
 def connected(settings) -> bool:
-    """Connected to Bishnoi One (PLATFORM_API_URL): quotes for a team lead are approved on their slip."""
+    """Connected to Ovio (PLATFORM_API_URL): quotes for a team lead are approved on their slip."""
     return bool(getattr(settings, "platform_api_url", None))
 
 

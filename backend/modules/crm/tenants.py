@@ -1,6 +1,6 @@
 """One CRM for many companies: each company's data in a database of its own.
 
-A company is known by its short name on Bishnoi One Platform (its slug:
+A company is known by its short name on Ovio Platform (its slug:
 getmeds, northwind). Its database is the CRM's DATABASE_URL with the slug
 added to the name:
 
@@ -14,7 +14,7 @@ and brought up to date by the migrations the first time this process opens
 it, as the one database was before.
 
 Which company a request is for: the session's token starts with it
-("getmeds.<random>"); before signing in, the X-Bishnoi-Company header says
+("getmeds.<random>"); before signing in, the X-Ovio-Company header says
 (the sign-in page sends it); on this computer, nothing said means
 DEFAULT_COMPANY.
 """
@@ -34,7 +34,7 @@ from modules.crm.db import make_engine
 from modules.crm.migrate import upgrade
 
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,38}[a-z0-9]$")
-HEADER = "X-Bishnoi-Company"
+HEADER = "X-Ovio-Company"
 
 
 def clean(slug: str | None) -> str | None:
@@ -118,7 +118,7 @@ def for_tool(argv: list[str]) -> tuple[str, str]:
     named = argv[argv.index("--company") + 1] if "--company" in argv[:-1] else settings.default_company
     slug = clean(named)
     if slug is None:
-        raise SystemExit("Say which company: --company <its short name on Bishnoi One Platform>.")
+        raise SystemExit("Say which company: --company <its short name on Ovio Platform>.")
     url = database_url(settings.database_url, slug)
     if make_url(url).get_backend_name() != "sqlite":
         create_postgres_database(settings.database_url, make_url(url).database)
@@ -142,7 +142,7 @@ def known_at(base: str) -> list[str]:
 
 
 def company_header(settings: Settings) -> dict:
-    """For a call to another Bishnoi One app: which company it's for."""
+    """For a call to another Ovio app: which company it's for."""
     return {HEADER: settings.company} if settings.company else {}
 
 
@@ -172,4 +172,4 @@ def company_of(request: Request) -> str:
     default = clean(settings.default_company) if not settings.is_production else None
     if default:
         return default
-    raise HTTPException(status.HTTP_400_BAD_REQUEST, "Say which company: its short name on Bishnoi One Platform.")
+    raise HTTPException(status.HTTP_400_BAD_REQUEST, "Say which company: its short name on Ovio Platform.")

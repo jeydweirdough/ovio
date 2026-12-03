@@ -1,7 +1,7 @@
-# Bishnoi One CRM — API
+# Ovio CRM — API
 
 The CRM app's own backend. It is a module of the one backend (`backend/main.py`), under `/crm`; its screens are in the one app
-(`bishnoi-one-app/frontend`, at `/crm`).
+(`ovio-app/frontend`, at `/crm`).
 
 It has **its own sign-in**. Accounts live in this app's own database, and an
 account here signs in to this app only.
@@ -97,7 +97,7 @@ rules** (`/pricing/...`, `conditions.py`, `pricing.py`):
    price that has one. The admin sets the order.
 2. **Then the adjustments**, in the admin's order: volume scale, promo,
    rep's discount, surcharge. Each can be switched off.
-3. **Tax, last**, from Bishnoi One Finance (`finance.py`), kept on the quote.
+3. **Tax, last**, from Ovio Finance (`finance.py`), kept on the quote.
 
 A customer is put in a **price group** on its own page. Rules are dated;
 when several match a line, the most specific wins (product and group, then
@@ -112,8 +112,8 @@ the CRM has:
 
 | Setting | What it is |
 |---|---|
-| `INVENTORY_API_URL`, `INVENTORY_API_KEY`, `INVENTORY_APP_URL` | Products and stock from Bishnoi One Inventory. Unset: products are kept here |
-| `FINANCE_API_URL`, `FINANCE_API_KEY` | Tax from Bishnoi One Finance. Unset: quotes are priced without tax |
+| `INVENTORY_API_URL`, `INVENTORY_API_KEY`, `INVENTORY_APP_URL` | Products and stock from Ovio Inventory. Unset: products are kept here |
+| `FINANCE_API_URL`, `FINANCE_API_KEY` | Tax from Ovio Finance. Unset: quotes are priced without tax |
 | `FIRST_ADMIN_EMAIL`, `FIRST_ADMIN_NAME`, `FIRST_ADMIN_PASSWORD` | The first administrator, made on start while there are no accounts |
 
 Setting up the links: [MAINTAINING.md](../../MAINTAINING.md), "Linking the
@@ -125,7 +125,7 @@ The CRM goes online with the one backend (MAINTAINING.md, "Putting it online"): 
 for every module, on one PostgreSQL. There's no lasting disk to rely on, so the data lives in Postgres:
 the database, and the guarantee letters, which are kept in it (`nbcm_stored_files`).
 
-Every table the CRM makes is named `nbcm_…` (Bishnoi One CRM: `nbcm_users`,
+Every table the CRM makes is named `nbcm_…` (Ovio CRM: `nbcm_users`,
 `nbcm_quotes`, and `nbcm_alembic_version` for the migrations), so its tables never clash with
 another module's in the shared database. Each company has a database of its own beside it.
 

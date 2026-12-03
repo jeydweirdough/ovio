@@ -5,7 +5,7 @@ providers, filled in on the company's Connections tab.
     PUT  /platform/companies/{id}/services/{key}      saves what changed; switches it on or off
     POST /platform/companies/{id}/services/{key}/check  tries the details on the service
     GET  /connect/services?company=<slug>             an application asks for its company's
-                                                      (its connect key in X-Bishnoi-App-Key)
+                                                      (its connect key in X-Ovio-App-Key)
 
 Seeing them takes a platform user; changing them, a Platform Admin. Secrets go
 in and never come out to a screen; only an application that uses the service,
@@ -182,7 +182,7 @@ def my_services(
     db: DB,
     settings: SettingsDep,
     company: Annotated[str, Query(max_length=40)],
-    key: Annotated[str | None, Header(alias="X-Bishnoi-App-Key")] = None,
+    key: Annotated[str | None, Header(alias="X-Ovio-App-Key")] = None,
 ) -> dict:
     """An application's services at one company: switched on, filled in, and
     used by it, with every detail. Only for a company that has the application."""

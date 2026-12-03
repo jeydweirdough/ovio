@@ -23,7 +23,7 @@ def b64(data: bytes) -> str:
 def company_pass(status="active", granted=True, slug="getmeds", key=KEY, exp=None, **more) -> str:
     head = b64(json.dumps({"alg": "EdDSA", "typ": "JWT"}).encode())
     body = b64(json.dumps({
-        "iss": "bishnoi-platform", "aud": "crm", "kind": "company", "company": "co-1", "slug": slug,
+        "iss": "ovio-platform", "aud": "crm", "kind": "company", "company": "co-1", "slug": slug,
         "companyName": "GetMeds", "status": status, "granted": granted, "exp": exp or int(time.time()) + 3600, **more,
     }).encode())
     return f"{head}.{body}.{b64(key.sign(f'{head}.{body}'.encode()))}"
@@ -80,7 +80,7 @@ def test_a_registered_company_signs_in(client, platform):
 @pytest.mark.parametrize(
     ("answer", "says", "code"),
     [
-        (Answer(404), "isn't registered on Bishnoi One Platform", 403),
+        (Answer(404), "isn't registered on Ovio Platform", 403),
         (Answer(200, {"pass": company_pass(status="suspended")}), "is suspended", 403),
         (Answer(200, {"pass": company_pass(granted=False)}), "isn't set up to use the CRM", 403),
         # A pass that doesn't verify is the server's setup, not a no: a wait (503).
@@ -122,7 +122,7 @@ def test_production_needs_the_platform_and_a_company(app, client, caplog):
     try:
         r = sign_in(client)  # not saying which company: there's no default in production
         assert r.status_code == 400 and "Say which company" in r.json()["detail"]
-        r = client.post("/auth/login", json={"email": "ana@example.com", "password": PASSWORD}, headers={"X-Bishnoi-Company": "getmeds"})
+        r = client.post("/auth/login", json={"email": "ana@example.com", "password": PASSWORD}, headers={"X-Ovio-Company": "getmeds"})
         # Not the person's to fix: they're told plainly, and the setting is named in the server's log.
         assert r.status_code == 503 and "isn't available right now" in r.json()["detail"] and "PLATFORM" not in r.json()["detail"]
         assert "PLATFORM_API_URL" in caplog.text
@@ -131,9 +131,9 @@ def test_production_needs_the_platform_and_a_company(app, client, caplog):
 
 
 def test_on_this_computer_only_the_dev_companies(client):
-    r = client.post("/auth/login", json={"email": "ana@example.com", "password": PASSWORD}, headers={"X-Bishnoi-Company": "nowhere"})
+    r = client.post("/auth/login", json={"email": "ana@example.com", "password": PASSWORD}, headers={"X-Ovio-Company": "nowhere"})
     assert r.status_code == 403 and "no company" in r.json()["detail"]
-    assert client.get("/auth/company", headers={"X-Bishnoi-Company": "Not A Slug!"}).status_code == 400
+    assert client.get("/auth/company", headers={"X-Ovio-Company": "Not A Slug!"}).status_code == 400
 
 
 def test_a_paused_company_is_told_until_when(client, platform):
@@ -154,7 +154,7 @@ def test_a_kept_pass_over_an_hour_old_is_used_and_renewed_meanwhile(app, client,
     platform["answer"] = Answer(200, {"pass": company_pass(status="suspended")})
     assert sign_in(client).status_code == 200  # not kept waiting for the platform
     for _ in range(50):  # the fresh pass arrives in the background
-        if company._last["getmeds"].message.endswith("Ask your Bishnoi One administrator."):
+        if company._last["getmeds"].message.endswith("Ask your Ovio administrator."):
             break
         time.sleep(0.05)
     assert sign_in(client).status_code == 403
@@ -191,13 +191,13 @@ def test_the_platform_tells_us_at_once_and_nobody_else_can(app, client, platform
     assert client.get("/companies", headers=headers).status_code == 200
 
 
-def test_the_company_profile_on_bishnoi_one_is_the_crms(app, client, platform):
+def test_the_company_profile_on_ovio_is_the_crms(app, client, platform):
     """Connected, the CRM shows its company as the Admin Console's Company profile has it, puts that on
     quotes, and keeps only the quote settings of its own (2026-10-31)."""
     profile = {"name": "Getmeds Philippines Inc.", "legalName": "Getmeds Philippines Inc.", "currency": "PHP", "locale": "en-US",
                "timezone": "Asia/Manila", "address": "Unit 305, Vatican Bldg.", "tin": "605-059-166-00000", "phone": "+63 2 8123 4567"}
     platform["answer"] = Answer(200, {"pass": company_pass(profile=profile)})
-    # Signed in with a password while not connected (connected, only Bishnoi One signs people in), then connected again.
+    # Signed in with a password while not connected (connected, only Ovio signs people in), then connected again.
     connected = app.state.settings
     app.state.settings = connected.model_copy(update={"platform_api_url": None})
     headers = {"Authorization": f"Bearer {sign_in(client).json()['accessToken']}"}
@@ -220,6 +220,6 @@ def test_the_company_profile_on_bishnoi_one_is_the_crms(app, client, platform):
 def test_connected_password_login_stays_closed_while_signed_platform_login_works(client, platform):
     refused = password_sign_in(client)
     assert refused.status_code == 403
-    assert "Sign in with your Bishnoi One account" in refused.json()["detail"]
+    assert "Sign in with your Ovio account" in refused.json()["detail"]
     accepted = sign_in(client)
     assert accepted.status_code == 200, accepted.text

@@ -1,4 +1,4 @@
-"""The org chart from Bishnoi One Platform (app/platform_org.py, feature plan step 4): the CRM's
+"""The org chart from Ovio Platform (app/platform_org.py, feature plan step 4): the CRM's
 teams are a copy of the Platform's units, with the same ids, and people sit where the Platform says."""
 
 import time

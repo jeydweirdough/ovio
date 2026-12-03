@@ -52,7 +52,7 @@ KNOWN: dict[tuple[str, str], str] = {
 
 def _box(settings: Settings) -> Fernet:
     raw = passes._raw_private(passes.signing_key(settings))
-    return Fernet(base64.urlsafe_b64encode(hashlib.sha256(b"bishnoi-app-links:" + raw).digest()))
+    return Fernet(base64.urlsafe_b64encode(hashlib.sha256(b"ovio-app-links:" + raw).digest()))
 
 
 def seal(settings: Settings, secret: str) -> str:
@@ -96,6 +96,9 @@ def app_of_key(db: Session, key: str | None) -> Application | None:
 def app_of_request(db: Session, request, key: str | None) -> Application | None:
     """The application asking: by its connect key, or, for a module of the one backend calling
     in-process (modules/inprocess.py), by who it is, with no key (stage M2)."""
+    if not key and request is not None:
+        # The header's name before the rename to Ovio, until every outside app is redeployed.
+        key = request.headers.get("X-Bishnoi-App-Key")
     found = app_of_key(db, key)
     if found is not None:
         return found

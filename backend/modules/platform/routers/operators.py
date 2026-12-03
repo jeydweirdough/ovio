@@ -1,5 +1,5 @@
-"""Operators (feature plan step 5, 2026-10-28): the people at Bishnoi One who run the service for
-every company. A switch on their Bishnoi One account (step 4), not a separate staff login; the
+"""Operators (feature plan step 5, 2026-10-28): the people at Ovio who run the service for
+every company. A switch on their Ovio account (step 4), not a separate staff login; the
 Operations area's Operators screen uses these. Only an operator may change them.
 
 - GET /platform/operators: every operator, and the accounts that could be made one.
@@ -62,7 +62,7 @@ def set_operator(account_id: str, body: OperatorIn, db: DB, me: AdminUser) -> di
         if a.email.lower() == me.email.lower():
             raise conflict("You can't switch yourself off. Ask another operator.")
         if not db.scalar(select(func.count()).select_from(Account).where(Account.is_operator, Account.id != a.id, Account.status == "active")):
-            raise conflict("Bishnoi One always needs an operator. Make someone else one first.")
+            raise conflict("Ovio always needs an operator. Make someone else one first.")
     elif a.status != "active":
         raise conflict(f"{a.email}'s account is suspended. Switch it on first.")
     else:

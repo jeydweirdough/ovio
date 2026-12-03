@@ -24,7 +24,7 @@ Upstream statements above come from `git show origin/main:<path>`, not from runn
 
 ## Module coverage matrix
 
-“Present” means the code path exists, not that production data, permissions or every accounting treatment are complete. Local source references below are relative to `bishnoi-finance/backend/app`; upstream equivalents were also inspected where stated.
+“Present” means the code path exists, not that production data, permissions or every accounting treatment are complete. Local source references below are relative to `ovio-finance/backend/app`; upstream equivalents were also inspected where stated.
 
 | Module / source | Captures or produces | Report connection found | Qualification / gap |
 |---|---|---|---|

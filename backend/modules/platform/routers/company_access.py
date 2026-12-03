@@ -1,4 +1,4 @@
-"""Access for a company's own administrators, signed in with their Bishnoi One
+"""Access for a company's own administrators, signed in with their Ovio
 account: the one place their company's roles are made and people given them,
 for every module (decided 2026-10-23; app/access_roles.py says how the
 modules are told). The one app's /platform/access screens use these.
@@ -274,7 +274,7 @@ def update_role(role_id: str, body: RolePatch, request: Request, db: DB, me: Adm
     return role_out(db, role, holders_of(db, me.company_id).get(role.id, 0))
 
 
-# ---- Abilities and job roles (feature plan step 6): in plain words, defined by Bishnoi One ----------
+# ---- Abilities and job roles (feature plan step 6): in plain words, defined by Ovio ----------
 
 
 @router.get("/abilities")
@@ -295,7 +295,7 @@ class FromJobIn(Api):
 
 @router.post("/roles/from-job", status_code=status.HTTP_201_CREATED)
 def role_from_job(body: FromJobIn, request: Request, db: DB, me: Admin, settings: SettingsDep) -> dict:
-    """A copy of one of Bishnoi One's job roles, for the company to adjust (decision 23)."""
+    """A copy of one of Ovio's job roles, for the company to adjust (decision 23)."""
     job = ab.JOB.get(body.job_role)
     if job is None:
         raise field_error("job_role", "There's no such job role.")
@@ -680,13 +680,13 @@ def change_email(db: Session, me: Identity, p: Identity, new: str) -> None:
     email_rules.check_available(db, new, me.company_id, but_account=account.id if account else None)
     if account is not None and (account.is_operator or any(
             m.company_id != me.company_id and not m.via_operator and m.status == "active" for m in memberships(db, account))):
-        raise conflict(f"{p.email} is also used outside {db.get(Company, me.company_id).name}. Ask Bishnoi One's operators to separate it first.")
+        raise conflict(f"{p.email} is also used outside {db.get(Company, me.company_id).name}. Ask Ovio's operators to separate it first.")
     email_rules.change_email(db, p, new)
 
 
 @router.post("/people/{person_id}/password")
 def set_person_password(person_id: str, body: PasswordIn, db: DB, me: Admin) -> dict:
-    """A first (or replacement) password for their Bishnoi One account; made up when none is typed,
+    """A first (or replacement) password for their Ovio account; made up when none is typed,
     and shown once. Their other sign-ins end; they change it themselves afterwards."""
     from datetime import UTC, datetime
     import secrets
@@ -789,7 +789,7 @@ def person_page(person_id: str, db: DB, me: Admin, settings: SettingsDep) -> dic
 
 @router.get("/people/{person_id}/activity")
 def person_activity(person_id: str, db: DB, me: Admin, before: datetime | None = None, limit: int = 50) -> dict:
-    """What this employee did themselves in Bishnoi One (2026-11-18, step 4F), newest first, 50 a page; `before`
+    """What this employee did themselves in Ovio (2026-11-18, step 4F), newest first, 50 a page; `before`
     (the last one's `at`) gets the next page. Read through the (company, actor, time) index: only their entries.
     Each app's own part comes from that app's /admin/audit?person=."""
     from modules.platform.routers.activity import entry_out
@@ -937,14 +937,14 @@ def invite(db: Session, settings, me: Identity, p: Identity) -> dict:
     link is also given back, for the administrator to pass on another way."""
     account = account_of(db, p)
     if account is None:
-        raise conflict(f"{p.full_name} has no Bishnoi One account yet.")
+        raise conflict(f"{p.full_name} has no Ovio account yet.")
     token = sign_in.make_link(db, account, "invite", settings.invite_link_hours, made_by=me.email)
     url = sign_in.site(db, settings) + sign_in.link_path("invite", token)
     company = db.get(Company, me.company_id)
-    emailed = sign_in.send(db, settings, me.company_id, p.email, f"You're invited to {company.name} on Bishnoi One",
-                           f"Hello {p.full_name},\n\n{me.full_name} added you to {company.name} on Bishnoi One. "
+    emailed = sign_in.send(db, settings, me.company_id, p.email, f"You're invited to {company.name} on Ovio",
+                           f"Hello {p.full_name},\n\n{me.full_name} added you to {company.name} on Ovio. "
                            f"Choose your password here (the link works for {settings.invite_link_hours // 24} days, once):\n\n{url}\n\n"
-                           f"Then sign in with {p.email}.\n\nBishnoi One")
+                           f"Then sign in with {p.email}.\n\nOvio")
     audit(db, me.email, "access.person_invited" if emailed else "access.invite_link_made", category="security", target=p.email,
           target_type="identity", target_id=p.id, company_id=me.company_id)
     return {"link": url, "emailed": emailed}

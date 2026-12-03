@@ -175,7 +175,7 @@ def change_password(user: CurrentUser, db: DB, settings: SettingsDep, body: Pass
 
 # --- your e-signature (app/signatures.py; decided 2026-10-22) ----------------------------------
 
-# Someone who signs in with Bishnoi One has no Finance password they know: a sign-in
+# Someone who signs in with Ovio has no Finance password they know: a sign-in
 # this recent confirms it's them instead.
 RECENT_SIGN_IN = timedelta(minutes=15)
 
@@ -188,7 +188,7 @@ def signature_out(user: User, db: DB, session: CurrentSession) -> dict:
     fresh_until = as_utc(session.created_at) + RECENT_SIGN_IN
     return {
         "current": {"method": mine.method, "setAt": iso(mine.created_at), "image": data_url(mine.image)} if mine else None,
-        # How they confirm a change: their password, or (Bishnoi One sign-in) a recent sign-in.
+        # How they confirm a change: their password, or (Ovio sign-in) a recent sign-in.
         "confirmBy": "password" if by_password else "recent_sign_in",
         "recentSignIn": not by_password and fresh_until > datetime.now(UTC),
     }

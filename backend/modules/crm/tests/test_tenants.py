@@ -6,7 +6,7 @@ from modules.crm.security import hash_password
 from modules.crm.tenants import database_url, slug_of_token
 from modules.crm.tests.conftest import PASSWORD, role_id
 
-NORTHWIND = {"X-Bishnoi-Company": "northwind"}
+NORTHWIND = {"X-Ovio-Company": "northwind"}
 
 
 def test_where_each_company_is_kept():

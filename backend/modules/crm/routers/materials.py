@@ -8,7 +8,7 @@
         ▼
     given out on a date (or cancelled in Admin before that)
 
-From Admin (an app holding one of INTEGRATION_KEYS, in X-Bishnoi-Key):
+From Admin (an app holding one of INTEGRATION_KEYS, in X-Ovio-Key):
     GET  /integration/teams                         active teams, their manager and people
     POST /integration/material-requests             a request, or what became of it (state)
     GET  /integration/material-requests/{sourceId}  the manager's answer

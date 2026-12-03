@@ -1,4 +1,4 @@
-"""How many people Bishnoi One takes at once: a load test (2026-11-19).
+"""How many people Ovio takes at once: a load test (2026-11-19).
 
 Many people at once, each opening the pages people open all day (who am I, customers, deals, quotes, stock,
 invoices, a report), with a pause between clicks like a person. Prints, per step of load, the requests a
@@ -10,7 +10,7 @@ reads, but at load, and people working would feel it.
     cd backend
     uv run python ../scripts/load_test.py --base http://127.0.0.1:8300 --tokens tokens.txt --users 10,25,50 --seconds 30
 
---tokens: a file with one Bishnoi One sign-in token per line (each counts as one person for the per-person
+--tokens: a file with one Ovio sign-in token per line (each counts as one person for the per-person
 limit; fewer tokens than users are shared). Each pretend person also gets an address of their own
 (X-Forwarded-For, taken only from this network), so the per-address limit sees many people, as it would.
 --think: seconds between a person's clicks (default 2; 0 = as fast as possible, a stress test).

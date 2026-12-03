@@ -25,7 +25,7 @@ def connection_options(address):
     return url, binding, dict(user=url.username, password=url.password, host=url.host,
         port=url.port or 5432, database=url.database, timeout=timeout,
         ssl_context=ssl.create_default_context(),
-        application_name=url.query.get("application_name", "bishnoi-finance"))
+        application_name=url.query.get("application_name", "ovio-finance"))
 
 
 def channel_bound_connection(required):

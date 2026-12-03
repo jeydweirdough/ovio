@@ -1,4 +1,4 @@
-"""Whether a company may use Inventory: registered on Bishnoi One Platform, active
+"""Whether a company may use Inventory: registered on Ovio Platform, active
 there, and given Inventory.
 
 A company is registered on the platform first; only then can it use Inventory.
@@ -111,13 +111,13 @@ def _standing_of(claims: dict, checked_at: float) -> Standing:
     name, company_id = claims.get("companyName") or claims["slug"], claims.get("company")
     common = {"company_id": company_id, "name": name, "until": checked_at + REFRESH, "expires": float(claims["exp"]), "issued": float(claims.get("iat") or 0)}
     if claims.get("status") == "deleted":
-        return Standing(False, f"The company \"{claims['slug']}\" isn't registered on Bishnoi One Platform any more. Ask your Bishnoi One administrator.", **common)
+        return Standing(False, f"The company \"{claims['slug']}\" isn't registered on Ovio Platform any more. Ask your Ovio administrator.", **common)
     if claims.get("status") == "paused":
-        return Standing(False, f"{name}'s Bishnoi One access is paused until {claims.get('pausedUntil') or 'later'}. It comes back by itself then.", **common)
+        return Standing(False, f"{name}'s Ovio access is paused until {claims.get('pausedUntil') or 'later'}. It comes back by itself then.", **common)
     if claims.get("status") != "active":
-        return Standing(False, f"{name} is suspended on Bishnoi One Platform, so {WORD} can't be used. Ask your Bishnoi One administrator.", **common)
+        return Standing(False, f"{name} is suspended on Ovio Platform, so {WORD} can't be used. Ask your Ovio administrator.", **common)
     if not claims.get("granted"):
-        return Standing(False, f"{name} isn't set up to use {WORD} on Bishnoi One Platform yet. Ask your Bishnoi One administrator to give it {WORD}.", **common)
+        return Standing(False, f"{name} isn't set up to use {WORD} on Ovio Platform yet. Ask your Ovio administrator to give it {WORD}.", **common)
     return Standing(True, name, **common)
 
 
@@ -163,7 +163,7 @@ def _ask(settings: Settings, slug: str) -> Standing:
         raise ConnectionError from None
     now = time.time()
     if r.status_code == 404:
-        return Standing(False, f"The company \"{slug}\" isn't registered on Bishnoi One Platform yet. Ask your Bishnoi One administrator to register it.", until=now + 300)
+        return Standing(False, f"The company \"{slug}\" isn't registered on Ovio Platform yet. Ask your Ovio administrator to register it.", until=now + 300)
     if r.status_code != 200:
         raise ConnectionError
     try:

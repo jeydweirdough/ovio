@@ -76,10 +76,10 @@ attempts = Attempts()
 
 @router.post("/login")
 def login(body: LoginIn, db: DB, settings: SettingsDep, address: Address, response: Response) -> dict:
-    # Retired (feature plan step 5, 2026-10-28): operators sign in with their Bishnoi One account
+    # Retired (feature plan step 5, 2026-10-28): operators sign in with their Ovio account
     # (/identity/login) like everyone else. Kept off a server only, for this API's own tests and tools.
     if settings.environment == "production":
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Sign in with your Bishnoi One account.")
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Sign in with your Ovio account.")
     rules = platform_settings.security(db, settings)
     email = body.email.lower()
     window = rules.lockout_minutes * 60
@@ -92,7 +92,7 @@ def login(body: LoginIn, db: DB, settings: SettingsDep, address: Address, respon
             headers={"Retry-After": str(wait)},
         )
     user = db.scalar(select(User).where(func.lower(User.email) == email))
-    # One password: their Bishnoi One account's, when they have one (app/passwords.py).
+    # One password: their Ovio account's, when they have one (app/passwords.py).
     ok = verify_password(body.password, passwords.hash_for_sign_in(db, user) if user else DUMMY_HASH)
     if user is None or not ok or not user.is_active:
         attempts.failed(email, window)

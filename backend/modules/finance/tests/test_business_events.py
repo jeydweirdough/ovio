@@ -52,7 +52,7 @@ def test_issuing_voiding_and_paying_an_invoice_are_told(app, client, ana, monkey
         app.state.settings.platform_api_url = None
         app.state.settings.platform_app_key = None
     url, body, headers = sent[0]
-    assert url == "https://platform.example.com/connect/events" and headers["X-Bishnoi-App-Key"] == "finance-connect-key"
+    assert url == "https://platform.example.com/connect/events" and headers["X-Ovio-App-Key"] == "finance-connect-key"
     assert body["company"] == "getmeds" and len(body["events"]) == 4
 
 

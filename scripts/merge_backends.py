@@ -5,9 +5,9 @@
 
 From the repository's top, on a clean tree (it was written against bc487a61). It:
 
-1. `git mv`s each bishnoi-<x>/backend/app to backend/modules/<name> (history kept), with the
+1. `git mv`s each ovio-<x>/backend/app to backend/modules/<name> (history kept), with the
    app's migrations/, tests/, alembic.ini, .env.example and READMEs beside it
-   (bishnoi-<x>/README.md -> README.md, backend/README.md -> API.md);
+   (ovio-<x>/README.md -> README.md, backend/README.md -> API.md);
 2. rewrites imports and references: `from app.` / `from app import` / `import app.` /
    `from tests.` / "app.x.y" strings (monkeypatch targets, "app.main:create_app") /
    `-m app.tools.x` / `app.tools.x` in text -> modules.<name>.;
@@ -19,7 +19,7 @@ From the repository's top, on a clean tree (it was written against bc487a61). It
 5. removes what one backend replaces (per-app main.py, pyproject.toml, uv.lock,
    .python-version, vercel.json, .gitignore);
 6. on this computer only (gitignored files, never committed): merges every
-   bishnoi-<x>/backend/.env into backend/.env (a setting two modules give differently becomes
+   ovio-<x>/backend/.env into backend/.env (a setting two modules give differently becomes
    <MODULE>_<SETTING>; values are never printed), keeps the old files in
    backend/.data/old-env/, moves each .data/ into backend/.data/ and deletes .venv and caches.
 
@@ -152,15 +152,15 @@ def rewrite_config(text: str, name: str, prefix: str) -> str:
 # One-off fixes for code that counted folders from where it used to be.
 FIXES: dict[str, list[tuple[str, str]]] = {
     "*:tools/copy_database.py": [
-        ('API_DIR.parent.name.removeprefix("bishnoi-")', "API_DIR.name"),
+        ('API_DIR.parent.name.removeprefix("ovio-")', "API_DIR.name"),
     ],
     "inventory:tools/seed_products.py": [
-        ("APP_DIR = Path(__file__).resolve().parent.parent.parent  # bishnoi-inventory/backend",
+        ("APP_DIR = Path(__file__).resolve().parent.parent.parent  # ovio-inventory/backend",
          "APP_DIR = Path(__file__).resolve().parents[3]  # backend/ (the one backend)"),
-        ("MODULE_DIR = APP_DIR.parent  # bishnoi-inventory", "MODULE_DIR = APP_DIR / \"modules\" / \"inventory\""),
-        ("REPO_DIR = MODULE_DIR.parent  # bishnoi-one", "REPO_DIR = APP_DIR.parent  # bishnoi-one"),
-        ('REPO_DIR / "bishnoi-crm" / "backend" / ".data" / "crm-getmeds.db"', 'APP_DIR / ".data" / "crm-getmeds.db"'),
-        ('REPO_DIR / "bishnoi-crm" / "backend" / ".data" / "crm.db"', 'APP_DIR / ".data" / "crm.db"'),
+        ("MODULE_DIR = APP_DIR.parent  # ovio-inventory", "MODULE_DIR = APP_DIR / \"modules\" / \"inventory\""),
+        ("REPO_DIR = MODULE_DIR.parent  # ovio", "REPO_DIR = APP_DIR.parent  # ovio"),
+        ('REPO_DIR / "ovio-crm" / "backend" / ".data" / "crm-getmeds.db"', 'APP_DIR / ".data" / "crm-getmeds.db"'),
+        ('REPO_DIR / "ovio-crm" / "backend" / ".data" / "crm.db"', 'APP_DIR / ".data" / "crm.db"'),
     ],
     "finance:tools/setup_zoho.py": [
         ("from modules.finance.config import API_DIR", "from modules.finance.config import BACKEND_DIR"),
@@ -244,7 +244,7 @@ def rewrite_module(name: str, prefix: str, package: Path) -> None:
 # ---------------------------------------------------------------- moving
 
 def move_module(folder: str, name: str, prefix: str) -> None:
-    old = ROOT / f"bishnoi-{folder}"
+    old = ROOT / f"ovio-{folder}"
     api = old / "backend"
     package = MODULES_DIR / name
     print(f"== {folder} -> backend/modules/{name}")
@@ -305,7 +305,7 @@ def env_pairs(file: Path) -> list[tuple[str, str]]:
 def merge_env() -> None:
     """backend/.env from every module's old .env, once (an existing backend/.env is kept)."""
     target = BACKEND / ".env"
-    found = {name: ROOT / f"bishnoi-{folder}" / "backend" / ".env" for folder, name, _ in MODULES}
+    found = {name: ROOT / f"ovio-{folder}" / "backend" / ".env" for folder, name, _ in MODULES}
     found = {n: f for n, f in found.items() if f.exists()}
     if not found:
         return
@@ -374,7 +374,7 @@ def merge_tree(src: Path, dst: Path, module: str) -> None:
 
 
 def local_files(folder: str, name: str) -> None:
-    old = ROOT / f"bishnoi-{folder}"
+    old = ROOT / f"ovio-{folder}"
     api = old / "backend"
     keep = DATA / "old-env"
     for env in (api / ".env", api / ".env.local"):
@@ -403,7 +403,7 @@ def local_files(folder: str, name: str) -> None:
 def finish_local() -> None:
     merge_env()
     for folder, name, _ in MODULES:
-        old = ROOT / f"bishnoi-{folder}"
+        old = ROOT / f"ovio-{folder}"
         api = old / "backend"
         if (BACKEND / ".env").exists():
             for env in (api / ".env", api / ".env.local"):

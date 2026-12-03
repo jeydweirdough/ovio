@@ -26,7 +26,7 @@ from modules.finance.audit import audit
 from modules.finance.ledger import settings as posting_settings
 from modules.finance.models import Invoice
 
-ACTOR = "Bishnoi One"
+ACTOR = "Ovio"
 
 
 def lines_of(sale: dict, shipping: dict | None) -> list[dict]:

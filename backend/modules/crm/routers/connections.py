@@ -1,5 +1,5 @@
 """Settings → Connections: which outside services the CRM can use for this
-company. They're connected on Bishnoi One Platform (Companies → the company →
+company. They're connected on Ovio Platform (Companies → the company →
 Connections), not here: this only says which are on, and where to change them."""
 
 from typing import Annotated

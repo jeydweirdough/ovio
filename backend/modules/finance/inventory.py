@@ -1,4 +1,4 @@
-"""Bishnoi One Inventory, as Finance uses it: what each product costs, so an invoice books its cost
+"""Ovio Inventory, as Finance uses it: what each product costs, so an invoice books its cost
 of goods sold (decided 2026-10-28, feature plan step 3). Read with the key Inventory gave Finance,
 at Finance's company (CRM_COMPANY). Coded product invoices are held until their costs and posting accounts are available.
 """
@@ -21,7 +21,7 @@ def unit_costs(settings: Settings, skus: list[str]) -> dict[str, int] | None:
         return None if not settings.inventory_linked else {}
     headers = {**inprocess.key_header(settings.inventory_api_key), "Accept": "application/json"}
     if settings.crm_company:
-        headers["X-Bishnoi-Company"] = settings.crm_company
+        headers["X-Ovio-Company"] = settings.crm_company
     url = f"{settings.inventory_api_url}/integration/costs?{urllib.parse.urlencode({'skus': ','.join(wanted)})}"
     try:
         with inprocess.urlopen("finance", urllib.request.Request(url, headers=headers), timeout=TIMEOUT) as response:

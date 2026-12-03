@@ -2,7 +2,7 @@
 
 Reference notes only. Nothing here is ADOPT until it has a row decision in
 [benchmark-matrix.md](benchmark-matrix.md). Veeva is the fifth benchmark,
-since Bishnoi One is built for pharma distribution first; see the note at the end.
+since Ovio is built for pharma distribution first; see the note at the end.
 HubSpot is the sixth, added on 2026-10-03 for how a CRM links records and lays out a record's page.
 
 ## Salesforce: the metadata platform

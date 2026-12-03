@@ -1,13 +1,13 @@
-"""Seed products, prices, and zero stocks from BEA Price List U0725 into Bishnoi Inventory & CRM.
+"""Seed products, prices, and zero stocks from BEA Price List U0725 into Ovio Inventory & CRM.
 
 Source:
   C:\\Users\\Getmeds Backend\\Downloads\\Price List 2026 Finance (1).xlsx (Sheet: "BEA Price List U0725")
 
 Targets:
-  1. Bishnoi Inventory (SQLite & Postgres): 64 products, categories, brands, units, VAT rates,
+  1. Ovio Inventory (SQLite & Postgres): 64 products, categories, brands, units, VAT rates,
      SRP & distributor prices, attributes, and 0 stock across all warehouses & locations.
-  2. Bishnoi CRM (SQLite & Postgres): Products and 5 price tiers (DOCTOR, PATIENT, DISTRIBUTOR, TRADE, SRP).
-  3. Office Server Seed (Desktop/bishnoi-one-seed): inventory-getmeds.db & crm-getmeds.db.
+  2. Ovio CRM (SQLite & Postgres): Products and 5 price tiers (DOCTOR, PATIENT, DISTRIBUTOR, TRADE, SRP).
+  3. Office Server Seed (Desktop/ovio-seed): inventory-getmeds.db & crm-getmeds.db.
 
 Usage:
   # Dry run (inspect what would be added/updated without saving):
@@ -16,7 +16,7 @@ Usage:
   # Apply changes to local databases:
   uv run python -m modules.inventory.tools.seed_products --apply
 
-  # Apply to all targets (including Desktop/bishnoi-one-seed and Neon if configured):
+  # Apply to all targets (including Desktop/ovio-seed and Neon if configured):
   uv run python -m modules.inventory.tools.seed_products --apply --all-databases
 """
 
@@ -47,14 +47,14 @@ DEFAULT_SHEET = "BEA Price List U0725"
 
 APP_DIR = Path(__file__).resolve().parents[3]  # backend/ (the one backend)
 MODULE_DIR = APP_DIR / "modules" / "inventory"
-REPO_DIR = APP_DIR.parent  # bishnoi-one
+REPO_DIR = APP_DIR.parent  # ovio
 
 INV_GETMEDS_SQLITE = APP_DIR / ".data" / "inventory-getmeds.db"
 INV_BASE_SQLITE = APP_DIR / ".data" / "inventory.db"
 CRM_GETMEDS_SQLITE = APP_DIR / ".data" / "crm-getmeds.db"
 CRM_BASE_SQLITE = APP_DIR / ".data" / "crm.db"
 
-SEED_DIR = Path(r"C:\Users\Getmeds Backend\Desktop\bishnoi-one-seed")
+SEED_DIR = Path(r"C:\Users\Getmeds Backend\Desktop\ovio-seed")
 SEED_INV_SQLITE = SEED_DIR / "inventory-getmeds.db"
 SEED_CRM_SQLITE = SEED_DIR / "crm-getmeds.db"
 
@@ -807,13 +807,13 @@ def main() -> int:
     parser.add_argument("--file", help="Optional Excel workbook path to re-parse from.")
     parser.add_argument("--sheet", default=DEFAULT_SHEET, help=f"Sheet name (default: {DEFAULT_SHEET})")
     parser.add_argument("--database-url", help="Target database URL (PostgreSQL or SQLite). If omitted, uses DATABASE_URL or local files.")
-    parser.add_argument("--company", default="getmeds", help="The company's short name on Bishnoi One (default: getmeds)")
+    parser.add_argument("--company", default="getmeds", help="The company's short name on Ovio (default: getmeds)")
     parser.add_argument("--apply", action="store_true", help="Commit changes (default is dry run)")
     parser.add_argument("--all-databases", action="store_true", help="Sync to all targets: local SQLite, seed SQLite, and Neon")
     args = parser.parse_args()
 
     print("=" * 70)
-    print("      BISHNOI ONE: PRODUCT SEED TOOL (BEA PRICE LIST U0725)     ")
+    print("      OVIO: PRODUCT SEED TOOL (BEA PRICE LIST U0725)     ")
     print("=" * 70)
     print(f"Mode       : {'APPLY (Saving changes)' if args.apply else 'DRY RUN (No changes saved)'}")
     print(f"Company    : {args.company}")
@@ -845,7 +845,7 @@ def main() -> int:
                 from sqlalchemy import create_engine, text
                 inspect_engine = create_engine(norm_url, isolation_level="AUTOCOMMIT", connect_args={"connect_timeout": 10})
                 with inspect_engine.connect() as ic:
-                    rows = ic.execute(text("SELECT datname FROM pg_database WHERE datname LIKE 'bishnoi%' OR datname LIKE '%getmeds%'")).fetchall()
+                    rows = ic.execute(text("SELECT datname FROM pg_database WHERE datname LIKE 'ovio%' OR datname LIKE '%getmeds%'")).fetchall()
                     detected_dbs = [r[0] for r in rows]
                 inspect_engine.dispose()
                 if detected_dbs:
@@ -922,7 +922,7 @@ def main() -> int:
         res_crm_base = seed_crm_sqlite(CRM_BASE_SQLITE, products, apply=args.apply)
         print(f"Result: {res_crm_base}")
 
-        # 5. Seed Directory (Desktop/bishnoi-one-seed)
+        # 5. Seed Directory (Desktop/ovio-seed)
         if SEED_INV_SQLITE.exists():
             print(f"\n--- 5. Seed Directory Inventory ({SEED_INV_SQLITE}) ---")
             res_seed_inv = seed_inventory_sqlite(SEED_INV_SQLITE, products, apply=args.apply)

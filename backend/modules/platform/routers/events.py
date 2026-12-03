@@ -1,6 +1,6 @@
 """Business events through the platform (feature plan step 7; app/events.py says how they move).
 
-- POST /connect/events: an app sends what happened at a company (its connect key in X-Bishnoi-App-Key).
+- POST /connect/events: an app sends what happened at a company (its connect key in X-Ovio-App-Key).
   {"company": slug, "events": [{"id", "kind", "data", "occurredAt"}]}: each kept once; answers the
   ids taken, so the app marks them sent.
 - GET  /platform/events: the Operations area's list (operators): counts, and the deliveries by status.
@@ -39,13 +39,13 @@ class EventsIn(Api):
 
 @router.post("/connect/events")
 def take_events(body: EventsIn, request: Request, db: DB, settings: SettingsDep,
-                key: Annotated[str | None, Header(alias="X-Bishnoi-App-Key")] = None) -> dict:
+                key: Annotated[str | None, Header(alias="X-Ovio-App-Key")] = None) -> dict:
     app = links.app_of_request(db, request, key)
     if app is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "That connect key isn't one the platform made, or it was replaced.")
     company = db.scalar(select(Company).where(Company.slug == body.company.strip().lower()))
     if company is None or db.get(CompanyApp, (company.id, app.id)) is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "That company doesn't have this app on Bishnoi One.")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "That company doesn't have this app on Ovio.")
     taken, refused = [], []
     for e in body.events:
         kind = events.KINDS.get(e.kind)

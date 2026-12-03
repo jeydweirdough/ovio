@@ -1,4 +1,4 @@
-"""Finance's price approvals: what waits for Bishnoi One Finance, and its decisions.
+"""Finance's price approvals: what waits for Ovio Finance, and its decisions.
 
 Every product's price is Finance's to curate. A price a manager sets in the CRM
 (a Doctor's, Patient's or Special price, for the company or for one division)
@@ -8,7 +8,7 @@ price the rep asked for waits for Finance too, not the team lead.
 
 Finance's people approve in their own app, where they aren't CRM users, so the
 app says who decided (byName) and the CRM keeps that name. Only the Finance
-app's key is taken (X-Bishnoi-Key, as in app/routers/integration.py).
+app's key is taken (X-Ovio-Key, as in app/routers/integration.py).
 """
 
 from typing import Annotated, Literal
@@ -29,7 +29,7 @@ from modules.crm.routers.quotes import Decision, apply_decision, decided, financ
 
 def finance_app(caller: Annotated[str, Depends(calling_app)]) -> str:
     if caller != "finance":
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Only Bishnoi One Finance decides prices.")
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Only Ovio Finance decides prices.")
     return caller
 
 

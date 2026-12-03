@@ -50,10 +50,10 @@ class Settings(BaseSettings):
     first_admin_password: SecretStr | None = None
     # How long a sign-in lasts, until changed under Settings > Security.
     session_hours: int = 10
-    # Bishnoi One accounts (the companies' people): how long their sign-in lasts.
-    # Long, since Bishnoi One.exe works in the field for days at a time.
+    # Ovio accounts (the companies' people): how long their sign-in lasts.
+    # Long, since Ovio.exe works in the field for days at a time.
     identity_session_hours: int = 720
-    # Signs the passes that take a Bishnoi One account into an application: an
+    # Signs the passes that take an Ovio account into an application: an
     # Ed25519 private key, base64 of its 32 raw bytes (app/passes.py makes one).
     # Each application holds only the public half. Unset in development: a key
     # is made and kept in .data/.
@@ -73,7 +73,7 @@ class Settings(BaseSettings):
     cron_secret: SecretStr | None = None
 
     # The platform, as its screens show it.
-    org_name: str = "Bishnoi One"
+    org_name: str = "Ovio"
     org_currency: str = "PHP"
     org_minor_units: int = 2
     org_locale: str = "en-PH"
@@ -128,7 +128,7 @@ class Settings(BaseSettings):
     # Browser origins allowed to call the API directly. None by default.
     cors_origins: list[str] = []
 
-    # Bishnoi One's one app (every module's screens on one site, e.g.
+    # Ovio's one app (every module's screens on one site, e.g.
     # https://one.bishnoi.ai; decided 2026-10-23). Its server asks for a pass to
     # each module with this address as the return: allowed for every module.
     one_app_url: str = ""

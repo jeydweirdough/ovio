@@ -488,7 +488,7 @@ def issue(user: permitted("invoices.issue"), db: DB, settings: SettingsDep, invo
 def issue_now(db: Session, settings, inv: Invoice, actor, actor_name: str, series_id: str | None = None) -> None:
     """Numbers it from the series, works out its tax, posts it and tells the other apps; the caller commits.
     Refused (409) when it can't be: no numbers left, the tax registration incomplete. Also used for the
-    invoices made from deliveries (app/delivery_invoices.py, step 13), with "Bishnoi One" as the actor."""
+    invoices made from deliveries (app/delivery_invoices.py, step 13), with "Ovio" as the actor."""
     # The customer's TIN, when the CRM has it and the draft doesn't.
     if inv.customer_id and not inv.customer_tin and settings.crm_linked:
         try:

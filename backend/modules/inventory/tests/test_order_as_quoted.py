@@ -8,7 +8,7 @@ from modules.inventory.tests.test_platform_roles import note
 from modules.inventory.tests.test_platform_sign_in import linked  # noqa: F401 (fixture)
 from modules.inventory.tests.test_sales import outbox
 
-KEY = {"X-Bishnoi-Key": INTEGRATION_KEY}
+KEY = {"X-Ovio-Key": INTEGRATION_KEY}
 
 
 def priced(world, **more) -> dict:
@@ -51,7 +51,7 @@ def test_a_direct_order_keeps_the_price_type_promos_discounts_and_letter(app, cl
     slip = outbox(app, "approval.requested")[-1]
     assert slip["summary"]["approvalReasons"] == ["discount", "rx"] and slip["summary"]["priceType"] == "SRP"
     assert any("no Pharmacy check" in a["label"] for a in slip["attachments"])
-    # Only another Bishnoi One app makes one.
+    # Only another Ovio app makes one.
     assert client.post("/integration/sales-orders", json=body).status_code == 401
 
 

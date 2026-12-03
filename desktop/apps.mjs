@@ -1,4 +1,4 @@
-// The Bishnoi One apps that open as a desktop app: what each is called, and where
+// The Ovio apps that open as a desktop app: what each is called, and where
 // its screens run on this PC.
 //
 // The port is read from the app's own frontend/package.json (its dev script),
@@ -15,7 +15,7 @@ export const HOST = "localhost";
 // The mark and colour are for the icon (make-icons.mjs), until each app has its own artwork.
 // Since 2026-10-24 there is one: the one app, every module's screens (the app frontends were removed).
 const KNOWN = {
-  "bishnoi-one-app": { name: "Bishnoi One", mark: "B", color: "#e2701b" },
+  "ovio-app": { name: "Ovio", mark: "B", color: "#e2701b" },
 };
 
 // The one backend's port (every module's API, since 2026-11-17), from backend/main.py

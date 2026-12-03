@@ -37,12 +37,12 @@ def relay(settings: Settings, company: str | None) -> Relay:
     """The company's SMTP service from the Platform."""
     key = connect_key(settings) if settings.platform_api_url else None
     if not settings.platform_api_url or not key:
-        raise CantSend("Inventory isn't connected to Bishnoi One, so it has no email service to send with.")
+        raise CantSend("Inventory isn't connected to Ovio, so it has no email service to send with.")
     try:
         r = inprocess.get("inventory", f"{settings.platform_api_url.rstrip('/')}/connect/services", params={"company": company or ""},
-                      headers={"X-Bishnoi-App-Key": key}, timeout=8)
+                      headers={"X-Ovio-App-Key": key}, timeout=8)
     except httpx.HTTPError as e:
-        raise CantSend("Bishnoi One can't be reached right now. Try again in a moment.") from e
+        raise CantSend("Ovio can't be reached right now. Try again in a moment.") from e
     found = (r.json().get("services") or {}).get("smtp") if r.status_code == 200 else None
     if not found or not found.get("host"):
         raise CantSend("Your company hasn't set up email sending. Its administrator turns it on in the Admin Console: Integrations, Email sending.")

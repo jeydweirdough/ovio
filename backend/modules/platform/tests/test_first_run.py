@@ -59,7 +59,7 @@ def test_the_first_administrator_is_made_on_the_setup_screen(tmp_path, caplog):
     # Once only.
     assert client.post("/setup", json={**body, "code": code}).status_code == 409
 
-    # They sign in to Bishnoi One with it, run the company, and are a Platform Admin.
+    # They sign in to Ovio with it, run the company, and are a Platform Admin.
     signed = client.post("/identity/login", json={"email": "ana@getmeds.ph", "password": PASSWORD})
     assert signed.status_code == 200, signed.text
     staff = client.post("/auth/login", json={"email": "ana@getmeds.ph", "password": PASSWORD})

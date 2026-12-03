@@ -75,7 +75,7 @@ attempts = Attempts()
 
 @router.post("/login", dependencies=[Depends(platform_roles.signs_in_here)])
 def login(body: LoginIn, db: DB, settings: SettingsDep, tenant: CurrentTenant, response: Response) -> dict:
-    """At the company the sign-in page names (X-Bishnoi-Company), which must be
+    """At the company the sign-in page names (X-Ovio-Company), which must be
     registered on the platform (CurrentTenant refuses it otherwise)."""
     email = body.email.lower()
     window = settings.login_lockout_minutes * 60
@@ -103,7 +103,7 @@ def login(body: LoginIn, db: DB, settings: SettingsDep, tenant: CurrentTenant, r
     return {"accessToken": token, "tokenType": "bearer", "expiresIn": expires_in}
 
 
-# --- signing in with a Bishnoi One account (the platform) -----------------------------------
+# --- signing in with an Ovio account (the platform) -----------------------------------
 
 APP_KEY = "inventory"  # this application's key on the platform
 
@@ -117,7 +117,7 @@ class PlatformIn(BaseModel):
 def sign_in_with_platform(body: PlatformIn, request: Request, response: Response) -> dict:
     """Takes a pass from the platform (app/platform_pass.py) and opens a session
     here, as /auth/login does, at the company the pass is for. The person is
-    found by their Bishnoi One account, or by email the first time; someone new
+    found by their Ovio account, or by email the first time; someone new
     is added with their role from the platform. The platform decides who may
     open this application; this only refuses someone switched off here."""
     base: Settings = request.app.state.settings
@@ -127,18 +127,18 @@ def sign_in_with_platform(body: PlatformIn, request: Request, response: Response
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, str(e)) from None
     slug = clean(claims.get("companySlug"))
     if slug is None:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "This sign-in link doesn't say which company it's for. Sign in again from Bishnoi One.")
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "This sign-in link doesn't say which company it's for. Sign in again from Ovio.")
     tenant = open_company(request, slug)
     found = company_standing(base, slug)
     if found.company_id and claims.get("company") != found.company_id:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "This sign-in link isn't for this company. Sign in again from Bishnoi One.")
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "This sign-in link isn't for this company. Sign in again from Ovio.")
     with tenant.sessions() as db:
         return _open_platform_session(db, base, tenant.slug, claims, response)
 
 
 def user_from_claims(db, claims: dict, now: datetime) -> User:
     """The person a pass (or, in the one backend, the Platform's answer about an account session,
-    modules/one_session.py) is about: found by their Bishnoi One account, or by email the first time,
+    modules/one_session.py) is about: found by their Ovio account, or by email the first time,
     added with their role from the Platform when new, and brought in step (name, email, role).
     Refuses someone switched off here, or whose role isn't set up here."""
     email = str(claims["email"]).strip().lower()
@@ -160,7 +160,7 @@ def user_from_claims(db, claims: dict, now: datetime) -> User:
         user = User(
             email=email,
             full_name=str(claims.get("name") or email)[:120],
-            # never used: they sign in with their Bishnoi One account
+            # never used: they sign in with their Ovio account
             password_hash=hash_password(secrets.token_urlsafe(32)),
             role_id=role.id,
             platform_identity_id=claims["sub"],
@@ -193,11 +193,11 @@ def user_from_claims(db, claims: dict, now: datetime) -> User:
 
 
 def account_session(db, token: str, found: dict, fresh: bool) -> SignInSession:
-    """One sign-in (stage M3, modules/one_session.py): the session row kept here for a Bishnoi One
+    """One sign-in (stage M3, modules/one_session.py): the session row kept here for an Ovio
     account token the Platform vouches for, the person found or added as a pass would."""
 
     def opened(user: User) -> None:
-        audit(db, user, "auth.signed_in", target=user.email, target_type="user", target_id=user.id, fields=["with a Bishnoi One account"])
+        audit(db, user, "auth.signed_in", target=user.email, target_type="user", target_id=user.id, fields=["with an Ovio account"])
 
     return one_session.session_row(db, SignInSession, token, found, fresh, lambda now: user_from_claims(db, found, now), opened)
 
@@ -215,7 +215,7 @@ def _open_platform_session(db, settings: Settings, slug: str, claims: dict, resp
     token = f"{slug}.{new_token()}"
     expires_in = settings.session_hours * 3600
     db.add(SignInSession(token_hash=token_hash(token), user_id=user.id, created_at=now, expires_at=now + timedelta(seconds=expires_in)))
-    audit(db, user, "auth.signed_in", target=user.email, target_type="user", target_id=user.id, fields=["with a Bishnoi One account"])
+    audit(db, user, "auth.signed_in", target=user.email, target_type="user", target_id=user.id, fields=["with an Ovio account"])
     db.commit()
     response.headers["Cache-Control"] = "no-store"
     return {"accessToken": token, "tokenType": "bearer", "expiresIn": expires_in}
@@ -255,7 +255,7 @@ def not_here() -> None:
 
 @router.get("/company")
 def company_status(request: Request) -> dict:
-    """For the sign-in page: whether the company it names (X-Bishnoi-Company) may
+    """For the sign-in page: whether the company it names (X-Ovio-Company) may
     use Inventory, and why not; or, signed in, the company of the session."""
     slug = company_of(request)
     found = company_standing(request.app.state.settings, slug)

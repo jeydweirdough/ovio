@@ -39,7 +39,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import DBAPIError, OperationalError, TimeoutError as PoolTimeout
 
-log = logging.getLogger("bishnoi.guard")
+log = logging.getLogger("ovio.guard")
 
 WRITES = frozenset({"POST", "PUT", "PATCH", "DELETE"})
 # Answered without counting: the host's checks, and the browser's preflight.
@@ -196,7 +196,7 @@ def install(app: FastAPI, name: str) -> None:
             method = scope.get("method", "GET")
             path = scope.get("path")
             # Another module of the one backend asking (in-process; outside requests never carry the mark).
-            internal = bool(scope.get("bishnoi.internal"))
+            internal = bool(scope.get("ovio.internal"))
             if method != "OPTIONS" and path not in FREE_PATHS and not internal:
                 key, signed_in = _who(request)
                 where = "a:" + address_of(request)

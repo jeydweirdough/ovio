@@ -1,7 +1,7 @@
 """Outside services the CRM uses (Zoho Books, email sending), and the key
 it keeps its own secrets with.
 
-The services are connected on Bishnoi One Platform, per company (Companies →
+The services are connected on Ovio Platform, per company (Companies →
 the company → Connections): nothing about them is kept on the CRM's server.
 The CRM asks the platform GET /connect/services?company=<slug> with its connect
 key (PLATFORM_APP_KEY), and is given each service that's switched on and filled
@@ -74,7 +74,7 @@ def _ask(settings: Settings, company: str) -> tuple[dict | None, float]:
         r = inprocess.get("crm", 
             f"{settings.platform_api_url.rstrip('/')}/connect/services",
             params={"company": company},
-            headers={"X-Bishnoi-App-Key": _key(settings)},
+            headers={"X-Ovio-App-Key": _key(settings)},
             timeout=5,
         )
     except httpx.HTTPError as e:
@@ -157,7 +157,7 @@ def _fernet(settings: Settings) -> MultiFernet:
     if local is not None:
         keys.append(local)
     if not keys:
-        raise NoKey("Connect the CRM to Bishnoi One Platform first: set PLATFORM_APP_KEY (from the platform's Connections page) on the server.")
+        raise NoKey("Connect the CRM to Ovio Platform first: set PLATFORM_APP_KEY (from the platform's Connections page) on the server.")
     return MultiFernet(keys)
 
 

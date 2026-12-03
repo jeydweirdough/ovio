@@ -15,9 +15,9 @@ OTHER = "inventory-key-that-is-long-enough-12"
 
 @pytest.fixture
 def finance(app) -> dict:
-    """Finance's key, as Bishnoi One Finance sends it (and another app's, refused)."""
+    """Finance's key, as Ovio Finance sends it (and another app's, refused)."""
     app.state.settings = app.state.settings.model_copy(update={"integration_keys": [SecretStr(f"finance:{KEY}"), SecretStr(f"inventory:{OTHER}")]})
-    return {"X-Bishnoi-Key": KEY}
+    return {"X-Ovio-Key": KEY}
 
 
 def patient_prices(client, headers, customer) -> dict[str, int | None]:
@@ -62,7 +62,7 @@ def test_finance_approves_a_quote_at_a_requested_price(client, crew, ids, financ
 
 def test_only_finance_decides_prices(client, finance):
     assert client.get("/integration/prices").status_code == 401
-    assert client.get("/integration/prices", headers={"X-Bishnoi-Key": OTHER}).status_code == 403
+    assert client.get("/integration/prices", headers={"X-Ovio-Key": OTHER}).status_code == 403
 
 
 def _decided(client, batch: str, decision: str, note: str | None = None, event_id: str = "ev-price-1"):
@@ -76,7 +76,7 @@ def _decided(client, batch: str, decision: str, note: str | None = None, event_i
     assert r.status_code == 204, r.text
 
 
-def test_on_bishnoi_one_a_managers_price_needs_finance_and_its_slip(app, client, crew, ids, finance, monkeypatch, linked):  # noqa: F811
+def test_on_ovio_a_managers_price_needs_finance_and_its_slip(app, client, crew, ids, finance, monkeypatch, linked):  # noqa: F811
     from sqlalchemy import select
 
     from modules.crm import price_slips

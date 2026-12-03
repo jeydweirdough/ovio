@@ -7,7 +7,7 @@ from datetime import date, timedelta
 from .test_invoices import draft, ready
 from .test_tax_api import CRM_KEY, ana, app, ben, client  # noqa: F401 (fixtures)
 
-KEY = {"X-Bishnoi-Key": CRM_KEY}
+KEY = {"X-Ovio-Key": CRM_KEY}
 
 
 def issue(client, who, **extra) -> dict:  # noqa: F811 (a fixture)

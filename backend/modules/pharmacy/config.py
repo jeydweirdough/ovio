@@ -42,10 +42,10 @@ class Settings(BaseSettings):
     first_admin_password: SecretStr | None = None
     # How long a sign-in lasts.
     session_hours: int = 10
-    # Signing in with a Bishnoi One account: the platform's public key, base64 (its
+    # Signing in with an Ovio account: the platform's public key, base64 (its
     # /pass/key). Unset: only this app's own accounts sign in.
     platform_public_key: str | None = None
-    # Bishnoi One Platform's API: where Pharmacy asks what it's linked to.
+    # Ovio Platform's API: where Pharmacy asks what it's linked to.
     platform_api_url: str | None = None
     # Pharmacy's connect key, made on the platform's Connections page. With it,
     # the platform says what Pharmacy is linked to and the keys between them
@@ -62,7 +62,7 @@ class Settings(BaseSettings):
     prescription_valid_days: int = 180
 
     # The company this app belongs to, as its screens show it.
-    org_name: str = "Bishnoi One"
+    org_name: str = "Ovio"
     org_currency: str = "PHP"
     org_minor_units: int = 2
     org_locale: str = "en-PH"
@@ -122,9 +122,9 @@ class Settings(BaseSettings):
     discord_logs_webhook_url: SecretStr | None = None
     discord_max_per_minute: int = 30
 
-    # Other Bishnoi One apps allowed to send orders here for the pharmacist's check
+    # Other Ovio apps allowed to send orders here for the pharmacist's check
     # (the /integration/checks endpoints), as name:key pairs in JSON, e.g.
-    # ["crm:<a long random key>"]. The app sends its key in X-Bishnoi-Key. Empty:
+    # ["crm:<a long random key>"]. The app sends its key in X-Ovio-Key. Empty:
     # nothing outside can send any.
     integration_keys: list[SecretStr] = []
 

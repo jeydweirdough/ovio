@@ -1,8 +1,8 @@
-# Bishnoi One Inventory — API
+# Ovio Inventory — API
 
 Inventory's own backend: what you have, where it is, how much, what is
 moving, and what needs attention. It is a module of the one backend (`backend/main.py`), under `/inventory`; its screens are in the one app
-(`bishnoi-one-app/frontend`, at `/inventory`).
+(`ovio-app/frontend`, at `/inventory`).
 
 It has **its own sign-in**. Accounts live in this app's own database, and an
 account here signs in to this app only.
@@ -19,7 +19,7 @@ uv run python -m pytest modules/inventory/tests
 
 The database is brought up to date on every start (`migrate.py`): SQLite
 in `.data/` unless `DATABASE_URL` says otherwise. Every table is `nbin_…`
-(Bishnoi One INventory), and so is the migration table, `nbin_alembic_version`. A
+(Ovio INventory), and so is the migration table, `nbin_alembic_version`. A
 database from before migrations (plain `users` and `sessions`) is carried
 over: its admins become Administrators, the rest Warehouse.
 
@@ -82,7 +82,7 @@ after that, from Administration → Users.
 | `uv run python -m modules.inventory.tools.users password --email …` | Sets a new password; ends that person's sessions |
 | `uv run python -m modules.inventory.tools.users disable --email …` / `enable` | Switches the account off or on |
 
-For scripts, set `BISHNOI_NEW_PASSWORD` instead of typing the password.
+For scripts, set `OVIO_NEW_PASSWORD` instead of typing the password.
 
 ## Settings (`.env`)
 
@@ -92,7 +92,7 @@ For scripts, set `BISHNOI_NEW_PASSWORD` instead of typing the password.
 | `SESSION_HOURS` | How long a sign-in lasts | `10` |
 | `EXPIRY_WARNING_DAYS` | A batch expiring within this many days is flagged | `90` |
 | `DEAD_STOCK_DAYS` | Nothing issued or transferred out for this long counts as dead stock | `180` |
-| `ORG_NAME`, `ORG_CURRENCY`, `ORG_LOCALE`, `ORG_TIMEZONE` | The company, as the screens show it | Bishnoi One, PHP, en-PH, Asia/Manila |
+| `ORG_NAME`, `ORG_CURRENCY`, `ORG_LOCALE`, `ORG_TIMEZONE` | The company, as the screens show it | Ovio, PHP, en-PH, Asia/Manila |
 | `ALLOWED_HOSTS` | Host names this API answers to | `["localhost", "127.0.0.1"]` |
 | `CORS_ORIGINS` | Browser origins allowed to call it directly | none |
 

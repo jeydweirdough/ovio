@@ -15,7 +15,7 @@ from modules.pharmacy.security import hash_password
 from modules.pharmacy.tests.conftest import PASSWORD, bearer, fresh_database, role_id, sign_in
 
 KEY = "a" * 32
-ADMIN = {"X-Bishnoi-Key": KEY}
+ADMIN = {"X-Ovio-Key": KEY}
 PDF = b"%PDF-1.4 leaflet"
 
 
@@ -55,7 +55,7 @@ def design(source_id="v-1", version=1, data=PDF, **changes) -> dict:
 
 def test_only_an_app_with_a_key_can_send(client):
     assert client.post("/integration/materials", json=design()).status_code == 401
-    assert client.post("/integration/materials", json=design(), headers={"X-Bishnoi-Key": "wrong"}).status_code == 401
+    assert client.post("/integration/materials", json=design(), headers={"X-Ovio-Key": "wrong"}).status_code == 401
     assert client.post("/integration/materials", json=design(data=b"plain text"), headers=ADMIN).status_code == 422
 
 

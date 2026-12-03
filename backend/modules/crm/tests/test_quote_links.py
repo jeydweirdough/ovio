@@ -9,7 +9,7 @@ from modules.crm.models import Company, QuoteLink
 from modules.crm.tests.test_customers import company, crew  # noqa: F401 (crew is a fixture)
 from modules.crm.tests.test_quotes import catalogue, ids  # noqa: F401 (fixtures)
 
-PUBLIC = {"X-Bishnoi-Company": "getmeds"}
+PUBLIC = {"X-Ovio-Company": "getmeds"}
 
 
 def send(client, token, order, files=()):

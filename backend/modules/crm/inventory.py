@@ -1,4 +1,4 @@
-"""The product list and stock levels, from Bishnoi One Inventory.
+"""The product list and stock levels, from Ovio Inventory.
 
 Inventory owns the products: it's where they're added and changed. The CRM
 brings them over (matched by Inventory's id, or at first by SKU = code), with

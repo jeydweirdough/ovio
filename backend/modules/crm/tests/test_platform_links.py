@@ -37,7 +37,7 @@ def platform(app, monkeypatch):
     def get(url, params=None, headers=None, timeout=None):
         if url.endswith("/public/company-pass"):
             return Answer(200, {"pass": company_pass()})
-        assert url == "https://platform.test/connect/links" and headers == {"X-Bishnoi-App-Key": "bpk.crm.test"}
+        assert url == "https://platform.test/connect/links" and headers == {"X-Ovio-App-Key": "bpk.crm.test"}
         state["asked"] += 1
         if isinstance(state["links"], Exception):
             raise state["links"]
@@ -50,7 +50,7 @@ def platform(app, monkeypatch):
 
 
 def finance_asks(client, key: str):
-    return client.get("/integration/customers?q=a", headers={"X-Bishnoi-Key": key, "X-Bishnoi-Company": "getmeds"})
+    return client.get("/integration/customers?q=a", headers={"X-Ovio-Key": key, "X-Ovio-Company": "getmeds"})
 
 
 def test_the_platform_says_what_the_crm_is_linked_to(app, client, platform):

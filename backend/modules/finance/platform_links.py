@@ -1,4 +1,4 @@
-"""What Finance is linked to, from Bishnoi One Platform (its Connections page).
+"""What Finance is linked to, from Ovio Platform (its Connections page).
 
 With PLATFORM_APP_KEY set (made on the platform's Connections page), Finance
 asks the platform GET /connect/links and is told:
@@ -54,7 +54,7 @@ NOTHING = {"uses": {}, "usedBy": {}}
 def _ask(settings: Settings, key: str) -> tuple[dict | None, float]:
     """(the platform's answer or None when it can't be had, seconds until asking again)."""
     try:
-        r = inprocess.get("finance", f"{settings.platform_api_url.rstrip('/')}/connect/links", headers={"X-Bishnoi-App-Key": key}, timeout=5)
+        r = inprocess.get("finance", f"{settings.platform_api_url.rstrip('/')}/connect/links", headers={"X-Ovio-App-Key": key}, timeout=5)
     except httpx.HTTPError as e:
         # While starting, the Platform may be starting too: said quietly until the last try (platform_connect.connect_now).
         (log.info if _quiet else log.error)("Links: can't reach the platform at %s (%s)%s.", settings.platform_api_url, e.__class__.__name__, ", trying again shortly" if _quiet else "")

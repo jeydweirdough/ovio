@@ -1,4 +1,4 @@
-"""Activity per person (2026-11-18, step 4F): an employee's own Bishnoi One entries, paged by time, only for the
+"""Activity per person (2026-11-18, step 4F): an employee's own Ovio entries, paged by time, only for the
 company's administrators. Each app's part is that app's /admin/audit?person=."""
 
 from modules.platform.tests.test_company_access import getmeds, modules  # noqa: F401 (fixtures)

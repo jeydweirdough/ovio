@@ -1,4 +1,4 @@
-"""Reset all Deals and Quotes to 0 in Bishnoi CRM.
+"""Reset all Deals and Quotes to 0 in Ovio CRM.
 Targets:
 1. Neon PostgreSQL: neondb_getmeds and neondb
 2. SQLite: crm-getmeds.db and crm.db
@@ -27,8 +27,8 @@ def _neon(setting: str, database: str) -> str:
 
 CRM_GETMEDS_URL = _neon("CRM_NEON_URL", "neondb_getmeds")
 CRM_BASE_URL = _neon("CRM_NEON_URL", "neondb")
-CRM_GETMEDS_SQLITE = r"C:\Users\Getmeds Backend\Desktop\bishnoi-one\bishnoi-crm\backend\.data\crm-getmeds.db"
-CRM_BASE_SQLITE = r"C:\Users\Getmeds Backend\Desktop\bishnoi-one\bishnoi-crm\backend\.data\crm.db"
+CRM_GETMEDS_SQLITE = r"C:\Users\Getmeds Backend\Desktop\ovio\ovio-crm\backend\.data\crm-getmeds.db"
+CRM_BASE_SQLITE = r"C:\Users\Getmeds Backend\Desktop\ovio\ovio-crm\backend\.data\crm.db"
 
 def make_backup(file_path):
     if not os.path.exists(file_path):

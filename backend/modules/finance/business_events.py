@@ -1,5 +1,5 @@
 """Business events (feature plan step 7, decision 12): what this application tells the others, and
-hears from them, through Bishnoi One Platform, never by reading another app's database.
+hears from them, through Ovio Platform, never by reading another app's database.
 
 - emit(db, slug, kind, data): an event, saved in the same transaction as the change it is about
   (the outbox), so it can't be lost or sent for a change that didn't happen. Once the transaction
@@ -13,7 +13,7 @@ hears from them, through Bishnoi One Platform, never by reading another app's da
 
 Without PLATFORM_API_URL (tests, standalone) events are kept and never sent.
 
-The same in every Bishnoi One application but for the part marked below.
+The same in every Ovio application but for the part marked below.
 """
 
 import logging
@@ -161,7 +161,7 @@ def flush(db: Session, settings) -> int:
     for slug, items in by_company.items():
         body = {"company": slug, "events": [{"id": e.id, "kind": e.kind, "data": e.data, "occurredAt": e.occurred_at.isoformat()} for e in items]}
         try:
-            r = inprocess.post("finance", f"{url.rstrip('/')}/connect/events", json=body, headers={"X-Bishnoi-App-Key": key} if key else {}, timeout=10)
+            r = inprocess.post("finance", f"{url.rstrip('/')}/connect/events", json=body, headers={"X-Ovio-App-Key": key} if key else {}, timeout=10)
             answer = r.json() if r.status_code == 200 else None
             problem = None if answer else f"answered {r.status_code}"
         except (httpx.HTTPError, ValueError) as e:

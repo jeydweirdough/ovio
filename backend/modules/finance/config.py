@@ -60,10 +60,10 @@ class Settings(BaseSettings):
     first_admin_password: SecretStr | None = None
     # How long a sign-in lasts.
     session_hours: int = 10
-    # Signing in with a Bishnoi One account: the platform's public key, base64 (its
+    # Signing in with an Ovio account: the platform's public key, base64 (its
     # /pass/key). Unset: only this app's own accounts sign in.
     platform_public_key: str | None = None
-    # Bishnoi One Platform's API: where Finance asks what it's linked to.
+    # Ovio Platform's API: where Finance asks what it's linked to.
     platform_api_url: str | None = None
     # Finance's connect key, made on the platform's Connections page. With it,
     # the platform says what Finance is linked to and the keys between them
@@ -75,7 +75,7 @@ class Settings(BaseSettings):
     login_lockout_minutes: int = 15
 
     # The company this app belongs to, as its screens show it.
-    org_name: str = "Bishnoi One"
+    org_name: str = "Ovio"
     org_currency: str = "PHP"
     org_minor_units: int = 2
     org_locale: str = "en-PH"
@@ -139,23 +139,23 @@ class Settings(BaseSettings):
     discord_logs_webhook_url: SecretStr | None = None
     discord_max_per_minute: int = 30
 
-    # Other Bishnoi One apps allowed to ask for tax (the /integration endpoints), as
+    # Other Ovio apps allowed to ask for tax (the /integration endpoints), as
     # name:key pairs in JSON, e.g. ["crm:<a long random key>"]. The app sends
-    # its key in X-Bishnoi-Key. Empty: nothing outside can ask.
+    # its key in X-Ovio-Key. Empty: nothing outside can ask.
     integration_keys: list[SecretStr] = []
 
     # A released fund that's liquidated is due back, with its receipts, this
     # many days after it's released.
     liquidate_within_days: int = 7
 
-    # Bishnoi One CRM, whose customers an invoice is made out to: its API
+    # Ovio CRM, whose customers an invoice is made out to: its API
     # (https://...), and the key it gave Finance (one of its INTEGRATION_KEYS,
     # the part after "finance:"). Unset: the customer is typed on the invoice.
     crm_api_url: str | None = None
     crm_api_key: SecretStr | None = None
     # Which company's customers and prices, in a CRM that keeps one database per
-    # company: its short name on Bishnoi One Platform (2MG's). Sent with every
-    # call (X-Bishnoi-Company). Unset: none is named, which the CRM accepts only
+    # company: its short name on Ovio Platform (2MG's). Sent with every
+    # call (X-Ovio-Company). Unset: none is named, which the CRM accepts only
     # off production, where it falls back to its own default company.
     crm_company: str | None = None
 
@@ -163,7 +163,7 @@ class Settings(BaseSettings):
     def crm_linked(self) -> bool:
         return inprocess.linked(self.crm_api_url, self.crm_api_key)
 
-    # Bishnoi One Inventory, for what each product costs (the cost of goods sold on each invoice,
+    # Ovio Inventory, for what each product costs (the cost of goods sold on each invoice,
     # app/inventory.py): its API and the key it gave Finance. Given by the Platform once linked.
     # Unset: invoices post no cost. The company asked about is CRM_COMPANY's, Finance's company.
     inventory_api_url: str | None = None
@@ -198,10 +198,10 @@ class Settings(BaseSettings):
         if self.crm_api_url and (not self.crm_api_url.startswith(("https://", "http://")) or self.crm_api_url.endswith("/")):
             raise ValueError(f"CRM_API_URL is an address like https://crm-api.example.com, with no / at the end, not {self.crm_api_url!r}.")
         if self.crm_company is not None:
-            # Kept as the CRM keeps it (bishnoi-crm app/tenants.py): lower case, 2 to 40 letters, numbers and dashes.
+            # Kept as the CRM keeps it (ovio-crm app/tenants.py): lower case, 2 to 40 letters, numbers and dashes.
             self.crm_company = self.crm_company.strip().lower() or None
             if self.crm_company and not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,38}[a-z0-9]", self.crm_company):
-                raise ValueError(f"CRM_COMPANY is a company's short name on Bishnoi One Platform (letters, numbers and dashes), not {self.crm_company!r}.")
+                raise ValueError(f"CRM_COMPANY is a company's short name on Ovio Platform (letters, numbers and dashes), not {self.crm_company!r}.")
         for key in self.integration_keys:
             name, _, secret = key.get_secret_value().partition(":")
             if not name or len(secret) < 24:

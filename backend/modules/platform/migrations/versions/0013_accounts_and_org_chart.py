@@ -186,7 +186,7 @@ def bring_in(bind) -> None:
 
     # Memberships made for a Platform Admin when they signed in (not by the company).
     made_for_admins = [r[0] for r in bind.execute(sa.text(
-        "select target_id from nbpl_audit where action = 'user.created' and actor = 'Bishnoi One' and target_id is not null"
+        "select target_id from nbpl_audit where action = 'user.created' and actor = 'Ovio' and target_id is not null"
     ))]
     for membership in made_for_admins:
         bind.execute(sa.text("update nbpl_identities set via_operator = true where id = :id"), {"id": membership})

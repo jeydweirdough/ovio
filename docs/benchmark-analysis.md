@@ -1,4 +1,4 @@
-# Bishnoi One CRM: benchmark analysis (RX Business and B2B)
+# Ovio CRM: benchmark analysis (RX Business and B2B)
 
 **Company:** GetMeds Philippines · **Prepared:** 25 October 2026 · **Phase:** 1 (documentation only; no application code, data or schema was changed)
 **Source of truth:** the business requirements of 25 October 2026 ("REA Benchmarking & Business Requirements").
@@ -11,7 +11,7 @@
 - **REA (Reverse Engineer Anything) is not available on this machine.** It isn't on the PATH (`rea`, `reverse-engineer-anything`), nor among the installed Claude plugins. So no REA output is used. The analysis uses:
   - **Twenty and Odoo:** their public source on GitHub. Each file path cited below was opened on GitHub (Odoo branch `18.0`, Twenty `main`). Nothing was cloned or copied.
   - **Salesforce, SAP, Veeva, HubSpot, Apollo, Marg, Oojeema:** public official documentation (help centers, product pages). No logins, trials or paywalled content.
-  - **Bishnoi One:** the repository itself (commit `0b2a686` plus the uncommitted sidebar and report-kit work). Every "built" or "missing" below cites the file.
+  - **Ovio:** the repository itself (commit `0b2a686` plus the uncommitted sidebar and report-kit work). Every "built" or "missing" below cites the file.
 - **Confidence.** Rows marked *confirmed* have an official source; some were confirmed from the official page's content as indexed by search rather than a full read, and are worth a second look before a contractual decision. *Partial* means the source covers part of the claim; *unconfirmed* means no public evidence was found (not that the feature is absent). Marg and Oojeema publish little technical documentation.
 - **No proprietary code or confidential data was used.** Patterns are described, not copied.
 
@@ -19,9 +19,9 @@
 
 ## 2. Nine-product comparison matrix (against the GetMeds requirements)
 
-Cells: what the product does for that requirement area. **Bishnoi One** is today's implementation with its evidence.
+Cells: what the product does for that requirement area. **Ovio** is today's implementation with its evidence.
 
-| Requirement area | Salesforce | SAP | Odoo (CE) | Marg | Veeva | HubSpot | Twenty | Oojeema | Apollo | **Bishnoi One today** |
+| Requirement area | Salesforce | SAP | Odoo (CE) | Marg | Veeva | HubSpot | Twenty | Oojeema | Apollo | **Ovio today** |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Configurable weighted scorecards, bands, caps | Quotas and forecasts; Spiff tier and range-lookup payouts | Incentive Management rules (credit, measurement, incentive, deposit) and rate tables | Gamification goal definitions (count/sum/manual, higher/lower better), monthly challenges | Salesman reports only | Cycle plans, MyInsights dashboards | Goals per user/team, gap vs goal in forecast | none | none | Lead score model | **Built**: 12 cards, 26 KPIs, bands, item caps and group caps, team and team-average scopes (`app/scorecards.py`, `tools/seed_scorecards.py`). Gaps: no month snapshots, no versions, edited only through the seed, 90-point cap semantics (D-01), missing results score 0 (D-04) |
 | Historical scorecards | Forecast history (unconfirmed detail) | rate tables per period (partial) | goal history per challenge period | — | — | goal reports | — | — | — | **Missing**: scores recomputed live from Finance each time |
@@ -92,7 +92,7 @@ Cells: what the product does for that requirement area. **Bishnoi One** is today
 
 ## 4. Alignment with the RX and B2B requirements
 
-| Requirement (section of the 25 Oct spec) | Bishnoi One | Best reference pattern | Verdict |
+| Requirement (section of the 25 Oct spec) | Ovio | Best reference pattern | Verdict |
 |---|---|---|---|
 | §2 RX Field CHC vs MD Telesales CHC split (sales/NBD/CRR are MD Telesales') | Cards `rx_chc` and `mdt_chc` match; RX card has no sales items | — | **Aligned** |
 | §2 B2B NBD / CRR / DSC | Cards `b2b_nbd_chc`, `b2b_crr_chc`, `b2b_dsc` match weights and bands | — | **Aligned** (NBD definition: see D-07) |

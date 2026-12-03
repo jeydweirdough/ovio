@@ -8,13 +8,13 @@ This registers and authorises Finance’s separate read-only client. It does not
 2. Open PowerShell in the repository, then run:
 
    ```powershell
-   cd bishnoi-finance/backend
+   cd ovio-finance/backend
    uv run python -m modules.finance.tools.setup_zoho
    ```
 
    Paste the ID and secret into the hidden prompts (nothing appears while typing). Choose `com` for the Zoho account shown at accounts.zoho.com. The helper preserves other backend settings, generates an encryption key if none exists, and saves values only in ignored `backend/.env`. It does not print them.
-3. Restart **only the Finance API** so it loads the settings. If another person/agent owns that process, ask them to restart it. The startup command from the repository root is `npm.cmd run bishnoi-finance`; check port8303 before starting a second copy.
-4. Sign in to Bishnoi One as a Finance administrator, or a role with **Finance connections → Add and edit** (`integrations.manage`). No existing staff grants have been changed by this feature. The Finance Demo account does not gain this automatically.
+3. Restart **only the Finance API** so it loads the settings. If another person/agent owns that process, ask them to restart it. The startup command from the repository root is `npm.cmd run ovio-finance`; check port8303 before starting a second copy.
+4. Sign in to Ovio as a Finance administrator, or a role with **Finance connections → Add and edit** (`integrations.manage`). No existing staff grants have been changed by this feature. The Finance Demo account does not gain this automatically.
 5. Open <http://localhost:4301/finance/integrations/zoho>, also under Finance → Settings → Zoho connection. Click **Connect Zoho**, review the five read permissions and authorise the intended company account.
 6. Back in Finance, click **Check connection and organisations**, verify the organisation name/ID with Finance, and choose **Use this organisation**. This does not start an import. If the organisation includes GPI too, a reliable2MGtransaction filter is still required before the next phase.
 

@@ -22,7 +22,7 @@ def b64(data: bytes) -> str:
 
 
 def delivery(key="bpk.crm.delivered", signer=KEY, **over) -> str:
-    claims = {"iss": "bishnoi-platform", "aud": "crm", "kind": "connect", "key": key, "iat": int(time.time()), "exp": int(time.time()) + 120, **over}
+    claims = {"iss": "ovio-platform", "aud": "crm", "kind": "connect", "key": key, "iat": int(time.time()), "exp": int(time.time()) + 120, **over}
     head = b64(json.dumps({"alg": "EdDSA", "typ": "JWT"}).encode())
     body = b64(json.dumps(claims).encode())
     return f"{head}.{body}.{b64(signer.sign(f'{head}.{body}'.encode()))}"
@@ -54,7 +54,7 @@ def test_the_platforms_delivery_is_kept_and_used(app, client, platform, monkeypa
     asked = {}
 
     def get(url, params=None, headers=None, timeout=None):
-        asked["key"] = (headers or {}).get("X-Bishnoi-App-Key")
+        asked["key"] = (headers or {}).get("X-Ovio-App-Key")
         return type("A", (), {"status_code": 200, "json": lambda self: {"uses": {}, "usedBy": {}, "askAgainIn": 300}})()
 
     monkeypatch.setattr(httpx, "get", get)

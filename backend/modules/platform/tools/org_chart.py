@@ -9,7 +9,7 @@ and their other teams its other units. Units and placings already there are left
 so it is safe to run twice. Nothing is changed without --apply.
 
     uv run python -m modules.platform.tools.org_chart --company getmeds \\
-        --crm-db "sqlite:///../../bishnoi-crm/backend/.data/crm-getmeds.db" [--apply]
+        --crm-db "sqlite:///../../ovio-crm/backend/.data/crm-getmeds.db" [--apply]
 
 Check it on a copy of the live Platform first (modules.platform.tools.copy_database, then
 --platform-db naming the copy): it brings that database up to date as it opens it.

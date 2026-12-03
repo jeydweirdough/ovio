@@ -32,15 +32,15 @@ def test_an_app_gets_the_current_signature_with_its_connect_key(app, client, ana
         db.commit()
     key = client.post(f"/platform/applications/{app_id(client, ana, 'crm')}/connect-key", headers=ana).json()["key"]
     jade = getmeds["jade"]["id"]
-    r = client.get("/connect/signature", params={"identity": jade}, headers={"X-Bishnoi-App-Key": key})
+    r = client.get("/connect/signature", params={"identity": jade}, headers={"X-Ovio-App-Key": key})
     assert r.status_code == 200, r.text
     assert r.json()["image"].startswith("data:image/png;base64,") and len(r.json()["sha256"]) == 64
-    assert client.get("/connect/signature", params={"identity": jade}, headers={"X-Bishnoi-App-Key": "nope"}).status_code == 401
+    assert client.get("/connect/signature", params={"identity": jade}, headers={"X-Ovio-App-Key": "nope"}).status_code == 401
     # Removed: the app is told there's none; the old one is kept for what it signed.
     with app.state.sessions() as db:
         signatures.retire(db, account.id)
         db.commit()
-    assert client.get("/connect/signature", params={"identity": jade}, headers={"X-Bishnoi-App-Key": key}).status_code == 404
+    assert client.get("/connect/signature", params={"identity": jade}, headers={"X-Ovio-App-Key": key}).status_code == 404
     assert client.get("/identity/signature", headers=getmeds["jade"]["h"]).json()["has"] is False
 
 

@@ -1,12 +1,12 @@
 {
-  "name": "bishnoi",
+  "name": "ovio",
   "private": true,
-  "description": "Runs Bishnoi One on this computer: npm run one (the one backend on port 8300 and the one app's screens at http://localhost:4301). The backend alone: npm run backend. As a desktop app: npm run bishnoi-one-app:app.",
+  "description": "Runs Ovio on this computer: npm run one (the one backend on port 8300 and the one app's screens at http://localhost:4301). The backend alone: npm run backend. As a desktop app: npm run ovio-app:app.",
   "scripts": {
     "one": "node scripts/run-one.mjs",
     "backend": "node scripts/run-one.mjs --backend",
-    "bishnoi-one-app": "node scripts/run-one.mjs --web",
-    "bishnoi-one-app:app": "node scripts/run-one.mjs --web --app",
+    "ovio-app": "node scripts/run-one.mjs --web",
+    "ovio-app:app": "node scripts/run-one.mjs --web --app",
     "setup": "node scripts/setup-all.mjs"
   }
 }

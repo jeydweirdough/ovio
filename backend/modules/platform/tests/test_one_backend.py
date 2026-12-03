@@ -45,7 +45,7 @@ def test_every_module_is_reported_at_the_one_backend(backend_client):
     # Links between modules carry the worked-out address too.
     crm_key = client.post(f"/platform/applications/{app_id(client, ana, 'crm')}/connect-key", headers=ana).json()["key"]
     client.post("/platform/links", json={"fromAppId": app_id(client, ana, "crm"), "toAppId": app_id(client, ana, "inventory")}, headers=ana)
-    crm = client.get("/connect/links", headers={"X-Bishnoi-App-Key": crm_key}).json()
+    crm = client.get("/connect/links", headers={"X-Ovio-App-Key": crm_key}).json()
     assert crm["uses"]["inventory"]["apiUrl"] == "http://10.0.1.1:8300/inventory"
 
 

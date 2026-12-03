@@ -24,7 +24,7 @@ def b64(data: bytes) -> str:
 def company_pass(status="active", granted=True, slug="getmeds", key=KEY, exp=None, **more) -> str:
     head = b64(json.dumps({"alg": "EdDSA", "typ": "JWT"}).encode())
     body = b64(json.dumps({
-        "iss": "bishnoi-platform", "aud": "inventory", "kind": "company", "company": "co-1", "slug": slug,
+        "iss": "ovio-platform", "aud": "inventory", "kind": "company", "company": "co-1", "slug": slug,
         "companyName": "GetMeds", "status": status, "granted": granted, "exp": exp or int(time.time()) + 3600, **more,
     }).encode())
     return f"{head}.{body}.{b64(key.sign(f'{head}.{body}'.encode()))}"
@@ -99,6 +99,6 @@ def test_the_platform_tells_us_at_once_and_nobody_else_can(client, platform):
 def test_connected_password_login_stays_closed_while_signed_platform_login_works(client, platform):
     refused = password_sign_in(client)
     assert refused.status_code == 403
-    assert "Sign in with your Bishnoi One account" in refused.json()["detail"]
+    assert "Sign in with your Ovio account" in refused.json()["detail"]
     accepted = sign_in(client)
     assert accepted.status_code == 200, accepted.text

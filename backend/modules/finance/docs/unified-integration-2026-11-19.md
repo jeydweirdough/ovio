@@ -2,7 +2,7 @@
 
 ## Delivered source
 
-The local Finance branch is combined with Jade's `266871c0` unified architecture. Publication is tracked in the branch history and [PR3](https://github.com/jeydweirdough/bishnoi-one/pull/3); it is separate from deployment. Existing private database files and environment settings are not moved, upgraded or activated by this source integration. No official service, provider sending or staff grants are changed.
+The local Finance branch is combined with Jade's `266871c0` unified architecture. Publication is tracked in the branch history and [PR3](https://github.com/jeydweirdough/ovio/pull/3); it is separate from deployment. Existing private database files and environment settings are not moved, upgraded or activated by this source integration. No official service, provider sending or staff grants are changed.
 
 The unified code is under `backend/modules/{finance,inventory,platform}`. Keep the shared identity, in-process request marks, approval slips, work menu, security changes and report Save as behavior from main. Legacy per-app backend source is removed from version control; ignored historical data folders may remain on this PC and must not be recursively deleted.
 

@@ -1,4 +1,4 @@
-# Bishnoi One Regulatory
+# Ovio Regulatory
 
 Keeping every product legal to sell.
 
@@ -6,7 +6,7 @@ This folder is the Regulatory API. It has no screens yet.
 
 | | |
 |---|---|
-| Screens | In the one app (`bishnoi-one-app/`): `/regulatory` shows "Coming soon" |
+| Screens | In the one app (`ovio-app/`): `/regulatory` shows "Coming soon" |
 | API | `backend/modules/regulatory` · http://127.0.0.1:8300/regulatory (docs at `/regulatory/docs`) |
 
 ## Run it
@@ -42,8 +42,8 @@ uv run pytest modules/regulatory/tests
 Every app and the one app are in one repo. Clone it once and work on `main`:
 
 ```
-git clone https://github.com/jeydweirdough/nabhi.git bishnoi
-cd bishnoi
+git clone https://github.com/jeydweirdough/ovio.git ovio
+cd ovio
 ```
 
 Before you start, get everyone else's work:
@@ -65,11 +65,11 @@ git push
 `git push` again. If Git names a conflict, fix the files it lists (look for
 `<<<<<<<`), then `git add .` and `git rebase --continue`, then `git push`.
 
-Want a branch for a change? Branch from `main`, but never name it `bishnoi-…`.
+Want a branch for a change? Branch from `main`, but never name it `ovio-…`.
 
 ## Put it online
 
-It goes online with the one backend: on the office Coolify server, **Redeploy** the backend application (every module at once), then the one app (`bishnoi-one-app/frontend`) if its screens changed.
+It goes online with the one backend: on the office Coolify server, **Redeploy** the backend application (every module at once), then the one app (`ovio-app/frontend`) if its screens changed.
 
 Pushing doesn't deploy; nothing goes online until you deploy it yourself (MAINTAINING.md has the steps).
 
@@ -81,6 +81,6 @@ Pushing doesn't deploy; nothing goes online until you deploy it yourself (MAINTA
 ## More
 
 - [API.md](API.md): how this module's API works
-- [The one app's README](../../../bishnoi-one-app/README.md): the screens for every module
+- [The one app's README](../../../ovio-app/README.md): the screens for every module
 - [The repo's main README](../../../README.md): every app, and how to set them up
 - [Benchmarks](../../../benchmarks/README.md): what every feature is measured against

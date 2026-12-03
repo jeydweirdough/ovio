@@ -208,7 +208,7 @@ def quote_out(db: Session, q: Quote, access: Access, approvers: bool = True) -> 
             "by": by(q.letter_by_id, q.letter_by_name),
             "at": iso(q.letter_at),
         }
-    # A price the rep asked for is Finance's to approve, in Bishnoi One Finance: never the team lead's.
+    # A price the rep asked for is Finance's to approve, in Ovio Finance: never the team lead's.
     approver = access.can("quotes.approve") and not finance_decides(q)
     ready = state_of(q) == "ready"
     return {
@@ -259,9 +259,9 @@ def quote_out(db: Session, q: Quote, access: Access, approvers: bool = True) -> 
         "validUntil": q.valid_until,
         "terms": q.terms,
         "extra": q.extra or {},
-        # The order raised from it in Bishnoi One Order, or None.
+        # The order raised from it in Ovio Order, or None.
         "order": q.sales_order,
-        # A quote marked Rx is checked by a pharmacist in Bishnoi One Pharmacy before it's ordered.
+        # A quote marked Rx is checked by a pharmacist in Ovio Pharmacy before it's ordered.
         "pharmacy": pharmacy_out(q),
         "createdAt": iso(q.created_at),
         "createdBy": person_out(q.created_by) or {"id": "", "name": "Someone no longer here"},
@@ -723,7 +723,7 @@ def orderable(quote: Quote, access: Access) -> None:
 
 @router.get("/quotes/{quote_id}/order-payload")
 def preview_order(access: Order, me: CurrentUser, db: DB, settings: SettingsDep, quote_id: str) -> dict:
-    """What "Raise order" sends to Bishnoi One Order for this quote (app/orders.py)."""
+    """What "Raise order" sends to Ovio Order for this quote (app/orders.py)."""
     return order_payload(db, get_quote(db, access, quote_id), me, settings)
 
 
@@ -899,7 +899,7 @@ def decide_approval(access: Approve, me: CurrentUser, db: DB, settings: Settings
         raise HTTPException(status.HTTP_409_CONFLICT, "This quote isn't waiting for approval.")
     decided(body)
     if finance_decides(quote):
-        raise HTTPException(status.HTTP_409_CONFLICT, "This quote is at a requested price: Finance approves it, in Bishnoi One Finance.")
+        raise HTTPException(status.HTTP_409_CONFLICT, "This quote is at a requested price: Finance approves it, in Ovio Finance.")
     if quote_slips.connected(settings):
         # Step 4C: approved on its slip; an administrator may still decide here, and the slip is withdrawn.
         if not access.administrator:

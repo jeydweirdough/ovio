@@ -353,7 +353,7 @@ def test_a_requested_price_goes_to_finance_not_the_team_lead(app, client, crew, 
     assert r.status_code == 409 and "Finance" in r.text
 
 
-def test_on_bishnoi_one_a_quote_for_its_team_lead_goes_on_a_slip(app, client, crew, ids, monkeypatch):
+def test_on_ovio_a_quote_for_its_team_lead_goes_on_a_slip(app, client, crew, ids, monkeypatch):
     """Step 4C: connected, a quote waiting for its team lead opens a slip; the slip's end decides it; only an
     administrator decides it here, withdrawing the slip. A quote at a requested price stays Finance's (no slip)."""
     from sqlalchemy import select

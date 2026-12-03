@@ -14,7 +14,7 @@ from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-FRONT = ROOT / "bishnoi-one-app" / "frontend" / "src" / "modules"
+FRONT = ROOT / "ovio-app" / "frontend" / "src" / "modules"
 OUT = ROOT / "docs" / "system-map.md"
 
 # module (backend/modules/<module>, API at /<address> in the one backend), name shown, its module folder in the
@@ -151,7 +151,7 @@ def main() -> None:
         "",
         f"What each app has, read from the code on {date.today().isoformat()} by `scripts/system_map.py`.",
         "Don't edit by hand: change the code, then run `python scripts/system_map.py` again.",
-        "Settings are listed by name only. The feature plan (Desktop, `bishnoi-one-feature-plan.html`) says where each app is going.",
+        "Settings are listed by name only. The feature plan (Desktop, `ovio-feature-plan.html`) says where each app is going.",
         "",
         "## At a glance",
         "",

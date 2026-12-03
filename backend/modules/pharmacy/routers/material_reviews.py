@@ -9,7 +9,7 @@ nothing is produced and given to doctors before a pharmacist has checked it
                                │
     Admin asks for the answer ─┘  a returned design comes back as a new version
 
-From Admin (an app holding one of INTEGRATION_KEYS, in X-Bishnoi-Key):
+From Admin (an app holding one of INTEGRATION_KEYS, in X-Ovio-Key):
     POST /integration/materials               a version; sending it again while waiting updates it
     GET  /integration/materials/{sourceId}    the answer
 For the pharmacist (materials.view, materials.review):

@@ -1,4 +1,4 @@
-# Looking after the Bishnoi One repo
+# Looking after the Ovio repo
 
 This page is for the repo owner. Everyone else only needs
 [README.md](README.md).
@@ -18,7 +18,7 @@ Everyone works on `main`. The repo has one action, in `.github/workflows/`:
 
 | Action | Runs when | What it does |
 |---|---|---|
-| **Check apps** (`check-apps.yml`) | every pull request into `main` | Checks the one backend's layout: each `backend/modules/<module>` has `__init__.py`, `main.py`, `config.py`, `alembic.ini`, `migrations/versions/`, `tests/` and `README.md`, is started by `backend/main.py`, and every table it declares starts with its prefix; no per-app API folders (`bishnoi-<x>/backend`) or screens outside the one app; no secrets or local data committed. |
+| **Check apps** (`check-apps.yml`) | every pull request into `main` | Checks the one backend's layout: each `backend/modules/<module>` has `__init__.py`, `main.py`, `config.py`, `alembic.ini`, `migrations/versions/`, `tests/` and `README.md`, is started by `backend/main.py`, and every table it declares starts with its prefix; no per-app API folders (`ovio-<x>/backend`) or screens outside the one app; no secrets or local data committed. |
 
 There is no deploy action: deployment is by hand ([below](#putting-it-online-coolify)). The per-app
 "What to redeploy" action and the Vercel deploy scripts were removed on 2026-11-17, when the eight APIs
@@ -57,7 +57,7 @@ the `add-module/<name>` branch.
 
 ## Putting it online (Coolify)
 
-Bishnoi One runs on the office server in Coolify as **two applications** built
+Ovio runs on the office server in Coolify as **two applications** built
 from this repo, plus PostgreSQL. Nothing deploys by itself: pushing to `main`
 does not deploy. When you're ready, open the application in Coolify and press
 **Redeploy**, **the backend first**, then the one app. Watch the deployment
@@ -95,7 +95,7 @@ setting for one module only is written with its prefix: `CRM_…`,
 
 | Coolify field | Value |
 |---|---|
-| Base directory | `bishnoi-one-app/frontend` |
+| Base directory | `ovio-app/frontend` |
 | Build / start | `npm run build` / `npm run start` |
 | Ports Exposes | `4301` |
 | Domain | `https://one.bishnoi.ai` (through the Cloudflare tunnel) |
@@ -331,7 +331,7 @@ How it works:
   enters the prescription (prescriber, licence number, date, clinic) and
   sends it. **Raise order** stays off until the pharmacist verifies it.
 - **In Pharmacy:** the quote arrives in **Prescriptions → Inbox**, marked
-  "From Bishnoi One CRM · Q-…". The pharmacist checks it as any other
+  "From Ovio CRM · Q-…". The pharmacist checks it as any other
   prescription. It isn't dispensed in Pharmacy: the CRM's order fills it.
 - **The verdict goes back:** verified (the quote can be ordered), needs
   clarification (the rep corrects the details and sends it again, to the same
@@ -343,15 +343,15 @@ How it works:
 Other apps can use the same check. `POST /integration/checks` sends an order
 (customer, prescription, lines by product code) and `GET
 /integration/checks/{sourceId}` reads the verdict, with the header
-`X-Bishnoi-Key`. The fields are in
+`X-Ovio-Key`. The fields are in
 `backend/modules/pharmacy/routers/integration.py`. Give each app its own
 entry in `INTEGRATION_KEYS`, e.g. `["crm:<key>", "orders:<key>"]`.
 
 ---
 
-## Linking the CRM to Bishnoi One Order
+## Linking the CRM to Ovio Order
 
-Bishnoi One Order is its own application. On a quote, **Raise order** sends the quote
+Ovio Order is its own application. On a quote, **Raise order** sends the quote
 to it; the CRM keeps the order number it answers with, so a quote is ordered
 once. The button is off until the quote is approved and its guarantee letter is
 checked.
@@ -360,10 +360,10 @@ In the backend's settings, for the CRM:
 
 | Variable | Value |
 |---|---|
-| `CRM_ORDERS_API_URL` | Bishnoi One Order's API, e.g. `https://orders-api.example.com` |
-| `CRM_ORDERS_API_KEY` | The key Bishnoi One Order gave the CRM |
+| `CRM_ORDERS_API_URL` | Ovio Order's API, e.g. `https://orders-api.example.com` |
+| `CRM_ORDERS_API_KEY` | The key Ovio Order gave the CRM |
 
-The CRM calls `POST {ORDERS_API_URL}/orders` with the headers `X-Bishnoi-Key`
+The CRM calls `POST {ORDERS_API_URL}/orders` with the headers `X-Ovio-Key`
 and `Idempotency-Key` (the quote's id, the same on a retry), and expects
 `{"id", "number"}` back, with an optional `"url"` for the "Order SO-..." link.
 The payload is described at the top of `backend/modules/crm/orders.py`; to
@@ -372,10 +372,10 @@ see it for a real quote, call `GET /crm/quotes/{id}/order-payload` on the backen
 The printed quotation (**Print** on a quote) takes its letterhead from
 Settings, Company and quotes: business address, TIN, and phone or email.
 
-## One Bishnoi One account for every app (the platform)
+## One Ovio account for every app (the platform)
 
-People at the client companies sign in once, with their Bishnoi One account on
-Bishnoi One Platform, and open each application their company has and they have
+People at the client companies sign in once, with their Ovio account on
+Ovio Platform, and open each application their company has and they have
 been given (Platform > Users > their applications and role). The platform
 gives a signed, two-minute pass for one application; the application checks
 it with the platform's public key, takes it once, and opens its own session
@@ -390,10 +390,10 @@ To set it up:
 2. Every module finds the Platform at `BACKEND_URL` + `/platform` and fetches
    the public half from its `/pass/key`, and again when the key is replaced;
    `PLATFORM_PUBLIC_KEY` is only for pinning it.
-3. The screens are the one app: one Bishnoi One sign-in there opens every
+3. The screens are the one app: one Ovio sign-in there opens every
    module, and roles are managed centrally in the Admin Console. Its
    `BACKEND_URL` = the backend (see
-   [bishnoi-one-app/README.md](bishnoi-one-app/README.md)).
+   [ovio-app/README.md](ovio-app/README.md)).
 4. Platform > Applications: each application's screens address (where it
    opens, e.g. `https://one.bishnoi.ai/crm`): the pass goes back only there.
    Its API address is worked out (`BACKEND_URL` + its path).
@@ -426,7 +426,7 @@ goes, the way the Getmeds orders app kept its orders there
 
 Set up once:
 
-1. Make two channels, e.g. `#bishnoi-announcements` and `#bishnoi-logs`. Keep
+1. Make two channels, e.g. `#ovio-announcements` and `#ovio-logs`. Keep
    them private: only people who may read the logs.
 2. In each, **Edit Channel → Integrations → Webhooks → New Webhook**, and
    copy its URL. The announcements one goes in Platform's

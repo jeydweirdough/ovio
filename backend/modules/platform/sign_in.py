@@ -44,7 +44,7 @@ log = logging.getLogger("platform.sign_in")
 COMMON = {
     "password", "passw0rd", "password1", "qwerty", "qwertyuiop", "abc123", "abcdef", "letmein", "welcome", "admin", "administrator",
     "iloveyou", "monkey", "dragon", "sunshine", "princess", "football", "baseball", "master", "superman", "trustno1", "changeme",
-    "secret", "default", "login", "bishnoi", "bishnoione", "getmeds", "manila", "philippines", "pilipinas", "mahalkita", "iloveu",
+    "secret", "default", "login", "ovio", "bishnoione", "getmeds", "manila", "philippines", "pilipinas", "mahalkita", "iloveu",
 }
 
 
@@ -209,7 +209,7 @@ def unsealed(settings: Settings, value: str | None) -> str | None:
     return (found or {}).get("totp")
 
 
-def setup_uri(account: Account, secret: str, issuer: str = "Bishnoi One") -> str:
+def setup_uri(account: Account, secret: str, issuer: str = "Ovio") -> str:
     return f"otpauth://totp/{quote(issuer)}:{quote(account.email)}?secret={secret}&issuer={quote(issuer)}&digits={DIGITS}&period={STEP}"
 
 

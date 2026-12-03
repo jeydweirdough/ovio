@@ -8,7 +8,7 @@ from modules.inventory.security import hash_password
 from modules.inventory.tenants import database_url, slug_of_token
 from modules.inventory.tests.conftest import PASSWORD, bearer, sign_in
 
-NORTHWIND = {"X-Bishnoi-Company": "northwind"}
+NORTHWIND = {"X-Ovio-Company": "northwind"}
 
 
 def test_where_each_company_is_kept():
@@ -39,6 +39,6 @@ def test_companies_keep_apart(app, client):
 
 
 def test_on_this_computer_only_the_dev_companies(client):
-    r = client.post("/auth/login", json={"email": "ana@example.com", "password": PASSWORD}, headers={"X-Bishnoi-Company": "nowhere"})
+    r = client.post("/auth/login", json={"email": "ana@example.com", "password": PASSWORD}, headers={"X-Ovio-Company": "nowhere"})
     assert r.status_code == 403 and "no company" in r.json()["detail"]
     assert client.get("/auth/company").json()["slug"] == "getmeds"

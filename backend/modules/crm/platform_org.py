@@ -1,4 +1,4 @@
-"""The org chart from Bishnoi One Platform (feature plan step 4, agreed 2026-10-28).
+"""The org chart from Ovio Platform (feature plan step 4, agreed 2026-10-28).
 
 The company's divisions, departments and teams are kept on the Platform (one chart, edited
 in the Admin Console's Organisation screen). The CRM's teams are its copy, with the same ids,
@@ -29,7 +29,7 @@ router = APIRouter(prefix="/platform", tags=["platform"])
 _newest: dict[str, int] = {}  # by company: when the last note taken was signed
 
 ARRANGED_THERE = {"name", "parentId", "managerId", "headquarters", "isActive"}
-ON_PLATFORM = "Divisions and teams, and who is in them, are kept in Bishnoi One: change them in the Admin Console's Organisation."
+ON_PLATFORM = "Divisions and teams, and who is in them, are kept in Ovio: change them in the Admin Console's Organisation."
 
 
 def _top(units: dict[str, dict], unit_id: str | None) -> str | None:

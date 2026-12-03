@@ -5,7 +5,7 @@ the switch on their account, never by a change to a company's own records.
   administrator; they only let the operator in, so they no longer are (accounts.runs_company gives
   operators what they need).
 - Memberships a company made itself that an operator's sign-in ticked as administrator (the audit log
-  says so: "user.updated" by Bishnoi One "as a Platform Admin") go back to what the company set.
+  says so: "user.updated" by Ovio "as a Platform Admin") go back to what the company set.
 
 Safe to run twice.
 
@@ -29,7 +29,7 @@ def upgrade() -> None:
     bind.execute(sa.text("update nbpl_identities set is_company_admin = false where via_operator = true"))
     flipped = set()
     for target_id, fields in bind.execute(sa.text(
-        "select target_id, fields from nbpl_audit where action = 'user.updated' and actor = 'Bishnoi One' and target_id is not null"
+        "select target_id, fields from nbpl_audit where action = 'user.updated' and actor = 'Ovio' and target_id is not null"
     )):
         names = fields if isinstance(fields, list) else json.loads(fields or "[]")
         if "as a Platform Admin" in names:

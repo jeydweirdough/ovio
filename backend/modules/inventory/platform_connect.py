@@ -1,4 +1,4 @@
-"""This application's connect key: delivered by Bishnoi One Platform to the
+"""This application's connect key: delivered by Ovio Platform to the
 address registered for it (Platform > Applications), not copied onto the
 server. The Platform signs it; this checks the signature with the Platform's
 public key (app/platform_pass.py) and keeps the key in the database

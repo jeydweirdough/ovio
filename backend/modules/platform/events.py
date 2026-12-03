@@ -1,7 +1,7 @@
 """Business events (feature plan step 7, decision 12): the apps tell each other what happened ("invoice
 issued", "organisation changed") through the platform, never by reading each other's databases.
 
-- KINDS: every event Bishnoi One knows, which app sends it and which apps take it.
+- KINDS: every event Ovio knows, which app sends it and which apps take it.
 - accept(...): an event from an app (its connect key, POST /connect/events) or from the platform
   itself (publish). Kept once by its id, so an app sending it again changes nothing; a delivery is
   made for each app that takes that kind and that the company has.
@@ -234,7 +234,7 @@ def check(db: Session, settings: Settings) -> dict:
     asked = ask_to_flush(db, settings)
     sent = deliver_due(db, settings)
     counts = {s: len(db.scalars(select(EventDelivery.event_id).where(EventDelivery.status == s)).all()) for s in ("pending", "stuck")}
-    audit(db, "Bishnoi One", "events.checked", category="system", target="Business events",
+    audit(db, "Ovio", "events.checked", category="system", target="Business events",
           fields=[f"delivered {sent['delivered']}", f"failed {sent['failed']}", f"pending {counts['pending']}", f"stuck {counts['stuck']}", f"apps asked {asked}"])
     db.commit()
     return {**sent, **counts, "appsAsked": asked}

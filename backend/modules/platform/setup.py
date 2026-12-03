@@ -1,6 +1,6 @@
-"""First run (decided 2026-10-27): a new Bishnoi One is set up on a screen, not in
+"""First run (decided 2026-10-27): a new Ovio is set up on a screen, not in
 the server's settings. While nobody has an account, the one app shows "Set up
-Bishnoi One" (its /setup page): the company, and the first administrator, who
+Ovio" (its /setup page): the company, and the first administrator, who
 is both the company's administrator and a Platform Admin.
 
 The screen asks for a setup code that is only written to this server's log, so
@@ -56,7 +56,7 @@ def announce(sessions, settings: Settings) -> None:
     """On every start while nobody has an account: the code, in the log."""
     with sessions() as db:
         if needed(db):
-            log.warning("Bishnoi One isn't set up yet. Open the one app's /setup page and enter this setup code: %s", _code(db))
+            log.warning("Ovio isn't set up yet. Open the one app's /setup page and enter this setup code: %s", _code(db))
 
 
 class SetupIn(Api):
@@ -80,7 +80,7 @@ def setup_state(db: DB) -> dict:
 @router.post("", status_code=status.HTTP_201_CREATED)
 def set_up(body: SetupIn, db: DB) -> dict:
     if not needed(db):
-        raise HTTPException(status.HTTP_409_CONFLICT, "Bishnoi One is already set up. Sign in instead.")
+        raise HTTPException(status.HTTP_409_CONFLICT, "Ovio is already set up. Sign in instead.")
     given = body.code.strip().upper().replace(" ", "")
     if not hmac.compare_digest(given.encode(), _code(db).encode()):
         raise field_error("code", "That isn't the setup code. It's in the Platform server's log.")
@@ -108,5 +108,5 @@ def set_up(body: SetupIn, db: DB) -> dict:
     if row is not None:
         db.delete(row)
     db.commit()
-    log.warning("Bishnoi One is set up: %s, administrator %s.", company.name, staff.email)
+    log.warning("Ovio is set up: %s, administrator %s.", company.name, staff.email)
     return {"email": staff.email, "company": company.slug}

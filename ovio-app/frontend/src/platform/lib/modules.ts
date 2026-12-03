@@ -1,0 +1,81 @@
+import { FlaskConical, HeartPulse, Landmark, Network, Package, ShieldCheck, Users, Wrench, type LucideIcon } from "lucide-react";
+
+// Every Ovio module in the one app (decided 2026-10-23,
+// benchmarks/decisions.md): where its screens live on this site, where its API
+// is, and its key on Ovio Platform. Since 2026-11-17 every module's API
+// is part of one backend: BACKEND_URL + apiPath (src/platform/lib/backend.ts).
+//
+// status says where its screens are today:
+//   live    here, under its path (the proxy opens its session on first use);
+//   moving  still in its old app while it's being brought in (linked from here);
+//   soon    not built yet (a "Coming soon" page, for companies that have it).
+// A module brought in (Phase 2) changes from "moving" to "live" here, and that's all.
+
+export type ModuleKey = "platform" | "operations" | "crm" | "inventory" | "finance" | "pharmacy" | "inlicensing" | "regulatory";
+
+export type ModuleDef = {
+  key: ModuleKey;
+  /** Its screens' path on this site. */
+  path: string;
+  label: string;
+  /** What it's for, on its tile. */
+  blurb: string;
+  /** Its key on Ovio Platform (Applications, passes, grants). */
+  appKey: string;
+  /** Its API's path in the one backend (BACKEND_URL + apiPath). */
+  apiPath: string;
+  status: "live" | "moving" | "soon";
+  /** Works on the Ovio account itself: no module session is opened for it. */
+  accountOnly?: boolean;
+  /** Its pages anyone may open, signed in or not (a customer's order link): still its module's, with no session. */
+  public?: string[];
+  icon: LucideIcon;
+  tint: string;
+  ink: string;
+};
+
+export const MODULES: ModuleDef[] = [
+  { key: "crm", path: "/crm", label: "CRM", blurb: "Customers and sales", appKey: "crm", apiPath: "/crm", status: "live", public: ["/crm/order"], icon: Users, tint: "#e9f0fb", ink: "#4c78c8" },
+  { key: "inventory", path: "/inventory", label: "Inventory", blurb: "Stock and orders", appKey: "inventory", apiPath: "/inventory", status: "live", icon: Package, tint: "#e7f1ea", ink: "#3f5e4a" },
+  // The Sales app (feature plan step 11): its own place, running in the Operations service (Inventory's API,
+  // its Platform key), shown to whoever has Inventory while the company's catalogue has Sales on (src/one/mine.ts).
+  { key: "finance", path: "/finance", label: "Finance", blurb: "Invoices and tax", appKey: "finance", apiPath: "/finance", status: "live", icon: Landmark, tint: "#fcf3dd", ink: "#9a6a12" },
+  { key: "pharmacy", path: "/pharmacy", label: "Pharmacy", blurb: "Prescriptions", appKey: "pharmacy", apiPath: "/pharmacy", status: "live", icon: HeartPulse, tint: "#fbe7e3", ink: "#c2493a" },
+  { key: "inlicensing", path: "/in-licensing", label: "In-Licensing", blurb: "Product licensing", appKey: "inlicensing", apiPath: "/in-licensing", status: "soon", icon: FlaskConical, tint: "#e6f3f3", ink: "#2f7d7d" },
+  { key: "regulatory", path: "/regulatory", label: "Regulatory", blurb: "Registrations and permits", appKey: "regulatory", apiPath: "/regulatory", status: "soon", icon: ShieldCheck, tint: "#eef1f6", ink: "#4a5b78" },
+  // The Admin Console (decided 2026-10-24): on the Ovio account itself, no module session. Platform
+  // staff (same email) see APIs, companies and accounts; a company's administrators its roles.
+  { key: "platform", path: "/platform", label: "Admin Console", blurb: "Your company: profile, employees, roles, apps and reports", appKey: "platform", apiPath: "/platform", status: "live", accountOnly: true, icon: Network, tint: "#fdeedf", ink: "#b75a10" },
+  // Ovio Operations (2026-10-30): Ovio's own operators only, apart from any company's Admin Console:
+  // every company, accounts and operators, the services and their connections, and troubleshooting (events).
+  { key: "operations", path: "/operations", label: "Operations", blurb: "Ovio: companies, services and troubleshooting", appKey: "platform", apiPath: "/platform", status: "live", accountOnly: true, icon: Wrench, tint: "#eef1f6", ink: "#4a5b78" },
+];
+
+export const moduleByKey = (key: string | null | undefined): ModuleDef | null => MODULES.find((m) => m.key === key) ?? null;
+
+export const moduleByAppKey = (appKey: string): ModuleDef | null => MODULES.find((m) => m.appKey === appKey) ?? null;
+
+/** The module a path on this site belongs to: /crm and /crm/deals are the CRM's; / is nobody's. */
+export function moduleOfPath(pathname: string): ModuleDef | null {
+  // The longest path that fits, should one module ever sit under another.
+  return MODULES.filter((m) => pathname === m.path || pathname.startsWith(`${m.path}/`)).sort((a, b) => b.path.length - a.path.length)[0] ?? null;
+}
+
+// Pages in one module's frame that run on another's API (decided 2026-10-30: sales orders are kept by
+// Inventory, the Operations service, and worked in the CRM, not in an app of their own). The page and its
+// actions talk to `module`; the sidebar, menu and who-you-are around it are the `frame`'s.
+const BORROWED: { path: string; module: ModuleKey; frame: ModuleKey }[] = [
+  { path: "/crm/sales", module: "inventory", frame: "crm" },
+  // Finance's Zoho Books sign-in, under the Admin Console's Integrations (2026-10-31): kept by Finance, set up there.
+  // Each app's settings, for company administrators only, in the Admin Console (2026-10-31): the CRM's first.
+  { path: "/platform/settings/crm", module: "crm", frame: "platform" },
+  { path: "/platform/settings/inventory", module: "inventory", frame: "platform" },
+  { path: "/platform/settings/finance", module: "finance", frame: "platform" },
+];
+
+/** The borrowed pages a path is one of, or null. */
+export const borrowedOf = (pathname: string) => BORROWED.find((b) => pathname === b.path || pathname.startsWith(`${b.path}/`)) ?? null;
+
+/** Whether a path is one of its module's public pages (no sign-in needed). */
+export const isPublicPath = (m: ModuleDef, pathname: string): boolean =>
+  (m.public ?? []).some((p) => pathname === p || pathname.startsWith(`${p}/`));

@@ -106,7 +106,7 @@ def login(body: LoginIn, db: DB, settings: SettingsDep, response: Response) -> d
     return {"accessToken": token, "tokenType": "bearer", "expiresIn": expires_in}
 
 
-# --- signing in with a Bishnoi One account (the platform) -----------------------------------
+# --- signing in with an Ovio account (the platform) -----------------------------------
 
 APP_KEY = "finance"  # this application's key on the platform
 
@@ -130,7 +130,7 @@ def role_from(db: DB, claims: dict) -> Role:
 
 def user_from_claims(db, claims: dict, now: datetime) -> User:
     """The person a pass (or, in the one backend, the Platform's answer about an account session,
-    modules/one_session.py) is about: found by their Bishnoi One account, or by email the first time,
+    modules/one_session.py) is about: found by their Ovio account, or by email the first time,
     added with their role from the Platform when new, and brought in step (name, email, role).
     Refuses someone switched off here."""
     email = str(claims["email"]).strip().lower()
@@ -148,7 +148,7 @@ def user_from_claims(db, claims: dict, now: datetime) -> User:
         user = User(
             email=email,
             full_name=str(claims.get("name") or email)[:120],
-            # never used: they sign in with their Bishnoi One account
+            # never used: they sign in with their Ovio account
             password_hash=hash_password(secrets.token_urlsafe(32)),
             role=role,
             platform_identity_id=claims["sub"],
@@ -182,11 +182,11 @@ def user_from_claims(db, claims: dict, now: datetime) -> User:
 
 
 def account_session(db, settings, token: str, found: dict, fresh: bool) -> SignInSession:
-    """One sign-in (stage M3, modules/one_session.py): the session row kept here for a Bishnoi One
+    """One sign-in (stage M3, modules/one_session.py): the session row kept here for an Ovio
     account token the Platform vouches for, the person found or added as a pass would."""
 
     def opened(user: User) -> None:
-        audit(db, user, "auth.signed_in", target=user.email, target_type="user", target_id=user.id, fields=["with a Bishnoi One account"])
+        audit(db, user, "auth.signed_in", target=user.email, target_type="user", target_id=user.id, fields=["with an Ovio account"])
 
     row = one_session.session_row(db, SignInSession, token, found, fresh, lambda now: user_from_claims(db, found, now), opened)
     if fresh:
@@ -197,7 +197,7 @@ def account_session(db, settings, token: str, found: dict, fresh: bool) -> SignI
 @router.post("/platform")
 def sign_in_with_platform(body: PlatformIn, db: DB, settings: SettingsDep, response: Response) -> dict:
     """Takes a pass from the platform (app/platform_pass.py) and opens a session
-    here, as /auth/login does. The person is found by their Bishnoi One account, or
+    here, as /auth/login does. The person is found by their Ovio account, or
     by email the first time; someone new is added. Their role comes from the
     platform every time (see role_from), and nobody is turned away for a role
     this app doesn't have. The platform decides who may open this application;
@@ -220,7 +220,7 @@ def sign_in_with_platform(body: PlatformIn, db: DB, settings: SettingsDep, respo
     token = new_token()
     expires_in = settings.session_hours * 3600
     db.add(SignInSession(token_hash=token_hash(token), user_id=user.id, created_at=now, expires_at=now + timedelta(seconds=expires_in)))
-    audit(db, user, "auth.signed_in", target=user.email, target_type="user", target_id=user.id, fields=["with a Bishnoi One account"])
+    audit(db, user, "auth.signed_in", target=user.email, target_type="user", target_id=user.id, fields=["with an Ovio account"])
     db.commit()
     # Which company this database is, for the events it sends (app/business_events.py). Only now,
     # after the commit: it's written through its own connection, and on SQLite that waited for the

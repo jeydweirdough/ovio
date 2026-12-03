@@ -2,7 +2,7 @@
 
 What each app has, read from the code on 2026-11-17 by `scripts/system_map.py`.
 Don't edit by hand: change the code, then run `python scripts/system_map.py` again.
-Settings are listed by name only. The feature plan (Desktop, `bishnoi-one-feature-plan.html`) says where each app is going.
+Settings are listed by name only. The feature plan (Desktop, `ovio-feature-plan.html`) says where each app is going.
 
 ## At a glance
 
@@ -37,7 +37,7 @@ Code in `backend/modules/platform`, its API under `/platform` in the one backend
 |---|---|
 | `nbpl_users` | User |
 | `nbpl_sessions` | One sign-in |
-| `nbpl_accounts` | A person, once across Bishnoi One: their email, name, the one password, and whether they are an operator (they run Bishnoi One itself: the O |
+| `nbpl_accounts` | A person, once across Ovio: their email, name, the one password, and whether they are an operator (they run Ovio itself: the O |
 | `nbpl_sign_in_links` | A one-time link (app/sign_in.py): forgot password ("reset"), a new person setting their own password ("invite"), or a sign-in waiting for it |
 | `nbpl_sign_in_failures` | A wrong password, by email: counted for the lockout, in the database so a restart doesn't forget |
 | `nbpl_signatures` | A person's e-signature on their account (step 10, app/signatures.py) |
@@ -60,7 +60,7 @@ Code in `backend/modules/platform`, its API under `/platform` in the one backend
 | `nbpl_access_role_permissions` | One permission of one module ("crm", "customers.edit") |
 | `nbpl_access_role_scopes` | Whose records the role reaches in one module, where the module has scopes (own, team, all) |
 | `nbpl_saved_reports` | A report someone built from one of a module's reports (decided 2026-10-26): which report it starts from, and what was chosen (columns, filte |
-| `nbpl_identity_sessions` | One sign-in to a Bishnoi One account (not the console's staff sign-in) |
+| `nbpl_identity_sessions` | One sign-in to an Ovio account (not the console's staff sign-in) |
 | `nbpl_identity_apps` | One person may use one application, with a role there |
 | `nbpl_access_requests` | AccessRequest |
 | `nbpl_tickets` | Ticket |
@@ -187,7 +187,7 @@ Code in `backend/modules/crm`, its API under `/crm` in the one backend, screens 
 | `nbcm_kpi_targets` | A KPI's target for a month (YYYY-MM), for one person or one team |
 | `nbcm_scorecards` | A division's monthly scorecard from its sales playbook, for its reps, coaches or mentor (app/scorecards.py scores it) |
 | `nbcm_kpi_entries` | A manual KPI's result for a person and a month, entered by hand |
-| `nbcm_connections` | No longer used (since 2026-10-09): outside services are connected on Bishnoi One Platform, per company (app/connections.py) |
+| `nbcm_connections` | No longer used (since 2026-10-09): outside services are connected on Ovio Platform, per company (app/connections.py) |
 | `nbcm_attention_rules` | When something is worth a prompt on the home page: one row for everyone (team_id None), and a row for a division that wants its own |
 | `nbcm_attention_dismissals` | A prompt someone put aside: until a day (snoozed), or for good (None) |
 | `nbcm_media` | An approved presentation, PDF or video that reps show customers: a file kept here (StoredFile), or a link to one kept elsewhere (a shared dr |

@@ -1,4 +1,4 @@
-"""Bishnoi One accounts: one sign-in, and a signed pass into each application the
+"""Ovio accounts: one sign-in, and a signed pass into each application the
 person has been given, and no other."""
 
 import base64
@@ -62,7 +62,7 @@ def test_a_pass_into_crm_signed_by_the_platform(client, jade):
     assert r.status_code == 200, r.text
     key = client.get("/pass/key").json()
     claims = claims_of(r.json()["pass"], key["publicKey"])
-    assert claims["aud"] == "crm" and claims["iss"] == "bishnoi-platform"
+    assert claims["aud"] == "crm" and claims["iss"] == "ovio-platform"
     assert (claims["email"], claims["role"], claims["companyName"]) == ("jade@getmeds.test", "Salesperson", "GetMeds")
     assert claims["exp"] - claims["iat"] == 120 and len(claims["jti"]) >= 20
     assert r.json()["returnTo"] == CRM_RETURN
@@ -80,7 +80,7 @@ def test_no_pass_for_what_she_wasnt_given(client, ana, jade):
     assert inventory.status_code == 403 and "GetMeds doesn't have Inventory" in inventory.json()["detail"]
 
 
-def test_passes_go_back_only_to_the_app_or_bishnoi_exe(client, jade):
+def test_passes_go_back_only_to_the_app_or_ovio_exe(client, jade):
     token = sign_in(client, "jade@getmeds.test", jade["password"]).json()["accessToken"]
     h = {"Authorization": f"Bearer {token}"}
     for bad in ("https://evil.example/auth/platform", "http://localhost:4302/somewhere-else", "http://localhost:4302/auth/platform?x=1", "javascript:alert(1)"):
@@ -167,12 +167,12 @@ def test_the_one_app_may_take_a_pass_for_any_module(app, client, jade):
     """The one app (every module on one site) asks for each module's pass with its own address."""
     token = sign_in(client, "jade@getmeds.test", jade["password"]).json()["accessToken"]
     h = {"Authorization": f"Bearer {token}"}
-    one = "https://one.bishnoi.test/auth/platform"
+    one = "https://one.ovio.test/auth/platform"
     assert client.post("/identity/pass", json={"app": "crm", "returnTo": one}, headers=h).status_code == 400  # not set up: refused
-    app.state.settings.one_app_url = "https://one.bishnoi.test"
+    app.state.settings.one_app_url = "https://one.ovio.test"
     r = client.post("/identity/pass", json={"app": "crm", "returnTo": one}, headers=h)
     assert r.status_code == 200, r.text
-    assert client.post("/identity/pass", json={"app": "crm", "returnTo": "https://one.bishnoi.test/elsewhere"}, headers=h).status_code == 400
+    assert client.post("/identity/pass", json={"app": "crm", "returnTo": "https://one.ovio.test/elsewhere"}, headers=h).status_code == 400
 
 
 def test_a_company_administrator_opens_every_application_the_company_has(client, ana, jade):
@@ -193,7 +193,7 @@ def test_a_company_administrator_opens_every_application_the_company_has(client,
 
 
 def test_nobody_deletes_their_own_account_or_a_companys_last_administrator(client, ana):
-    """2026-10-27: an administrator deleted their own Bishnoi One account from the Admin Console."""
+    """2026-10-27: an administrator deleted their own Ovio account from the Admin Console."""
     from modules.platform.tests.conftest import make_company
 
     getmeds = make_company(client, ana)

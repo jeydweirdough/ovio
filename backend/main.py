@@ -1,4 +1,4 @@
-"""Bishnoi One's one backend: every module's API in one process.
+"""Ovio's one backend: every module's API in one process.
 
     uv run main.py                      # development, reloading on code changes (port 8300)
     uv run main.py --port 8399
@@ -46,7 +46,7 @@ from modules import inprocess
 from modules.dispatch import Modules
 from modules.module_settings import link_defaults
 
-log = logging.getLogger("bishnoi.backend")
+log = logging.getLogger("ovio.backend")
 
 BACKEND_DIR = Path(__file__).resolve().parent
 
@@ -101,7 +101,7 @@ def _serve() -> None:
     starts (main:app) starts the modules; this one just watches the files."""
     import uvicorn
 
-    parser = argparse.ArgumentParser(description="Run Bishnoi One's backend with auto-reload.")
+    parser = argparse.ArgumentParser(description="Run Ovio's backend with auto-reload.")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8300)
     args = parser.parse_args()
@@ -148,12 +148,12 @@ async def lifespan(_: FastAPI):
         yield
 
 
-root = FastAPI(title="Bishnoi One", version="0.1.0", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+root = FastAPI(title="Ovio", version="0.1.0", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 
 
 @root.get("/health", tags=["health"])
 def health() -> dict:
-    return {"ok": True, "app": "bishnoi-one", "modules": {path.strip("/"): STARTED[name] for name, path in MODULES}}
+    return {"ok": True, "app": "ovio", "modules": {path.strip("/"): STARTED[name] for name, path in MODULES}}
 
 
 app = Modules(root, [(path, APPS[name]) for name, path in MODULES])

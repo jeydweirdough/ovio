@@ -80,7 +80,7 @@ def test_letterhead_comes_from_company_settings(client, crew, ana):
 
 
 def test_send_posts_the_payload_with_the_key(monkeypatch):
-    """The real HTTP call, against a stand-in Bishnoi One Order on localhost."""
+    """The real HTTP call, against a stand-in Ovio Order on localhost."""
     import json
     import threading
     from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -94,7 +94,7 @@ def test_send_posts_the_payload_with_the_key(monkeypatch):
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self):  # noqa: N802
             seen["path"] = self.path
-            seen["key"] = self.headers["X-Bishnoi-Key"]
+            seen["key"] = self.headers["X-Ovio-Key"]
             seen["idem"] = self.headers["Idempotency-Key"]
             seen["body"] = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             out = json.dumps({"id": "o1", "number": "SO-1"}).encode()
@@ -111,11 +111,11 @@ def test_send_posts_the_payload_with_the_key(monkeypatch):
     threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
         settings = Settings(_env_file=None, orders_api_url=f"http://127.0.0.1:{server.server_port}/", orders_api_key=SecretStr("k1"))
-        made = orders.send(settings, "quote-1", {"source": "bishnoi-crm"})
+        made = orders.send(settings, "quote-1", {"source": "ovio-crm"})
     finally:
         server.shutdown()
     assert made == {"id": "o1", "number": "SO-1"}
-    assert seen == {"path": "/orders", "key": "k1", "idem": "quote-1", "body": {"source": "bishnoi-crm"}}
+    assert seen == {"path": "/orders", "key": "k1", "idem": "quote-1", "body": {"source": "ovio-crm"}}
 
 
 def test_a_sales_order_made_directly_is_priced_as_a_quote(app, client, crew, ids, monkeypatch):

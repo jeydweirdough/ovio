@@ -1,8 +1,8 @@
-# Bishnoi One Platform — API
+# Ovio Platform — API
 
-The Platform app's own backend: the control tower above every Bishnoi One
+The Platform app's own backend: the control tower above every Ovio
 application. It is a module of the one backend (`backend/main.py`), under `/platform`; its screens are in the one app
-(`bishnoi-one-app/frontend`, at `/platform`).
+(`ovio-app/frontend`, at `/platform`).
 
 It doesn't run the pharmacy, the CRM or the inventory. It keeps the record of
 the platform itself — companies, the people at them and which applications
@@ -99,7 +99,7 @@ fast each answers its health check.
 | `DATABASE_URL` | This app's own database | `sqlite:///.data/platform.db` |
 | `FIRST_ADMIN_EMAIL`, `_NAME`, `_PASSWORD` | The first Platform Admin, into an empty database | none |
 | `SESSION_HOURS`, `LOGIN_ATTEMPTS`, `LOGIN_LOCKOUT_MINUTES` | Sign-in rules to start with; Settings › Security wins once saved | 10, 5, 15 |
-| `ORG_NAME`, `ORG_CURRENCY`, `ORG_LOCALE`, `ORG_TIMEZONE` | The platform, as the screens show it | Bishnoi One, PHP, en-PH, Asia/Manila |
+| `ORG_NAME`, `ORG_CURRENCY`, `ORG_LOCALE`, `ORG_TIMEZONE` | The platform, as the screens show it | Ovio, PHP, en-PH, Asia/Manila |
 | `ALLOWED_HOSTS` | Host names this API answers to | `["localhost", "127.0.0.1"]` |
 | `CORS_ORIGINS` | Browser origins allowed to call it directly | none |
 

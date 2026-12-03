@@ -1,9 +1,9 @@
-// Bishnoi One in a window of its own: `npm run bishnoi-one-app:app`.
+// Ovio in a window of its own: `npm run ovio-app:app`.
 //
 // scripts/run-one.mjs starts the one backend and the one app's screens, then this,
 // which waits for the backend and the screens to answer and opens them. Each app is a program of its own:
 // its own window, taskbar button, sign-in and saved settings. A link to
-// another Bishnoi One app opens in that app's window.
+// another Ovio app opens in that app's window.
 //
 // Which company may use an app is decided by the Platform (a company is
 // registered there first), not by anything on this PC.
@@ -19,9 +19,9 @@ import { APPS, HOST, webUrl } from "./apps.mjs";
 const here = dirname(fileURLToPath(import.meta.url));
 const flag = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? "";
 
-const folder = flag("bishnoi-app");
+const folder = flag("ovio-app");
 const me = APPS[folder];
-const SUITE = "Bishnoi One";
+const SUITE = "Ovio";
 
 let win = null;
 let wanted = null; // the page to open once the screens answer
@@ -33,14 +33,14 @@ const icon = () => {
   return existsSync(file) ? file : undefined;
 };
 
-// The screens title their pages "Customers · Bishnoi One"; the window says which app.
+// The screens title their pages "Customers · Ovio"; the window says which app.
 const titled = (title) => (title === SUITE ? me.name : title.endsWith(` · ${SUITE}`) ? `${title.slice(0, -SUITE.length)}${me.name}` : title);
 
 // --- whose page is it ------------------------------------------------------------------------
 
 const LOCAL = new Set(["localhost", "127.0.0.1"]);
 
-/** The Bishnoi One app a page belongs to, or null for anywhere else. */
+/** The Ovio app a page belongs to, or null for anywhere else. */
 function ownerOf(url) {
   try {
     const u = new URL(url);
@@ -73,7 +73,7 @@ function guard(contents) {
   });
 }
 
-/** A link that leaves this app: to the other Bishnoi One app's window, or the browser. */
+/** A link that leaves this app: to the other Ovio app's window, or the browser. */
 async function send(url) {
   const owner = ownerOf(url);
   if (!owner) {
@@ -81,7 +81,7 @@ async function send(url) {
     return;
   }
   if (!(await answers(APPS[owner].port))) return notRunning(owner);
-  spawn(process.execPath, [here, `--bishnoi-app=${owner}`, `--bishnoi-open=${url}`], { detached: true, stdio: "ignore" }).unref();
+  spawn(process.execPath, [here, `--ovio-app=${owner}`, `--ovio-open=${url}`], { detached: true, stdio: "ignore" }).unref();
 }
 
 function notRunning(owner) {
@@ -143,7 +143,7 @@ function boot() {
     title: me.name,
     icon: icon(),
     backgroundColor: "#eceef2",
-    // The bridge is only for Bishnoi One's own screens (preload.cjs); the app's screens get nothing.
+    // The bridge is only for Ovio's own screens (preload.cjs); the app's screens get nothing.
     webPreferences: { preload: join(here, "preload.cjs"), contextIsolation: true, sandbox: true, nodeIntegration: false },
   });
   win.once("ready-to-show", () => win.show());
@@ -162,7 +162,7 @@ function boot() {
     setTimeout(() => open(home()), 0);
   });
   menu();
-  const asked = flag("bishnoi-open");
+  const asked = flag("ovio-open");
   open(asked && ownerOf(asked) === folder ? asked : home());
 }
 
@@ -189,7 +189,7 @@ function menu() {
         submenu: [{ role: "zoomIn" }, { role: "zoomOut" }, { role: "resetZoom" }, { type: "separator" }, { role: "togglefullscreen" }, { role: "toggleDevTools" }],
       },
       {
-        label: "Bishnoi One apps",
+        label: "Ovio apps",
         submenu: Object.keys(APPS)
           .filter((f) => f !== folder)
           .map((f) => ({ label: APPS[f].name, click: () => send(webUrl(f)) })),
@@ -221,10 +221,10 @@ if (!me) {
   // Set before anything is saved, so each app keeps its own sign-in and settings,
   // and so two apps can be open at once (the one-window lock is per folder).
   app.setName(me.name);
-  app.setPath("userData", join(app.getPath("appData"), "Bishnoi One development", folder));
-  if (process.platform === "win32") app.setAppUserModelId(`ph.bishnoi.${folder.replace("bishnoi-", "")}.development`);
+  app.setPath("userData", join(app.getPath("appData"), "Ovio development", folder));
+  if (process.platform === "win32") app.setAppUserModelId(`ph.ovio.${folder.replace("ovio-", "")}.development`);
 
-  if (!app.requestSingleInstanceLock({ open: flag("bishnoi-open") })) {
+  if (!app.requestSingleInstanceLock({ open: flag("ovio-open") })) {
     app.quit();
   } else {
     // Started again, or a link from another app: bring the window forward, on that page.

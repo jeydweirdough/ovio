@@ -37,7 +37,7 @@ def _slug() -> str | None:
 
 
 def connected() -> bool:
-    """Connected to Bishnoi One (PLATFORM_API_URL): slips are signed there. Standalone, Finance alone decides, as before."""
+    """Connected to Ovio (PLATFORM_API_URL): slips are signed there. Standalone, Finance alone decides, as before."""
     settings = business_events._state.get("settings")
     return bool(getattr(settings, "platform_api_url", None))
 

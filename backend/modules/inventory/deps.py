@@ -48,7 +48,7 @@ def _bearer_token(request: Request) -> str | None:
 
 
 def account_answer(request: Request) -> tuple[dict, bool] | None:
-    """One sign-in (stage M3, modules/one_session.py): when the bearer token is the Bishnoi One account's
+    """One sign-in (stage M3, modules/one_session.py): when the bearer token is the Ovio account's
     (never "<company>.<random>" like this module's own) and this module runs in the one backend, what the
     Platform says about it (the person, their company, their role here), else None."""
     token = _bearer_token(request)
@@ -75,7 +75,7 @@ def current_tenant(request: Request) -> Tenant:
             # The Platform's answer and the company's own standing must be about the same company.
             known = standing(request.app.state.settings, slug)
             if known.company_id and account[0].get("company") != known.company_id:
-                raise HTTPException(status.HTTP_403_FORBIDDEN, "This sign-in isn't for this company. Sign in again from Bishnoi One.")
+                raise HTTPException(status.HTTP_403_FORBIDDEN, "This sign-in isn't for this company. Sign in again from Ovio.")
         request.state.tenant = found
     return found
 
@@ -114,7 +114,7 @@ def current_session(
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Please sign in.")
     account = account_answer(request)
     if account is not None:
-        # The Bishnoi One account's own token: the session row kept here for it (one sign-in, M3).
+        # The Ovio account's own token: the session row kept here for it (one sign-in, M3).
         from modules.inventory.routers.auth import account_session
 
         request.state.account_session = True

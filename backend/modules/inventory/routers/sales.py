@@ -6,7 +6,7 @@
     PUT  /inventory/sales-orders/{id}            a draft changed
     POST /inventory/sales-orders/{id}/submit     the draft goes for approval: on its approval slip (Step 4C)
     POST /inventory/sales-orders/{id}/approve    confirmed, and its delivery made (sales.approve); while connected to
-                                                 Bishnoi One, only an administrator (the slip is withdrawn); others
+                                                 Ovio, only an administrator (the slip is withdrawn); others
                                                  sign the slip, whose end comes back as approval.decided
     POST /inventory/sales-orders/{id}/reject     back to the rep, with the reason (sales.approve; the same rule)
     POST /inventory/sales-orders/{id}/cancel     while nothing has left the warehouse
@@ -213,7 +213,7 @@ def submit_order(_: allowed("sales.create"), me: CurrentUser, db: DB, order_id: 
 
 
 def on_slip(request: Request) -> bool:
-    """Connected to Bishnoi One: orders are approved on their approval slip (Step 4C), not here."""
+    """Connected to Ovio: orders are approved on their approval slip (Step 4C), not here."""
     return bool(getattr(request.app.state.settings, "platform_api_url", None))
 
 

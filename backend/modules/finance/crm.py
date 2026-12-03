@@ -1,4 +1,4 @@
-"""Bishnoi One CRM, as Finance uses it: its customers, and its prices.
+"""Ovio CRM, as Finance uses it: its customers, and its prices.
 
 Customers: who an invoice is made out to. The CRM keeps them; Finance reads
 them with the key the CRM gave it (its INTEGRATION_KEYS), the same way the CRM
@@ -34,7 +34,7 @@ def _call(settings: Settings, path: str, body: dict | None = None, *, missing: s
     # The CRM keeps one database per company, so each call names Finance's
     # (CRM_COMPANY). In production the CRM won't guess, so don't ask unnamed.
     if settings.crm_company:
-        headers["X-Bishnoi-Company"] = settings.crm_company
+        headers["X-Ovio-Company"] = settings.crm_company
     elif settings.is_production:
         raise CrmUnavailable("Finance is not connected to a CRM company (CRM_COMPANY isn't set). Please contact your system administrator.")
     data = None

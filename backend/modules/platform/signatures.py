@@ -1,4 +1,4 @@
-"""One e-signature per person (feature plan step 10, 2026-10-29), kept on their Bishnoi One account.
+"""One e-signature per person (feature plan step 10, 2026-10-29), kept on their Ovio account.
 
 - Set on their profile in the Admin Console, drawn or uploaded; the browser cleans it (paper made
   transparent, ink made black, trimmed) and only the cleaned PNG reaches here. Setting or removing

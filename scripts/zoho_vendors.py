@@ -1,4 +1,4 @@
-"""Zoho's vendor export, cleaned for Bishnoi One (2026-10-27).
+"""Zoho's vendor export, cleaned for Ovio (2026-10-27).
 
     python scripts/zoho_vendors.py <Vendors.csv> <review.csv>
 
@@ -18,7 +18,7 @@ import re
 import sys
 from collections import defaultdict
 
-TEST = re.compile(r"\btest\b|^vikash testing$|\bsir\b|^naresh bishnoi$|^(mr\. )?mohit kumar$|^2mginc$|^hari dwivedi$|^getmeds healthcare$|no receipt", re.I)
+TEST = re.compile(r"\btest\b|^vikash testing$|\bsir\b|^naresh ovio$|^(mr\. )?mohit kumar$|^2mginc$|^hari dwivedi$|^getmeds healthcare$|no receipt", re.I)
 # Sells medicines or medical supplies.
 SUPPLIER = re.compile(
     r"pharma|drug|medicament|remedies|parenteral|life ?sciences?|biotech|bioceutical|generics?\b|medicines?\b|"

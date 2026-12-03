@@ -1,6 +1,6 @@
 """One sign-in for the whole system (stage M3, second part, 2026-11-18).
 
-The one app sends every module the Bishnoi One account's own session token (its `bishnoi_account`
+The one app sends every module the Ovio account's own session token (its `ovio_account`
 cookie) instead of a session of the module's own. A module of the one backend doesn't know that
 token, so it asks the Platform, in-process, who it is:
 
@@ -92,11 +92,11 @@ def who(settings: Any, app_key: str, token: str) -> tuple[dict, bool]:
         return kept[1], False
     url = _platform(settings)
     if not url:
-        raise Refused(503, "Bishnoi One can't be asked just now. Try again in a minute.")
+        raise Refused(503, "Ovio can't be asked just now. Try again in a minute.")
     try:
         r = inprocess.get(app_key, f"{url}{PATH}", params={"app": app_key}, headers={"Authorization": f"Bearer {token}"}, timeout=10)
     except Exception:  # noqa: BLE001 (never in-process; only an address of its own could fail this way)
-        raise Refused(503, "Bishnoi One can't be asked just now. Try again in a minute.") from None
+        raise Refused(503, "Ovio can't be asked just now. Try again in a minute.") from None
     if r.status_code == 200:
         answer = r.json()
         with _lock:
@@ -112,9 +112,9 @@ def who(settings: Any, app_key: str, token: str) -> tuple[dict, bool]:
     except (ValueError, AttributeError):
         detail = None
     if r.status_code in (401, 403):
-        default = "Your Bishnoi One sign-in has ended. Please sign in again." if r.status_code == 401 else "Your Bishnoi One account doesn't include this part."
+        default = "Your Ovio sign-in has ended. Please sign in again." if r.status_code == 401 else "Your Ovio account doesn't include this part."
         raise Refused(r.status_code, detail if isinstance(detail, str) and detail else default)
-    raise Refused(503, "Bishnoi One can't be asked just now. Try again in a minute.")
+    raise Refused(503, "Ovio can't be asked just now. Try again in a minute.")
 
 
 def forget(token_hash: str) -> None:

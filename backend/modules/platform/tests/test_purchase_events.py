@@ -13,10 +13,10 @@ def test_purchase_routes_are_source_bound_durable_and_duplicate_safe(app,client,
     monkeypatch.setattr(events,'kick',lambda *_:None)
     def send(kind,source):
         id=str(uuid.uuid4());body={'company':company['slug'],'events':[{'id':id,'kind':kind,'data':{'schemaVersion':1},'occurredAt':datetime.now(timezone.utc).isoformat()}]}
-        return id,body,client.post('/connect/events',headers={'X-Bishnoi-App-Key':keys[source]},json=body)
+        return id,body,client.post('/connect/events',headers={'X-Ovio-App-Key':keys[source]},json=body)
     first,body,r=send('purchase.receipt_submitted','inventory')
     assert r.status_code==200 and r.json()['taken']==[first]
-    assert client.post('/connect/events',headers={'X-Bishnoi-App-Key':keys['inventory']},json=body).json()['taken']==[first]
+    assert client.post('/connect/events',headers={'X-Ovio-App-Key':keys['inventory']},json=body).json()['taken']==[first]
     reply,_,r=send('purchase.receipt_finance_updated','finance');assert r.json()['taken']==[reply]
     wrong,_,r=send('purchase.receipt_submitted','finance');assert r.json()['refused']==[wrong]
     with app.state.sessions() as db:

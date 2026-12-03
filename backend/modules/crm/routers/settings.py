@@ -307,7 +307,7 @@ def save_form(access: Manage, me: CurrentUser, db: DB, entity: Entity, body: Lay
 CURRENCIES = ("PHP", "USD", "EUR", "GBP", "SGD", "MYR", "IDR", "THB", "VND", "JPY", "CNY", "HKD", "AUD", "INR")
 
 
-# Connected to Bishnoi One, these are the Admin Console's Company profile (2026-10-31): shown here, changed there.
+# Connected to Ovio, these are the Admin Console's Company profile (2026-10-31): shown here, changed there.
 ON_PLATFORM = "The company's name, currency, number format, time zone, address, TIN and phone are kept in the Admin Console's Company profile."
 
 

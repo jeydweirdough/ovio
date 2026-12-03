@@ -54,7 +54,7 @@ def test_a_delivery_becomes_its_invoice_issued_once(app, client, ana, monkeypatc
     assert (inv["customer"]["name"], inv["salesperson"]["name"], inv["division"]["name"]) == ("Mercury Drug Makati", "Ria Santos", "B2B")
     assert [(l["description"], l["quantity"], l["unitPriceCentavos"], l["discountCentavos"]) for l in inv["lines"]] == [
         ("Amoxicillin 500 mg", 2, 112000, 4000), ("Amoxicillin 500 mg (free)", 1, 0, 0), ("Shipping fee (LBC Express · LBC123)", 1, 15000, 0)]
-    assert inv["issuedBy"] == "Bishnoi One"
+    assert inv["issuedBy"] == "Ovio"
     told = outbox(app, "invoice.issued")[-1]
     assert told["deliveryId"] == "order-1" and told["salesOrderId"] == "so-1"
     link = outbox(app, "document.linked")[-1]

@@ -1,5 +1,5 @@
 """Stage M3, second part (2026-11-18): one sign-in for the whole system. A module of the one backend
-takes the Bishnoi One account's own session token, asking the Platform in-process who it is
+takes the Ovio account's own session token, asking the Platform in-process who it is
 (GET /internal/session, modules/one_session.py); nothing outside can ask that.
 
 Real apps on fresh SQLite databases, registered the way backend/main.py registers them."""
@@ -44,7 +44,7 @@ def platform(tmp_path):
 
 
 def person(platform, given=("crm", "inventory", "finance", "pharmacy"), company_apps=("crm", "inventory", "finance", "pharmacy")) -> dict:
-    """Jade at GetMeds, given `given` as Administrator there, signed in to Bishnoi One: her account token."""
+    """Jade at GetMeds, given `given` as Administrator there, signed in to Ovio: her account token."""
     with TestClient(platform) as c:
         ana = bearer(sign_in(c))
         company = make_company(c, ana, apps=company_apps)

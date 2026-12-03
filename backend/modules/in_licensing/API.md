@@ -1,7 +1,7 @@
-# Bishnoi One Licensing — API
+# Ovio Licensing — API
 
 The Licensing app's own backend. It is a module of the one backend (`backend/main.py`), under `/in-licensing`; its screens are in the one app
-(`bishnoi-one-app/frontend`, at `/in-licensing`).
+(`ovio-app/frontend`, at `/in-licensing`).
 
 It has **its own sign-in**. Accounts live in this app's own database, and an
 account here signs in to this app only.
@@ -53,7 +53,7 @@ one email make it wait 15 minutes (`LOGIN_ATTEMPTS`, `LOGIN_LOCKOUT_MINUTES`).
 |---|---|---|
 | `DATABASE_URL` | This app's own database | `sqlite:///.data/licensing.db` |
 | `SESSION_HOURS` | How long a sign-in lasts | `10` |
-| `ORG_NAME`, `ORG_CURRENCY`, `ORG_LOCALE`, `ORG_TIMEZONE` | The company, as the screens show it | Bishnoi One, PHP, en-PH, Asia/Manila |
+| `ORG_NAME`, `ORG_CURRENCY`, `ORG_LOCALE`, `ORG_TIMEZONE` | The company, as the screens show it | Ovio, PHP, en-PH, Asia/Manila |
 | `ALLOWED_HOSTS` | Host names this API answers to | `["localhost", "127.0.0.1"]` |
 | `CORS_ORIGINS` | Browser origins allowed to call it directly | none |
 

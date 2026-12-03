@@ -44,7 +44,7 @@ def test_an_application_says_hello_and_its_key_goes_to_its_own_address(client, a
     claims = claims_of(client, body["token"])
     assert claims["kind"] == "connect" and claims["aud"] == "crm"
     # The delivered key is the application's key: it's told its links with it.
-    assert client.get("/connect/links", headers={"X-Bishnoi-App-Key": claims["key"]}).status_code == 200
+    assert client.get("/connect/links", headers={"X-Ovio-App-Key": claims["key"]}).status_code == 200
     # Asking again soon sends nothing more; later, the same key again (other copies of the app).
     client.post("/connect/hello", json={"app": "crm"})
     assert len(posted) == 1

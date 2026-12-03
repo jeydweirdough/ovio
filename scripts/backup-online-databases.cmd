@@ -6,7 +6,7 @@ rem INVENTORY_BACKUP_FROM, ADMIN_BACKUP_FROM, PLATFORM_BACKUP_FROM), else BACKUP
 rem DATABASE_URL.
 rem
 rem Run it by hand, or every night with Windows' Task Scheduler:
-rem   schtasks /Create /TN "Bishnoi One backup" /SC DAILY /ST 21:00 /TR "\"%~f0\""
+rem   schtasks /Create /TN "Ovio backup" /SC DAILY /ST 21:00 /TR "\"%~f0\""
 
 setlocal
 set ROOT=%~dp0..

@@ -11,7 +11,7 @@ from modules.crm.tests.test_customers import crew  # noqa: F401 (a fixture)
 from modules.crm.tests.test_managers import make_manager
 
 KEY = "admin-key-that-is-long-enough-12345"
-ADMIN = {"X-Bishnoi-Key": KEY}
+ADMIN = {"X-Ovio-Key": KEY}
 
 
 @pytest.fixture

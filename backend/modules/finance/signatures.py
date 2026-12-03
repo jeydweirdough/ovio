@@ -3,7 +3,7 @@
 - Each person sets their own on their account page, drawn or uploaded; the
   browser cleans it (paper made transparent, ink made black, trimmed) and only
   the cleaned PNG reaches here. Setting or removing it needs their password, or,
-  for someone who signs in with Bishnoi One (no Finance password they know), a
+  for someone who signs in with Ovio (no Finance password they know), a
   sign-in in the last few minutes.
 - It's placed by the person's own step, never by anyone else: a journal entry
   prepared (typed by hand) or approved; a liquidation reviewed or settled. Each
@@ -96,7 +96,7 @@ def fund_content(r: FundRequest) -> dict:
 
 
 def _platform_image(user: User) -> bytes | None | bool:
-    """Their Bishnoi One signature: the PNG, None when they have none, False when it can't be asked."""
+    """Their Ovio signature: the PNG, None when they have none, False when it can't be asked."""
     import httpx
 
     from modules.finance import platform_connect
@@ -108,7 +108,7 @@ def _platform_image(user: User) -> bytes | None | bool:
     if not url or not key or not user.platform_identity_id:
         return False
     try:
-        r = inprocess.get("finance", f"{url.rstrip('/')}/connect/signature", params={"identity": user.platform_identity_id}, headers={"X-Bishnoi-App-Key": key}, timeout=5)
+        r = inprocess.get("finance", f"{url.rstrip('/')}/connect/signature", params={"identity": user.platform_identity_id}, headers={"X-Ovio-App-Key": key}, timeout=5)
     except httpx.HTTPError:
         return False
     if r.status_code == 404:
@@ -120,7 +120,7 @@ def _platform_image(user: User) -> bytes | None | bool:
 
 
 def from_platform(db: Session, user: User, held: Signature | None = None) -> Signature | None:
-    """Their Bishnoi One signature (feature plan step 10: one signature per person, set on their profile),
+    """Their Ovio signature (feature plan step 10: one signature per person, set on their profile),
     when they haven't set one here, kept here as a copy so a later change on the Platform never changes
     what was already signed. A copy that no longer matches the Platform is replaced (or let go, when they
     removed it there); out of reach, the copy held is used."""
@@ -141,7 +141,7 @@ def from_platform(db: Session, user: User, held: Signature | None = None) -> Sig
 
 def sign(db: Session, user: User, record_type: str, record_id: str, step: str, content: dict) -> SignedStep:
     """This person's step on this document, with their signature as it is now (none if unset): their own
-    here, else their Bishnoi One one (from_platform)."""
+    here, else their Ovio one (from_platform)."""
     mine = current(db, user.id)
     if mine is None or mine.method == "platform":
         mine = from_platform(db, user, mine)

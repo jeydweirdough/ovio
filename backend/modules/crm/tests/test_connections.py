@@ -1,4 +1,4 @@
-"""Outside services are connected on Bishnoi One Platform, per company, and the
+"""Outside services are connected on Ovio Platform, per company, and the
 CRM is given them (app/connections.py): nothing about them is kept here. The
 platform is stood in for."""
 
@@ -24,7 +24,7 @@ def platform(app, monkeypatch):
     def get(url, params=None, headers=None, timeout=None):
         if url.endswith("/public/company-pass"):
             return Answer(200, {"pass": company_pass()})
-        assert headers == {"X-Bishnoi-App-Key": "bpk.crm.test"}
+        assert headers == {"X-Ovio-App-Key": "bpk.crm.test"}
         if url.endswith("/connect/links"):
             return Answer(200, {"uses": {}, "usedBy": {}, "dataKey": "6K1f3fL0eF3_1ExqhW0Y1n7mJm6r8Y0Vb4J2l7nA9cQ=", "askAgainIn": 300})
         assert url == "https://platform.test/connect/services" and params == {"company": "getmeds"}

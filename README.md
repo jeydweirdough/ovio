@@ -1,6 +1,6 @@
-# Bishnoi One
+# Ovio
 
-Bishnoi One is a set of business modules (CRM, Inventory, Finance, Pharmacy
+Ovio is a set of business modules (CRM, Inventory, Finance, Pharmacy
 and more; office administration is another app, apart from this repo since 2026-11-19) kept in one GitHub repo: **one backend** with every
 module's API, and **one web app** with every module's screens and one sign-in.
 This page shows you how to:
@@ -11,7 +11,7 @@ This page shows you how to:
 - run it
 - add a new module
 
-Repo: **https://github.com/jeydweirdough/nabhi**
+Repo: **https://github.com/jeydweirdough/ovio**
 
 Everyday Git is three commands: **clone** once, then **pull** and **push**.
 The rest of this page walks through them.
@@ -36,7 +36,7 @@ The rest of this page walks through them.
 
 ## 1. How the repo is laid out
 
-Bishnoi One is **one backend** and **one app**:
+Ovio is **one backend** and **one app**:
 
 - **`backend/`**: one Python (FastAPI) server, on port **8300**, with every
   module's API in it. Each module is a folder in `backend/modules/` with its own
@@ -45,13 +45,13 @@ Bishnoi One is **one backend** and **one app**:
   `/inventory`, `/finance`, `/admin`, `/pharmacy`, `/in-licensing`,
   `/regulatory`. So `/crm/customers` is the CRM's customers. `GET /health`
   says which modules started. One settings file, `backend/.env`.
-- **`bishnoi-one-app/frontend`**: one Next.js app with every module's screens,
-  each under its path, on port **4301**. One Bishnoi One sign-in (a Platform
+- **`ovio-app/frontend`**: one Next.js app with every module's screens,
+  each under its path, on port **4301**. One Ovio sign-in (a Platform
   account) opens every module. See
-  [bishnoi-one-app/README.md](bishnoi-one-app/README.md).
+  [ovio-app/README.md](ovio-app/README.md).
 
 ```
-bishnoi/
+ovio/
 ├── backend/                the one backend :8300 (uv run main.py)
 │   ├── main.py             starts every module, each under its path
 │   ├── pyproject.toml      one set of Python packages (uv.lock)
@@ -63,7 +63,7 @@ bishnoi/
 │       ├── pharmacy/       /pharmacy
 │       ├── in_licensing/   /in-licensing
 │       └── regulatory/     /regulatory
-├── bishnoi-one-app/        the one app :4301 (every module's screens)
+├── ovio-app/        the one app :4301 (every module's screens)
 ├── desktop/                the one app in a window of its own
 └── scripts/                run, set up, back up
 ```
@@ -75,7 +75,7 @@ bishnoi/
 | Finance | `/finance` | `/finance` |
 | Pharmacy | `/pharmacy` | `/pharmacy` |
 | Admin Console (company administrators) | `/platform` | `/platform` |
-| Operations (Bishnoi One's operators) | `/operations` | `/platform` |
+| Operations (Ovio's operators) | `/operations` | `/platform` |
 | In-Licensing, Regulatory | `/in-licensing`, `/regulatory` ("Coming soon") | `/in-licensing`, `/regulatory` |
 
 The modules still talk to each other the way they did when each was its own
@@ -86,7 +86,7 @@ address: `BACKEND_URL` + the module's path ([section 6](#6-settings-backendenv))
 
 Everything is in one repo. Everyone works on `main`: clone the whole repo,
 pull, and push. Want a branch for a change? Branch from `main`, but never name
-it `bishnoi-…`.
+it `ovio-…`.
 
 ---
 
@@ -134,8 +134,8 @@ Do this once. In your terminal, go to the folder where you keep your
 projects, then clone the whole repo:
 
 ```
-git clone https://github.com/jeydweirdough/nabhi.git bishnoi
-cd bishnoi
+git clone https://github.com/jeydweirdough/ovio.git ovio
+cd ovio
 ```
 
 You get `main`, with the backend and the one app.
@@ -149,7 +149,7 @@ by hand, copy them once:
 | Copy this… | …to this |
 |---|---|
 | `backend/.env.example` | `backend/.env` (the one backend, every module) |
-| `bishnoi-one-app/frontend/.env.example` | `bishnoi-one-app/frontend/.env.local` (the screens) |
+| `ovio-app/frontend/.env.example` | `ovio-app/frontend/.env.local` (the screens) |
 
 What each setting means is in [section 6](#6-settings-backendenv). You're
 ready. See [Run it](#5-run-it).
@@ -251,7 +251,7 @@ and the one app's screens:
 npm run one
 ```
 
-Then open **http://localhost:4301** and sign in with your Bishnoi One
+Then open **http://localhost:4301** and sign in with your Ovio
 account. **Ctrl+C** stops everything. The backend starts first; the screens
 start once it answers.
 
@@ -263,7 +263,7 @@ only redoes what changed.
 | Also | Does |
 |---|---|
 | `npm run backend` | The backend only (every module's API, port 8300) |
-| `npm run bishnoi-one-app` | The screens only (the backend must be running) |
+| `npm run ovio-app` | The screens only (the backend must be running) |
 | `npm run one -- --setup` / `npm run setup` | Gets everything ready, starts nothing |
 
 It needs only Node.js and uv (step 2): the root `package.json` has no
@@ -274,7 +274,7 @@ packages of its own to install.
 To try the one app the way it will be used on a PC, in a window of its own:
 
 ```
-npm run bishnoi-one-app:app
+npm run ovio-app:app
 ```
 
 It starts the backend and the screens, then opens them in a window (the first
@@ -296,12 +296,12 @@ Each module answers under its path: the CRM's API at
 `http://127.0.0.1:8300/crm/docs`, and so on for `/platform`, `/inventory`,
 `/finance`, `/admin`, `/pharmacy`, `/in-licensing` and `/regulatory`.
 
-The screens are the one app, in `bishnoi-one-app/frontend`; how to run it by
-hand is in [bishnoi-one-app/README.md](bishnoi-one-app/README.md).
+The screens are the one app, in `ovio-app/frontend`; how to run it by
+hand is in [ovio-app/README.md](ovio-app/README.md).
 
 ### Your first account
 
-One Bishnoi One sign-in (a Platform account) opens every module in the one
+One Ovio sign-in (a Platform account) opens every module in the one
 app. On a new database, the one app's `/setup` page makes the company and its
 first administrator (the setup code is in the backend's log). Or use the users
 tool, from `backend/`:
@@ -334,7 +334,7 @@ module's tools run the same way, from `backend/`:
   `listen EACCES: permission denied 0.0.0.0:4301`, Windows has set that port
   aside (Hyper-V, WSL and Docker do this, and it changes from one restart to
   the next). `netsh interface ipv4 show excludedportrange protocol=tcp` shows
-  which ports. To keep it away from the Bishnoi One ports for good, run this once
+  which ports. To keep it away from the Ovio ports for good, run this once
   in a terminal opened as administrator, then restart the PC:
 
   ```
@@ -344,7 +344,7 @@ module's tools run the same way, from `backend/`:
 
 ### Put it online (Coolify)
 
-Bishnoi One runs on the office server, in Coolify, as **two applications**
+Ovio runs on the office server, in Coolify, as **two applications**
 built from this repo: the backend and the one app. **Pushing doesn't deploy**:
 press **Redeploy** in Coolify when you're ready, the backend first. The full
 steps, with every setting, are in [MAINTAINING.md](MAINTAINING.md), "Putting
@@ -353,7 +353,7 @@ it online".
 | Coolify application | Base directory | Start | Port | Settings |
 |---|---|---|---|---|
 | Backend | `backend` | `uv run uvicorn main:app --host 0.0.0.0 --port 8300` | 8300 | `DATABASE_URL`, `BACKEND_URL` |
-| The one app | `bishnoi-one-app/frontend` | `npm run start` | 4301 | `BACKEND_URL`, `ONE_APP_URL` |
+| The one app | `ovio-app/frontend` | `npm run start` | 4301 | `BACKEND_URL`, `ONE_APP_URL` |
 
 - The backend's `BACKEND_URL` and the one app's `BACKEND_URL` are the
   backend's **internal** address (e.g. `http://10.0.1.1:8300`); only the one
@@ -367,7 +367,7 @@ it online".
 company has a database of its own, beside `DATABASE_URL` with the company's
 short name added: `bishnoione` → `bishnoione_getmeds`; on this computer
 `crm.db` → `crm-getmeds.db`. The module makes each company's database the
-first time that company signs in, once the company is registered on Bishnoi
+first time that company signs in, once the company is registered on Ovio
 One Platform and given the module. Which company a request is for comes from
 the sign-in (the session's token starts with it). The tools take
 `--company getmeds` (default on this computer: `DEFAULT_COMPANY`).
@@ -391,7 +391,7 @@ another. Git never stores them:
 | File | Read by | Starts from |
 |---|---|---|
 | `backend/.env` | the backend (every module) | `backend/.env.example` |
-| `bishnoi-one-app/frontend/.env.local` | the screens (every module) | `bishnoi-one-app/frontend/.env.example` |
+| `ovio-app/frontend/.env.local` | the screens (every module) | `ovio-app/frontend/.env.example` |
 
 On your computer, **every setting has a default that works**, so the copied
 example files are enough. Change a setting only when you need what it does.
@@ -418,7 +418,7 @@ are described in its own `backend/modules/<module>/.env.example`.
 | `PASS_SIGNING_KEY` | kept in the database | The key the Platform signs passes with. Unset: made on the first start and kept in the database. |
 | `SESSION_HOURS` | `10` | How long a sign-in lasts. |
 | `LOGIN_ATTEMPTS`, `LOGIN_LOCKOUT_MINUTES` | `5`, `15` | Wrong passwords in a row before an account waits, and for how long. |
-| `ORG_NAME`, `ORG_CURRENCY`, `ORG_MINOR_UNITS`, `ORG_LOCALE`, `ORG_TIMEZONE` | `Bishnoi One`, `PHP`, `2`, `en-PH`, `Asia/Manila` | The company as the screens show it, until the Platform's Company profile says. |
+| `ORG_NAME`, `ORG_CURRENCY`, `ORG_MINOR_UNITS`, `ORG_LOCALE`, `ORG_TIMEZONE` | `Ovio`, `PHP`, `2`, `en-PH`, `Asia/Manila` | The company as the screens show it, until the Platform's Company profile says. |
 | `ALLOWED_HOSTS` | this computer's names; any name in production | Host names the backend answers to. |
 | `DISCORD_ENABLED`, `DISCORD_MODE`, `DISCORD_BOT_TOKEN`, `DISCORD_LOGS_WEBHOOK_URL` | off, `mock` | Each module's log to Discord. See MAINTAINING.md, "Connecting Discord". |
 
@@ -452,7 +452,7 @@ turns the feature off; nothing breaks.
 
 ### Screens settings (the one app)
 
-`bishnoi-one-app/frontend/.env.local`. Only the one app's server talks to the
+`ovio-app/frontend/.env.local`. Only the one app's server talks to the
 backend; browsers never do.
 
 | Setting | Default | What it does |
@@ -460,8 +460,8 @@ backend; browsers never do.
 | `BACKEND_URL` | `http://127.0.0.1:8300` | The one backend: each module's API is `BACKEND_URL` + its path. Online, the backend's internal address. |
 | `ONE_APP_URL` | `http://localhost:4301` | The one app's own address, as the Platform knows it (online, `https://one.bishnoi.ai`; the backend's `ONE_APP_URL` must be the same). |
 
-The full list is in `bishnoi-one-app/frontend/.env.example`, and
-[bishnoi-one-app/README.md](bishnoi-one-app/README.md) explains it.
+The full list is in `ovio-app/frontend/.env.example`, and
+[ovio-app/README.md](ovio-app/README.md) explains it.
 ### Table prefixes
 
 Every table name starts with its module's prefix, so all the modules share one
@@ -484,7 +484,7 @@ each of our apps stands today, and what we decided to do about it.
 
 ### The five benchmarks
 
-Bishnoi One is built for **pharma distribution** first. Each benchmark is the
+Ovio is built for **pharma distribution** first. Each benchmark is the
 reference for what it does best:
 
 | Benchmark | The reference for |
@@ -515,7 +515,7 @@ decision before building it).
 |---|---|
 | Who we mainly build for | **Pharma distribution** |
 | Country and tax | **Several countries**: a tax engine with a pack per country. **The Philippines first** (VAT, BIR invoices). |
-| Pricing, quotes and invoices | **Pricing rules + invoices**: ordered, dated price rules an admin sets, with tax last; then invoices, payments and ageing in Finance. **Sales orders live in Bishnoi One Orders**, outside this repo. |
+| Pricing, quotes and invoices | **Pricing rules + invoices**: ordered, dated price rules an admin sets, with tax last; then invoices, payments and ageing in Finance. **Sales orders live in Ovio Orders**, outside this repo. |
 | Leads and the pipeline | **Deals on customers**: a stage, an expected value, a forecast category. No separate lead record. |
 | KPIs and targets | **Settings → KPIs**: an administrator defines what each person's month is measured by (13 measures the CRM counts, narrowed by activity kind, visit outcome or product, or entered by hand), who it's for, and from what share of the target it's on target or slightly behind. **KPIs → Targets**: monthly targets per person and per team (a team's own, or its people's added up). **KPIs**: a scorecard, one's own or the team's. Revenue won and the four field goals are built-in KPIs. |
 | Visit record | A visit records the **products discussed**, in order, each with its key message and the doctor's reaction, and the **next visit's objective**, shown when the next visit is logged. **Field work** shows a month's products detailed and how doctors took them. |
@@ -562,7 +562,7 @@ git pull
 git switch -c add-module/hr
 ```
 
-Replace `hr` with your module's name. **Don't** start a branch with `bishnoi-`.
+Replace `hr` with your module's name. **Don't** start a branch with `ovio-`.
 
 ### Step 2: Create the module
 
@@ -583,7 +583,7 @@ Then:
    `.github/workflows/check-apps.yml`.
 2. Add the module to `MODULES` in `backend/main.py`, with its path.
 3. Its screens go in the one app, under a path of their own (see
-   [bishnoi-one-app/README.md](bishnoi-one-app/README.md)).
+   [ovio-app/README.md](ovio-app/README.md)).
 
 ### Step 3: Commit and push your branch
 
@@ -632,7 +632,7 @@ Pushing doesn't deploy. Nothing goes online until someone deploys it by hand
    `git add -f`.
 4. **Work on `main`.** If you want a branch for a change, branch from
    `main` and open a pull request back into `main`.
-5. **Don't create branches that start with `bishnoi-`.**
+5. **Don't create branches that start with `ovio-`.**
 6. **Build features to the benchmark.** Every app is measured against
    [`benchmarks/`](benchmarks/README.md) ([section 7](#7-benchmarks-what-we-build-to)): find the feature's row in
    `benchmark-matrix.md` before you build it, follow `patterns-to-adopt.md`,
@@ -644,7 +644,7 @@ Pushing doesn't deploy. Nothing goes online until someone deploys it by hand
 
 | I want to… | Command |
 |---|---|
-| Clone the repo | `git clone https://github.com/jeydweirdough/nabhi.git bishnoi` |
+| Clone the repo | `git clone https://github.com/jeydweirdough/ovio.git ovio` |
 | Get the latest | `git pull` |
 | See what I changed | `git status` / `git diff` |
 | Save my changes | `git add .` then `git commit -m "what changed"` |

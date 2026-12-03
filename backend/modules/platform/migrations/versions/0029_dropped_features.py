@@ -7,7 +7,7 @@
   everything it is subscribed to as one operation; subscriptions (nbpl_company_apps) stay with
   the operators.
 
-The "Ask Bishnoi" assistant kept nothing of its own in the database. Audit entries about these
+The "Ask Ovio" assistant kept nothing of its own in the database. Audit entries about these
 features (company.updated with emailDomain, catalogue.switched_on/off) stay as history.
 
 In place only: DROP INDEX, then ALTER TABLE ... DROP COLUMN (SQLite 3.35+), never a batch

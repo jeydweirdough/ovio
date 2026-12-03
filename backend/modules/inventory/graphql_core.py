@@ -1,7 +1,7 @@
-"""GraphQL's machinery, the same in every Bishnoi One app (only app/graphql_api.py,
+"""GraphQL's machinery, the same in every Ovio app (only app/graphql_api.py,
 the fields, is each app's own). Keep the copies identical.
 
-The rule across Bishnoi One: what a page reads comes through GraphQL, in one
+The rule across Ovio: what a page reads comes through GraphQL, in one
 request with only the fields it shows; everything else stays REST: saving
 (its checks and audit log), sign-in, files (uploads, imports, exports,
 prints), app-to-app calls and outside services (webhooks).

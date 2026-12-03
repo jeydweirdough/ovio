@@ -110,7 +110,7 @@ BY_KEY = {s.key: s for s in SERVICES}
 
 def _box(settings: Settings) -> Fernet:
     raw = passes._raw_private(passes.signing_key(settings))
-    return Fernet(base64.urlsafe_b64encode(hashlib.sha256(b"bishnoi-services:" + raw).digest()))
+    return Fernet(base64.urlsafe_b64encode(hashlib.sha256(b"ovio-services:" + raw).digest()))
 
 
 def seal(settings: Settings, secrets: dict[str, str]) -> str | None:

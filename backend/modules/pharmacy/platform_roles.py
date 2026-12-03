@@ -1,4 +1,4 @@
-"""Roles from Bishnoi One Platform (decided 2026-10-23: access in one place, step R1).
+"""Roles from Ovio Platform (decided 2026-10-23: access in one place, step R1).
 
 A company's roles are made on the Platform, for every module, and each person
 has one role there. This application still declares its permissions
@@ -20,7 +20,7 @@ Platform tells it the roles, and who holds which:
 The Administrator role stays this application's own and is never changed: a role
 with everything on the Platform is the Administrator here.
 
-The same in every Bishnoi One application but for the part marked below.
+The same in every Ovio application but for the part marked below.
 """
 
 import base64
@@ -62,7 +62,7 @@ def give(user: User, role: Role) -> None:
     user.role_id = role.id
 # --------------------------------------------------------------------------------------------
 
-PLATFORM = "Bishnoi One Platform"  # who the audit log says made the change
+PLATFORM = "Ovio Platform"  # who the audit log says made the change
 router = APIRouter(prefix="/platform", tags=["platform"])
 _newest: dict[str, int] = {}  # by company: when the last note taken was signed
 
@@ -196,9 +196,9 @@ def export_roles(body: NoteIn, request: Request) -> dict:
 
 
 # ---- R2 (decided 2026-10-26): the Platform keeps people, roles and passwords ----------------
-# Once this application is connected to Bishnoi One Platform (PLATFORM_API_URL), a person is added,
+# Once this application is connected to Ovio Platform (PLATFORM_API_URL), a person is added,
 # given their role, given a password and switched off only there (the one app's People), and signs
-# in only with their Bishnoi One account. This application keeps a copy of the roles to check every
+# in only with their Ovio account. This application keeps a copy of the roles to check every
 # request against (taken from the Platform, never edited here) and what is its own about a person.
 # Not connected (a standalone install, the tests): everything here works as before.
 
@@ -207,7 +207,7 @@ PLATFORM_OWNS = {"fullName", "email", "roleId", "isActive", "password",
                  "employeeId", "licenseNo", "calendarOn"}
 # The Platform's names for those details, and the column each is kept in here (an app has the ones it uses).
 DETAILS = {"employeeId": "employee_id", "licenseNo": "license_no", "calendarOn": "calendar_on"}
-ON_PLATFORM = "People, their roles and passwords, and switching people off are kept in Bishnoi One: change it in People."
+ON_PLATFORM = "People, their roles and passwords, and switching people off are kept in Ovio: change it in People."
 
 
 def managed(settings) -> bool:
@@ -230,9 +230,9 @@ async def kept_on_platform(request: Request) -> None:
 
 
 async def signs_in_here(request: Request) -> None:
-    """This application's own password sign-in: closed once people sign in with their Bishnoi One account."""
+    """This application's own password sign-in: closed once people sign in with their Ovio account."""
     if managed(request.app.state.settings):
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Sign in with your Bishnoi One account.")
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Sign in with your Ovio account.")
 
 
 def follow_status(db, user: User, active) -> bool:
@@ -248,9 +248,9 @@ def follow_status(db, user: User, active) -> bool:
 # ---- View as (decided 2026-10-26) ------------------------------------------------------------
 # An administrator sees this application exactly as one of its people does: their permissions,
 # their scope, their records. Read-only: nothing can be changed while viewing. Asked for with the
-# X-Bishnoi-View-As header (a person's id), honoured only for someone who manages users here.
+# X-Ovio-View-As header (a person's id), honoured only for someone who manages users here.
 
-VIEW_AS_HEADER = "x-bishnoi-view-as"
+VIEW_AS_HEADER = "x-ovio-view-as"
 READ_ONLY = {"GET", "HEAD", "OPTIONS"}
 
 

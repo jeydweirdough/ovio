@@ -1,5 +1,5 @@
 """E-signatures (decided 2026-10-22: Plans/Plan - E-signatures): each person sets their
-own (password, or a recent Bishnoi One sign-in); it's placed by their own step on the
+own (password, or a recent Ovio sign-in); it's placed by their own step on the
 journal voucher (prepared, approved) and the liquidation report (reviewed, settled), with
 a fingerprint; a replaced one leaves what it signed as it was; an administrator can only
 remove one."""
@@ -62,7 +62,7 @@ def test_only_a_sensible_png_is_kept(client, ben):
     assert set_mine(client, ben, image="not base64 !!").status_code == 422
 
 
-def test_a_bishnoi_one_sign_in_confirms_by_being_recent(app, client, ana):
+def test_a_ovio_sign_in_confirms_by_being_recent(app, client, ana):
     with app.state.sessions() as db:
         u = db.query(User).filter_by(email="ben@example.com").one()
         u.platform_identity_id = "platform-ben"

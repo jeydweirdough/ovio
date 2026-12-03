@@ -48,7 +48,7 @@ def _bearer_token(request: Request) -> str | None:
 
 
 def account_answer(request: Request) -> tuple[dict, bool] | None:
-    """One sign-in (stage M3, modules/one_session.py): when the bearer token is the Bishnoi One account's
+    """One sign-in (stage M3, modules/one_session.py): when the bearer token is the Ovio account's
     (never "<company>.<random>" like this module's own) and this module runs in the one backend, what the
     Platform says about it (the person, their company, their role here), else None."""
     token = _bearer_token(request)
@@ -75,7 +75,7 @@ def current_tenant(request: Request) -> Tenant:
             # The Platform's answer and the company's own standing must be about the same company.
             known = standing(request.app.state.settings, slug)
             if known.company_id and account[0].get("company") != known.company_id:
-                raise HTTPException(status.HTTP_403_FORBIDDEN, "This sign-in isn't for this company. Sign in again from Bishnoi One.")
+                raise HTTPException(status.HTTP_403_FORBIDDEN, "This sign-in isn't for this company. Sign in again from Ovio.")
         request.state.tenant = found
     return found
 
@@ -98,7 +98,7 @@ def get_settings_dep(request: Request, tenant: Annotated[Tenant, Depends(current
     if row is not None:
         found = {"org_name": row.org_name, "org_currency": row.currency, "org_locale": row.locale, "org_timezone": row.timezone, "terms": row.terms}
         overrides |= {k: v for k, v in found.items() if v}
-    # Connected: the Company profile on Bishnoi One is the one copy of these (2026-10-31), over this CRM's own.
+    # Connected: the Company profile on Ovio is the one copy of these (2026-10-31), over this CRM's own.
     profile = known.profile if known is not None and base.platform_api_url else None
     if profile:
         found = {"org_name": profile.get("name"), "org_currency": profile.get("currency"), "org_locale": profile.get("locale"), "org_timezone": profile.get("timezone")}
@@ -129,7 +129,7 @@ def current_session(
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Please sign in.")
     account = account_answer(request)
     if account is not None:
-        # The Bishnoi One account's own token: the session row kept here for it (one sign-in, M3).
+        # The Ovio account's own token: the session row kept here for it (one sign-in, M3).
         from modules.crm.routers.auth import account_session
 
         request.state.account_session = True

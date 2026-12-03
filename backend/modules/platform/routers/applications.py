@@ -279,9 +279,9 @@ def get_application(app_id: str, db: DB, settings: SettingsDep, _: CurrentUser) 
 
 # --- Addresses that follow the platform's (decided 2026-10-22) -------------
 # When a Platform administrator opens the platform at an address that names it
-# (platform-bishnoi.local, platform.bishnoi-one.cloud-ip.cc), every app is taken
+# (platform-ovio.local, platform.bishnoi-one.cloud-ip.cc), every app is taken
 # to be at the same address with its own name in place of "platform"
-# (crm-bishnoi.local, crm.bishnoi-one.cloud-ip.cc), and its App URL is set so.
+# (crm-ovio.local, crm.bishnoi-one.cloud-ip.cc), and its App URL is set so.
 # Only from an administrator's own visit: an address a request merely claims
 # can't move where people are sent to sign in. An App URL set by hand to an
 # address of its own (not this computer's, not the old pattern) is left alone.

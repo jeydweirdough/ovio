@@ -1,4 +1,4 @@
-"""Configures Bishnoi CRM to align with the commercial sales playbooks (Hospital,
+"""Configures Ovio CRM to align with the commercial sales playbooks (Hospital,
 Rx, MD Telesales, B2B, B2C, SCM).
 
 Run once:

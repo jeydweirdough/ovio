@@ -89,7 +89,7 @@ def _upgrade(engine: Engine) -> None:
         tables = set(inspect(connection).get_table_names())
         current = MigrationContext.configure(connection, opts={"version_table": VERSION_TABLE}).get_current_revision()
     if current is not None and not _known(config, current):
-        raise DatabaseTooNew(f"The database is at version {current}, newer than this copy of Bishnoi One knows. Update Bishnoi One.exe (or this API) to open it.")
+        raise DatabaseTooNew(f"The database is at version {current}, newer than this copy of Ovio knows. Update Ovio.exe (or this API) to open it.")
     if current == head:
         return
     file = _sqlite_file(engine)

@@ -97,7 +97,7 @@ def test_a_request_from_outside_is_never_taken_for_a_module(inventory):
         await front({**scope, inprocess.MARK: "crm"}, receive, send)
 
     with TestClient(front, base_url=BASE) as c:
-        assert c.get("/inventory/integration/products", headers={inprocess.MARK: "crm", "X-Bishnoi-Internal": "crm"}).status_code == 401
+        assert c.get("/inventory/integration/products", headers={inprocess.MARK: "crm", "X-Ovio-Internal": "crm"}).status_code == 401
     with TestClient(planted, base_url=BASE) as c:
         assert c.get("/inventory/integration/products").status_code == 401
     # In-process, the same request is the CRM's.

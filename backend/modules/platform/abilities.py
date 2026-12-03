@@ -1,6 +1,6 @@
 """Abilities and ready-made job roles (feature plan step 6, decisions 20–25).
 
-Bishnoi One defines both here; companies choose from them. (The app catalogue that let a company
+Ovio defines both here; companies choose from them. (The app catalogue that let a company
 turn apps and features on or off was removed on 2026-11-17, owner's decision: every company runs
 everything it is subscribed to as one operation.)
 
@@ -103,7 +103,7 @@ ABILITIES: tuple[Ability, ...] = (
     }),
     Ability("reports.export", "Export reports", "Company", {"crm": ("reports.view", "reports.export"), "inventory": ("reports.view", "reports.export")}),
     Ability("activity.see", "See each app's activity log", "Company", {"crm": ("admin.audit",), "inventory": ("admin.audit",), "finance": ("admin.audit",)}),
-    # HR records on employees (2026-11-18, step 4I): Bishnoi One's own, no app permission (routers/hr_records.py).
+    # HR records on employees (2026-11-18, step 4I): Ovio's own, no app permission (routers/hr_records.py).
     Ability("hr.records", "Manage HR records", "Company"),
 )
 

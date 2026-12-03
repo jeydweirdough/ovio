@@ -10,7 +10,7 @@ Administration → Users; this is for the first account, and for scripts.
     uv run python -m modules.crm.tools.users enable --email ana@example.com
 
 Passwords are asked for, never passed on the command line (it would sit in
-the shell's history). For scripts, set BISHNOI_NEW_PASSWORD instead.
+the shell's history). For scripts, set OVIO_NEW_PASSWORD instead.
 """
 
 import argparse
@@ -49,7 +49,7 @@ TOOL = "users tool"  # how the audit log names changes made from here
 
 
 def ask_password() -> str:
-    password = os.environ.get("BISHNOI_NEW_PASSWORD")
+    password = os.environ.get("OVIO_NEW_PASSWORD")
     if password is None:
         password = getpass.getpass("Password: ")
         if getpass.getpass("Again: ") != password:
@@ -243,7 +243,7 @@ def make_demo_records(db: Session) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Manage the CRM's accounts.")
-    parser.add_argument("--company", help="the company's short name on Bishnoi One Platform (on this computer: DEFAULT_COMPANY)")
+    parser.add_argument("--company", help="the company's short name on Ovio Platform (on this computer: DEFAULT_COMPANY)")
     sub = parser.add_subparsers(dest="command", required=True)
     add = sub.add_parser("add", help="make an account")
     add.add_argument("--email", required=True)

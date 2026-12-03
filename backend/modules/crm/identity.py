@@ -41,11 +41,11 @@ def me_out(user: User, settings: Settings) -> dict:
         "permissions": sorted(access.permissions),
         "canManageSettings": administers,
         "canRecover": False,
-        # Bishnoi One Order is connected: ready quotes show "Raise order".
+        # Ovio Order is connected: ready quotes show "Raise order".
         # Raise order goes to the Sales app through the Platform (step 11): always available.
         "ordersLinked": True,
         "pharmacyLinked": settings.pharmacy_linked,
-        # Connected to Bishnoi One (as platform_roles.managed): people, roles, divisions and teams are kept
+        # Connected to Ovio (as platform_roles.managed): people, roles, divisions and teams are kept
         # there, so the screens send people to the Admin Console instead of offering forms this API refuses.
         "onPlatform": bool(settings.platform_api_url),
         "viewedBy": None,

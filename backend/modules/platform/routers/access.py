@@ -317,7 +317,7 @@ def create_staff(body: StaffIn, db: DB, me: AdminUser, address: Address) -> dict
     email = _email(body.email)
     if _email_taken(db, email):
         raise field_error("email", "There's already a staff account with this email.")
-    # Someone with a Bishnoi One account signs in here with it: no password of their own to hand over.
+    # Someone with an Ovio account signs in here with it: no password of their own to hand over.
     existing = passwords.account_hash(db, email)
     password, made = (None, False) if existing else _password(body.password)
     first, last = split_name(body.full_name.strip())
@@ -376,7 +376,7 @@ def reset_staff_password(staff_id: str, body: StaffPasswordIn, db: DB, me: Admin
     if u.id == me.id:
         raise HTTPException(status.HTTP_409_CONFLICT, "Change your own password under Account.")
     password, made = _password(body.password)
-    # Their one password: their Bishnoi One account's too, at every company.
+    # Their one password: their Ovio account's too, at every company.
     passwords.set_for(db, u.email, hash_password(password), datetime.now(UTC))
     audit(db, me, "staff.password_reset", category="security", target=u.email, target_type="staff", target_id=u.id, address=address)
     db.commit()

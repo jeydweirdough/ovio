@@ -11,7 +11,7 @@ def connect(client, admin, key: str) -> str:
 
 
 def asks(client, connect_key: str):
-    return client.get("/connect/links", headers={"X-Bishnoi-App-Key": connect_key})
+    return client.get("/connect/links", headers={"X-Ovio-App-Key": connect_key})
 
 
 def test_applications_learn_their_links_from_the_platform(client, ana, ben):

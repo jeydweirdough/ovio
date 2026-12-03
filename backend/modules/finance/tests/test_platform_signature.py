@@ -1,4 +1,4 @@
-"""One e-signature per person (feature plan step 10): Finance signs with the person's Bishnoi One signature
+"""One e-signature per person (feature plan step 10): Finance signs with the person's Ovio signature
 when they haven't set one here, and keeps its own copy."""
 
 import base64

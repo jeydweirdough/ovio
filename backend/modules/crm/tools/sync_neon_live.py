@@ -574,7 +574,7 @@ def sync_crm_neon_db(db_url, db_label, commercial_accounts, email_to_identity_id
 
 def main():
     print("=================================================================")
-    print("   BISHNOI ONE COMMERCIAL HIERARCHY & REAL NEON DB SYNC PIPELINE ")
+    print("   OVIO COMMERCIAL HIERARCHY & REAL NEON DB SYNC PIPELINE ")
     print("=================================================================")
 
     all_employees, employees_by_email, commercial_accounts = load_data()

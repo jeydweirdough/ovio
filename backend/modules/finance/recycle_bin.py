@@ -1,4 +1,4 @@
-"""Data clean-up and the recycle bin (2026-10-30): the same engine in every Bishnoi One app.
+"""Data clean-up and the recycle bin (2026-10-30): the same engine in every Ovio app.
 
 An administrator (the Administrator role: a company administrator or an operator comes in with it) deletes
 records to the recycle bin: each record, with what belongs only to it (a quote's lines, an invoice's

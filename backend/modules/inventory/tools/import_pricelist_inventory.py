@@ -1,6 +1,6 @@
 """Import products from Pricelist02.2026 into:
-1. Bishnoi Inventory (Postgres & SQLite): 100 products, 0 stock across all warehouses.
-2. Bishnoi CRM (Postgres & SQLite): 100 products, 4 price tiers (DOCTOR, PATIENT, SRP, TRADE),
+1. Ovio Inventory (Postgres & SQLite): 100 products, 0 stock across all warehouses.
+2. Ovio CRM (Postgres & SQLite): 100 products, 4 price tiers (DOCTOR, PATIENT, SRP, TRADE),
    plus 29 Bundles and 39 B2C Promos.
 
 Source:
@@ -42,10 +42,10 @@ INV_BASE_URL = _neon("INVENTORY_NEON_URL", "neondb")
 CRM_GETMEDS_URL = _neon("CRM_NEON_URL", "neondb_getmeds")
 CRM_BASE_URL = _neon("CRM_NEON_URL", "neondb")
 # SQLite paths
-INV_GETMEDS_SQLITE = r"C:\Users\Getmeds Backend\Desktop\bishnoi-one\bishnoi-inventory\backend\.data\inventory-getmeds.db"
-INV_BASE_SQLITE = r"C:\Users\Getmeds Backend\Desktop\bishnoi-one\bishnoi-inventory\backend\.data\inventory.db"
-CRM_GETMEDS_SQLITE = r"C:\Users\Getmeds Backend\Desktop\bishnoi-one\bishnoi-crm\backend\.data\crm-getmeds.db"
-CRM_BASE_SQLITE = r"C:\Users\Getmeds Backend\Desktop\bishnoi-one\bishnoi-crm\backend\.data\crm.db"
+INV_GETMEDS_SQLITE = r"C:\Users\Getmeds Backend\Desktop\ovio\ovio-inventory\backend\.data\inventory-getmeds.db"
+INV_BASE_SQLITE = r"C:\Users\Getmeds Backend\Desktop\ovio\ovio-inventory\backend\.data\inventory.db"
+CRM_GETMEDS_SQLITE = r"C:\Users\Getmeds Backend\Desktop\ovio\ovio-crm\backend\.data\crm-getmeds.db"
+CRM_BASE_SQLITE = r"C:\Users\Getmeds Backend\Desktop\ovio\ovio-crm\backend\.data\crm.db"
 
 def make_backup(file_path):
     if not os.path.exists(file_path):
@@ -270,7 +270,7 @@ def load_excel_data():
     return products, bundles, promos
 
 def sync_inventory_postgres(db_url, db_label, products):
-    print(f"\n--- Synchronizing Bishnoi Inventory PostgreSQL ({db_label}) ---")
+    print(f"\n--- Synchronizing Ovio Inventory PostgreSQL ({db_label}) ---")
     now = datetime.now(UTC)
 
     with psycopg.connect(db_url) as conn:
@@ -425,7 +425,7 @@ def sync_inventory_postgres(db_url, db_label, products):
             print(f"Inventory {db_label}: {prod_created} products created, {prod_updated} updated. {stock_created} zero-stock records added (Total products: {len(existing_prods)}).")
 
 def sync_crm_postgres(db_url, db_label, products, bundles, promos):
-    print(f"\n--- Synchronizing Bishnoi CRM PostgreSQL ({db_label}) ---")
+    print(f"\n--- Synchronizing Ovio CRM PostgreSQL ({db_label}) ---")
     now = datetime.now(UTC)
 
     with psycopg.connect(db_url) as conn:
@@ -820,7 +820,7 @@ def sync_crm_sqlite(db_path, db_name, products, bundles, promos):
 
 def main():
     print("=================================================================")
-    print("   BISHNOI ONE INVENTORY & CRM PRICELIST POPULATION PIPELINE     ")
+    print("   OVIO INVENTORY & CRM PRICELIST POPULATION PIPELINE     ")
     print("=================================================================")
 
     products, bundles, promos = load_excel_data()

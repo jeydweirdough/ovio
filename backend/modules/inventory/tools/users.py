@@ -11,7 +11,7 @@ The first account is usually an Administrator (the default role here); once
 it exists, more are made from Administration → Users.
 
 Passwords are asked for, never passed on the command line (it would sit in
-the shell's history). For scripts, set BISHNOI_NEW_PASSWORD instead.
+the shell's history). For scripts, set OVIO_NEW_PASSWORD instead.
 """
 
 import argparse
@@ -33,7 +33,7 @@ from modules.inventory.security import check_password_rules, hash_password
 
 
 def ask_password() -> str:
-    password = os.environ.get("BISHNOI_NEW_PASSWORD")
+    password = os.environ.get("OVIO_NEW_PASSWORD")
     if password is None:
         password = getpass.getpass("Password: ")
         if getpass.getpass("Again: ") != password:
@@ -54,7 +54,7 @@ def role_named(db, name: str) -> Role:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Manage Inventory's accounts.")
-    parser.add_argument("--company", help="the company's short name on Bishnoi One Platform (on this computer: DEFAULT_COMPANY)")
+    parser.add_argument("--company", help="the company's short name on Ovio Platform (on this computer: DEFAULT_COMPANY)")
     sub = parser.add_subparsers(dest="command", required=True)
     add = sub.add_parser("add", help="make an account")
     add.add_argument("--email", required=True)

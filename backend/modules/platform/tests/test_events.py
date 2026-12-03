@@ -45,7 +45,7 @@ def _now(sessions, settings):
 def send(client, wire, *items, key=None):
     body = {"company": wire["company"]["slug"], "events": [
         {"id": i, "kind": kind, "data": {"number": i}, "occurredAt": (datetime.now(UTC) + timedelta(seconds=n)).isoformat()} for n, (i, kind) in enumerate(items)]}
-    return client.post("/connect/events", json=body, headers={"X-Bishnoi-App-Key": key or wire["key"]})
+    return client.post("/connect/events", json=body, headers={"X-Ovio-App-Key": key or wire["key"]})
 
 
 def delivered(wire) -> list[dict]:
@@ -137,7 +137,7 @@ def test_documents_are_linked_into_one_chain(app, client, ana, wire):
 
     def link(i, a, b):
         body = {"company": wire["company"]["slug"], "events": [{"id": i, "kind": "document.linked", "data": {"from": a, "to": b}, "occurredAt": datetime.now(UTC).isoformat()}]}
-        return client.post("/connect/events", json=body, headers={"X-Bishnoi-App-Key": wire["key"]}).json()
+        return client.post("/connect/events", json=body, headers={"X-Ovio-App-Key": wire["key"]}).json()
 
     delivery = {"app": "inventory", "kind": "order", "id": "o-1", "number": "SO-2026-00001"}
     first = {"app": "finance", "kind": "invoice", "id": "i-1", "number": "SI-000101"}

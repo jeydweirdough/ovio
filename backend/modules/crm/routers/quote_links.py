@@ -670,7 +670,7 @@ def place_of(db: DB, token: str, body: Spot) -> dict:
         r = httpx.get(
             "https://nominatim.openstreetmap.org/reverse",
             params={"lat": body.latitude, "lon": body.longitude, "format": "jsonv2", "zoom": 18, "addressdetails": 1, "accept-language": "en"},
-            headers={"User-Agent": "BishnoiOne-CRM/1.0 (order links)"},
+            headers={"User-Agent": "Ovio-CRM/1.0 (order links)"},
             timeout=8,
         )
         found = r.json().get("address", {}) if r.status_code == 200 else {}

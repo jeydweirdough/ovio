@@ -30,7 +30,7 @@ class Access:
     # The teams whose records they reach (team: their own; managed: the ones
     # they explicitly head, including descendants). Empty for own and all.
     team_ids: frozenset[str] = frozenset()
-    # The Administrator role: the one Bishnoi One gives its company administrators.
+    # The Administrator role: the one Ovio gives its company administrators.
     administrator: bool = False
     # Record reach includes headed units for managers and personal reporting
     # descendants or assisted people. team_ids above controls settings separately.
@@ -156,14 +156,14 @@ def keep_an_administrator(db: Session) -> None:
         )
 
 
-# A settings change (2026-10-31): connected to Bishnoi One, the CRM's settings are changed only by the company's
+# A settings change (2026-10-31): connected to Ovio, the CRM's settings are changed only by the company's
 # administrators, from the Admin Console (the Administrator role the Platform gives them). Standalone (tests,
 # a single install), the permission alone, as before. Reading a setting is never limited here.
 ADMINISTRATORS_ONLY = "Only your company's administrators change the CRM's settings, in the Admin Console."
 
 
 def settings_only(request: Request, access: Access) -> None:
-    """Refuses a change to a setting by anyone but an administrator, once connected to Bishnoi One."""
+    """Refuses a change to a setting by anyone but an administrator, once connected to Ovio."""
     if request.method != "GET" and request.app.state.settings.platform_api_url and not access.administrator:
         raise HTTPException(status.HTTP_403_FORBIDDEN, ADMINISTRATORS_ONLY)
 

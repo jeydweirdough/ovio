@@ -148,7 +148,7 @@ def test_calls_between_modules_are_not_counted(monkeypatch):
         inner = original()
 
         async def mark(scope, receive, send):
-            scope["bishnoi.internal"] = "crm"
+            scope["ovio.internal"] = "crm"
             await inner(scope, receive, send)
 
         return mark

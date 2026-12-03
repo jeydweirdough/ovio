@@ -46,7 +46,7 @@ def current_session(
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Please sign in.")
     record = db.scalar(select(SignInSession).where(SignInSession.token_hash == token_hash(credentials.credentials)))
     if record is None:
-        # Not a session of this module's own: in the one backend, the Bishnoi One account's token (one sign-in, M3).
+        # Not a session of this module's own: in the one backend, the Ovio account's token (one sign-in, M3).
         account = one_session.answer(request, APP_KEY, credentials.credentials)
         if account is not None:
             from modules.pharmacy.routers.auth import account_session

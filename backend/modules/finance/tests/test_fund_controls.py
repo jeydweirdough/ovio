@@ -92,11 +92,11 @@ def crm_answers(monkeypatch, code: int, body: bytes = b"{}") -> None:
 
 
 def test_a_refusal_says_trying_again_wont_help(monkeypatch, linked):
-    crm_answers(monkeypatch, 400, b'{"detail": "Say which company: its short name on Bishnoi One Platform."}')
+    crm_answers(monkeypatch, 400, b'{"detail": "Say which company: its short name on Ovio Platform."}')
     with pytest.raises(crm.CrmUnavailable) as e:
         crm.waiting_prices(linked)
     assert str(e.value) == (
-        "The CRM refused the request (400: Say which company: its short name on Bishnoi One Platform.). "
+        "The CRM refused the request (400: Say which company: its short name on Ovio Platform.). "
         "Trying again won't help. Please contact your system administrator."
     )
 

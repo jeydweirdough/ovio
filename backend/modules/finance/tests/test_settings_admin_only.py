@@ -1,4 +1,4 @@
-"""Connected to Bishnoi One, Finance's settings (taxes, number series, default accounts, expense categories,
+"""Connected to Ovio, Finance's settings (taxes, number series, default accounts, expense categories,
 automatic invoicing) are changed only by the company's administrators (2026-10-31). Standalone, as before."""
 
 from sqlalchemy import select

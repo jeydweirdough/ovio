@@ -1,7 +1,7 @@
 """Connections: the switchboard between applications (app/links.py).
 
     GET  /connect/links                     an application asks what it's linked to
-                                            (its connect key in X-Bishnoi-App-Key)
+                                            (its connect key in X-Ovio-App-Key)
     GET  /platform/connections              every application's connection, and every link
     POST /platform/applications/{id}/connect-key    a new connect key, shown once
     DELETE /platform/applications/{id}/connect-key  disconnects it
@@ -33,7 +33,7 @@ router = APIRouter(tags=["connections"])
 
 
 @router.get("/connect/links")
-def my_links(request: Request, db: DB, settings: SettingsDep, key: Annotated[str | None, Header(alias="X-Bishnoi-App-Key")] = None) -> dict:
+def my_links(request: Request, db: DB, settings: SettingsDep, key: Annotated[str | None, Header(alias="X-Ovio-App-Key")] = None) -> dict:
     app = links.app_of_request(db, request, key)
     if app is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "That connect key isn't one the platform made, or it was replaced. Make a new one in Connections.")

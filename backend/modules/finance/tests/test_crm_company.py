@@ -41,12 +41,12 @@ def test_every_call_names_the_company(sent):
     assert settings.crm_company == "2mg"  # kept as the CRM keeps it
     crm.find_customers(settings, "Reyes")
     crm.waiting_prices(settings)
-    assert [r.get_header("X-bishnoi-company") for r in sent] == ["2mg", "2mg"]
+    assert [r.get_header("X-ovio-company") for r in sent] == ["2mg", "2mg"]
 
 
 def test_unset_off_production_names_none(sent):
     crm.find_customers(Settings(**LINKED), None)
-    assert sent[0].get_header("X-bishnoi-company") is None
+    assert sent[0].get_header("X-ovio-company") is None
 
 
 def test_unset_in_production_says_so_without_calling(sent, monkeypatch):

@@ -11,12 +11,12 @@ def check_view_as(client, admin, other, other_email, admin_email):
     people = {p["email"]: p for g in roles for p in g["people"]}
     them, me_id = people[other_email], people[admin_email]["id"]
     assert client.post("/auth/view-as", json={"userId": them["id"]}, headers=admin).status_code == 200
-    as_them = {**admin, "X-Bishnoi-View-As": them["id"]}
+    as_them = {**admin, "X-Ovio-View-As": them["id"]}
     assert other_email in str(client.get("/auth/me", headers=as_them).json())  # answered as them
     assert client.post("/admin/users", json={}, headers=as_them).status_code == 403  # read-only
     # Only administrators view as someone.
     assert client.get("/auth/view-as", headers=other).status_code == 403
-    assert client.get("/auth/me", headers={**other, "X-Bishnoi-View-As": me_id}).status_code == 403
+    assert client.get("/auth/me", headers={**other, "X-Ovio-View-As": me_id}).status_code == 403
 
 
 def test_an_administrator_views_as_someone(client, ana, ben):

@@ -1,5 +1,5 @@
 """An operator is everywhere (decided 2026-10-27; the operator switch since step 4,
-2026-10-28): they run Bishnoi One itself, so they don't wait to be added to a company.
+2026-10-28): they run Ovio itself, so they don't wait to be added to a company.
 When one signs in, they have a membership at every active company where they had none,
 marked as made for an operator (via_operator); a company added since is added for them
 the next time. Such a membership only lets them in: it holds no role of the company's, isn't
@@ -32,7 +32,7 @@ def everywhere(db: Session, account: Account) -> int:
                               password_hash=account.password_hash, password_changed_at=account.password_changed_at or datetime.now(UTC))
             db.add(person)
             db.flush()
-            audit(db, "Bishnoi One", "user.created", category="security", target=person.email, target_type="user", target_id=person.id,
+            audit(db, "Ovio", "user.created", category="security", target=person.email, target_type="user", target_id=person.id,
                   company_id=company.id, fields=["as an operator"])
             added += 1
     return added

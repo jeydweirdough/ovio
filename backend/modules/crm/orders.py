@@ -1,22 +1,22 @@
-"""Raising an order in Bishnoi One Order from a ready quote.
+"""Raising an order in Ovio Order from a ready quote.
 
-Bishnoi One Order is its own application; the CRM only sends it the quote. "Raise
+Ovio Order is its own application; the CRM only sends it the quote. "Raise
 order" on a quote POSTs the payload below to
 
     {ORDERS_API_URL}/orders
-    X-Bishnoi-Key: {ORDERS_API_KEY}
+    X-Ovio-Key: {ORDERS_API_KEY}
     Idempotency-Key: {the quote's id}
     Content-Type: application/json
 
 and expects 200 or 201 with at least {"id": "...", "number": "..."}, plus
 optionally "url" (the order's page, for the "Open order" link) and "status".
-The same quote sent twice carries the same Idempotency-Key, so Bishnoi One Order can
+The same quote sent twice carries the same Idempotency-Key, so Ovio Order can
 answer with the order it already made instead of a second one.
 
 The payload (amounts in centavos, dates as YYYY-MM-DD):
 
     {
-      "source": "bishnoi-crm",
+      "source": "ovio-crm",
       "quote": {"id", "number", "createdAt", "validUntil", "terms", "notes", "priceType", "rx"},
       "customer": {"kind": "company" | "contact", "id", "name", "address", "email", "phone"},
       "team": {"id", "name"} | null,
@@ -47,7 +47,7 @@ TIMEOUT = 15  # seconds
 
 
 class OrdersUnavailable(Exception):
-    """Bishnoi One Order didn't answer, or refused: the message says which, for people."""
+    """Ovio Order didn't answer, or refused: the message says which, for people."""
 
 
 def text(record: Any, *names: str) -> str | None:
@@ -116,14 +116,14 @@ def customer_out(company: Company | None, contact: Contact | None, name: str) ->
 
 
 def payload(db: Session, quote: Quote, me: User, settings: Settings) -> dict:
-    """What Bishnoi One Order receives for a quote. See the module's docstring."""
+    """What Ovio Order receives for a quote. See the module's docstring."""
     contact = db.get(Contact, quote.contact_id) if quote.contact_id else None
     company = db.get(Company, quote.company_id) if quote.company_id else (contact.company if contact else None)
     team = db.get(Team, quote.team_id) if quote.team_id else None
     owner = db.get(User, quote.owner_id) if quote.owner_id else None
     letter = quote.letter or {}
     return {
-        "source": "bishnoi-crm",
+        "source": "ovio-crm",
         "quote": {
             "id": quote.id,
             "number": quote.number,
@@ -168,7 +168,7 @@ def direct_payload(db: Session, me: User, settings: Settings, *, company: Compan
     The person making it is its salesperson, as they own a quote they make."""
     team = me.team
     return {
-        "source": "bishnoi-crm",
+        "source": "ovio-crm",
         "quote": None,
         "pricing": {"priceType": kind.code, "priceTypeName": kind.name, "rx": rx, "notes": notes, "terms": terms,
                     "approvalReasons": list(priced.get("approvalReasons") or []), "warnings": warnings},
@@ -206,7 +206,7 @@ def place_direct(settings: Settings, body: dict) -> dict:
 
 
 def send(settings: Settings, quote_id: str, body: dict) -> dict:
-    """POSTs the order to Bishnoi One Order and returns what it made."""
+    """POSTs the order to Ovio Order and returns what it made."""
     request = urllib.request.Request(
         f"{settings.orders_api_url.rstrip('/')}/orders",
         data=json.dumps(body).encode(),
@@ -230,10 +230,10 @@ def send(settings: Settings, quote_id: str, body: dict) -> dict:
             detail = json.loads(e.read() or b"{}").get("detail") or ""
         except (ValueError, AttributeError):
             pass
-        message = f"Bishnoi One Order didn't take the order ({e.code})."
+        message = f"Ovio Order didn't take the order ({e.code})."
         raise OrdersUnavailable(f"{message} {detail}".strip() if isinstance(detail, str) else message) from e
     except (urllib.error.URLError, TimeoutError, ValueError) as e:
-        raise OrdersUnavailable("Bishnoi One Order can't be reached right now. Try again in a moment.") from e
+        raise OrdersUnavailable("Ovio Order can't be reached right now. Try again in a moment.") from e
     if not isinstance(made, dict) or not made.get("id") or not made.get("number"):
-        raise OrdersUnavailable("Bishnoi One Order answered without an order number.")
+        raise OrdersUnavailable("Ovio Order answered without an order number.")
     return made

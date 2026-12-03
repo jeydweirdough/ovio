@@ -45,14 +45,14 @@ class Settings(BaseSettings):
     first_admin_password: SecretStr | None = None
     # Which company's database the first administrator is made in (each company
     # has its own: app/tenants.py). Unset: DEFAULT_COMPANY on this computer, and
-    # none in production, where a company's administrators come from Bishnoi One.
+    # none in production, where a company's administrators come from Ovio.
     first_admin_company: str | None = None
     # How long a sign-in lasts.
     session_hours: int = 10
-    # Signing in with a Bishnoi One account: the platform's public key, base64 (its
+    # Signing in with an Ovio account: the platform's public key, base64 (its
     # /pass/key). Unset: only this app's own accounts sign in.
     platform_public_key: str | None = None
-    # Bishnoi One Platform's API: where Inventory asks whether a company is
+    # Ovio Platform's API: where Inventory asks whether a company is
     # registered, active and given Inventory (app/company.py). Each company has
     # a database of its own (app/tenants.py), made the first time it's used.
     platform_api_url: str | None = None
@@ -78,7 +78,7 @@ class Settings(BaseSettings):
     dead_stock_days: int = 180
 
     # The company this app belongs to, as its screens show it.
-    org_name: str = "Bishnoi One"
+    org_name: str = "Ovio"
     org_currency: str = "PHP"
     org_minor_units: int = 2
     org_locale: str = "en-PH"
@@ -138,9 +138,9 @@ class Settings(BaseSettings):
     discord_logs_webhook_url: SecretStr | None = None
     discord_max_per_minute: int = 30
 
-    # Other Bishnoi One apps allowed to read the catalogue and stock levels (the
+    # Other Ovio apps allowed to read the catalogue and stock levels (the
     # /integration endpoints), as name:key pairs in JSON, e.g.
-    # ["crm:<a long random key>"]. The app sends its key in X-Bishnoi-Key. Empty:
+    # ["crm:<a long random key>"]. The app sends its key in X-Ovio-Key. Empty:
     # nothing outside can read them.
     integration_keys: list[SecretStr] = []
 

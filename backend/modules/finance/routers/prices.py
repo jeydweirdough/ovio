@@ -1,6 +1,6 @@
 """Price approvals: every product's price is Finance's.
 
-What waits, read from Bishnoi One CRM each time (nothing is kept here):
+What waits, read from Ovio CRM each time (nothing is kept here):
 
 - prices a manager set in the CRM (a Doctor's, Patient's or Special price, for
   the company or one division): salespeople don't see one until it's approved;

@@ -1,5 +1,5 @@
 """Seeds the sales playbooks' KPIs and every division's scorecard (from
-bishnoi-crm/data, read 2026-10-22): Hospital (CHC, DSC, Mentor), Rx field CHC,
+ovio-crm/data, read 2026-10-22): Hospital (CHC, DSC, Mentor), Rx field CHC,
 MD Telesales (CHC, DSC), B2B CRR and NBD (CHC) and B2B DSC, B2C Online CHC,
 2MG SCM CHC and Training Coach.
 

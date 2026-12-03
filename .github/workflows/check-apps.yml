@@ -6,8 +6,8 @@
 # - every table it declares (__tablename__) starts with its prefix (nbcm_ for the CRM...),
 #   so modules can share one database; a new module adds its prefix to PREFIXES below;
 # - backend/main.py starts it (it's in MODULES).
-# And for the repository: no per-app API folders (bishnoi-<x>/backend) are back, no screens
-# outside the one app (bishnoi-one-app/frontend), and no secrets (.env, keys) or local data
+# And for the repository: no per-app API folders (ovio-<x>/backend) are back, no screens
+# outside the one app (ovio-app/frontend), and no secrets (.env, keys) or local data
 # (.data/) are committed.
 name: Check apps
 
@@ -55,11 +55,11 @@ jobs:
             done < <(grep -rhoE '__tablename__ = "[^"]+"' --include=*.py "$dir" --exclude-dir=tests --exclude-dir=migrations | sed -E 's/.*"([^"]+)"/\1/' | sort -u)
           done
 
-          for dir in bishnoi-*/; do
+          for dir in ovio-*/; do
             [ -d "$dir" ] || continue
             app="${dir%/}"
             [ -z "$(git ls-files "$app/backend" | head -1)" ] || fail "$app/backend: APIs are modules of the one backend now (backend/modules/<module>), not folders of their own"
-            [ "$app" = "bishnoi-one-app" ] || [ -z "$(git ls-files "$app/frontend" | head -1)" ] || fail "$app/frontend: screens go in the one app (bishnoi-one-app/frontend)"
+            [ "$app" = "ovio-app" ] || [ -z "$(git ls-files "$app/frontend" | head -1)" ] || fail "$app/frontend: screens go in the one app (ovio-app/frontend)"
           done
 
           secrets="$(git ls-files | grep -E '(^|/)(\.env(\.[^/]*)?|[^/]*\.(pem|key))$|(^|/)\.data/' | grep -vE '(^|/)\.env\.example$' || true)"

@@ -365,7 +365,7 @@ def _signer(db: Session, by: dict):
         found = db.scalar(select(User).where(func.lower(User.email) == str(by["email"]).lower()))
     if found is not None:
         return found
-    return SimpleNamespace(id=None, email=str(by.get("email") or "Bishnoi One")[:254], full_name=str(by.get("name") or "")[:120])
+    return SimpleNamespace(id=None, email=str(by.get("email") or "Ovio")[:254], full_name=str(by.get("name") or "")[:120])
 
 
 def decided_on_slip(db: Session, data: dict, slug: str | None) -> None:

@@ -1,7 +1,7 @@
 """Import employee accounts and commercial hierarchy from Excel workbooks into:
-1. Bishnoi CRM tenant database: crm-getmeds.db (and crm.db)
-2. Bishnoi One Platform SSO database: platform.db
-3. Bishnoi Executive Admin database: admin.db
+1. Ovio CRM tenant database: crm-getmeds.db (and crm.db)
+2. Ovio Platform SSO database: platform.db
+3. Ovio Executive Admin database: admin.db
 
 Sources:
 - STRUCTURE UPDATED.xlsx (Commercial sales hierarchy, territories, and headquarters)
@@ -25,10 +25,10 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..",
 STRUCTURE_XLSX = r"C:\Users\Getmeds Backend\Downloads\STRUCTURE UPDATED.xlsx"
 EMPLOYEES_XLSX = r"C:\Users\Getmeds Backend\Downloads\employees_2026-10-10.xlsx"
 
-CRM_GETMEDS_DB = r"C:\Users\Getmeds Backend\Desktop\bishnoi-one\bishnoi-crm\backend\.data\crm-getmeds.db"
-CRM_DB = r"C:\Users\Getmeds Backend\Desktop\bishnoi-one\bishnoi-crm\backend\.data\crm.db"
-PLATFORM_DB = r"C:\Users\Getmeds Backend\Desktop\bishnoi-one\bishnoi-platform\backend\.data\platform.db"
-ADMIN_DB = r"C:\Users\Getmeds Backend\Desktop\bishnoi-one\bishnoi-admin\backend\.data\admin.db"
+CRM_GETMEDS_DB = r"C:\Users\Getmeds Backend\Desktop\ovio\ovio-crm\backend\.data\crm-getmeds.db"
+CRM_DB = r"C:\Users\Getmeds Backend\Desktop\ovio\ovio-crm\backend\.data\crm.db"
+PLATFORM_DB = r"C:\Users\Getmeds Backend\Desktop\ovio\ovio-platform\backend\.data\platform.db"
+ADMIN_DB = r"C:\Users\Getmeds Backend\Desktop\ovio\ovio-admin\backend\.data\admin.db"
 
 GETMEDS_COMPANY_ID = "724d4179-c200-4be9-9567-07f7c7b811f4"
 
@@ -330,7 +330,7 @@ def load_data():
     return all_employees, employees_by_email, commercial_accounts
 
 def sync_platform_db(all_employees, commercial_accounts, pwd_hash):
-    print("\n--- Synchronizing Bishnoi One Platform (platform.db) ---")
+    print("\n--- Synchronizing Ovio Platform (platform.db) ---")
     conn = sqlite3.connect(PLATFORM_DB)
     c = conn.cursor()
 
@@ -626,7 +626,7 @@ def sync_admin_db(all_employees, email_to_identity_id, pwd_hash):
 
 def main():
     print("=================================================================")
-    print("   BISHNOI ONE COMMERCIAL HIERARCHY & EMPLOYEE IMPORT PIPELINE   ")
+    print("   OVIO COMMERCIAL HIERARCHY & EMPLOYEE IMPORT PIPELINE   ")
     print("=================================================================")
 
     # 1. Backups

@@ -66,18 +66,18 @@ def test_an_application_is_given_its_companys_services(client, ana):
     client.put(f"/platform/companies/{getmeds['id']}/services/smtp", json={"values": smtp, "enabled": True}, headers=ana)
     client.put(f"/platform/companies/{getmeds['id']}/services/zoho_books", json={"values": ZOHO}, headers=ana)  # filled in, but off
 
-    asked = client.get("/connect/services", params={"company": getmeds["slug"]}, headers={"X-Bishnoi-App-Key": crm})
+    asked = client.get("/connect/services", params={"company": getmeds["slug"]}, headers={"X-Ovio-App-Key": crm})
     assert asked.status_code == 200
     assert asked.json()["services"] == {"smtp": smtp}
     # Another application isn't given the CRM's services; a company without the CRM gives nothing.
-    assert client.get("/connect/services", params={"company": getmeds["slug"]}, headers={"X-Bishnoi-App-Key": inventory}).json()["services"] == {}
-    assert client.get("/connect/services", params={"company": other["slug"]}, headers={"X-Bishnoi-App-Key": crm}).json()["services"] == {}
+    assert client.get("/connect/services", params={"company": getmeds["slug"]}, headers={"X-Ovio-App-Key": inventory}).json()["services"] == {}
+    assert client.get("/connect/services", params={"company": other["slug"]}, headers={"X-Ovio-App-Key": crm}).json()["services"] == {}
     # No connect key, no answer.
     assert client.get("/connect/services", params={"company": getmeds["slug"]}).status_code == 401
 
 
 def test_an_application_keeps_its_data_key_through_new_connect_keys(client, ana):
-    first = client.get("/connect/links", headers={"X-Bishnoi-App-Key": connect(client, ana, "crm")}).json()["dataKey"]
-    again = client.get("/connect/links", headers={"X-Bishnoi-App-Key": connect(client, ana, "crm")}).json()["dataKey"]
+    first = client.get("/connect/links", headers={"X-Ovio-App-Key": connect(client, ana, "crm")}).json()["dataKey"]
+    again = client.get("/connect/links", headers={"X-Ovio-App-Key": connect(client, ana, "crm")}).json()["dataKey"]
     assert first and first == again
-    assert client.get("/connect/links", headers={"X-Bishnoi-App-Key": connect(client, ana, "inventory")}).json()["dataKey"] != first
+    assert client.get("/connect/links", headers={"X-Ovio-App-Key": connect(client, ana, "inventory")}).json()["dataKey"] != first

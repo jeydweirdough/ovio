@@ -1,4 +1,4 @@
-"""Connected to Bishnoi One, Inventory's settings (categories, brands, units, couriers, warehouses and their
+"""Connected to Ovio, Inventory's settings (categories, brands, units, couriers, warehouses and their
 locations) are changed only by the company's administrators (2026-10-31). Standalone, as before."""
 
 from sqlalchemy import select

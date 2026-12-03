@@ -20,7 +20,7 @@ from modules.finance.ledger import settings as posting_settings
 from modules.finance.models import Bill, Supplier
 from modules.finance.payables import origin_by_name, work_out
 
-ACTOR = "Bishnoi One"
+ACTOR = "Ovio"
 
 
 def vendor_for(db: Session, data: dict, why: str | None = None) -> Supplier:

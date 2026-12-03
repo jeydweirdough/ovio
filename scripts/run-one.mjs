@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * Bishnoi One on this computer, in one go: the one backend (every module's API, port 8300)
+ * Ovio on this computer, in one go: the one backend (every module's API, port 8300)
  * and the one app (every module's screens, http://localhost:4301).
  *
  *   npm run one                  # prepare what's missing, then run both; Ctrl+C stops both
  *   npm run one -- --setup       # prepare only (npm run setup)
  *   npm run backend              # the backend only   (= npm run one -- --backend)
- *   npm run bishnoi-one-app      # the screens only   (= npm run one -- --web)
- *   npm run bishnoi-one-app:app  # both, the screens in a desktop window (desktop/main.mjs)
+ *   npm run ovio-app      # the screens only   (= npm run one -- --web)
+ *   npm run ovio-app:app  # both, the screens in a desktop window (desktop/main.mjs)
  *
  * Each line is marked [backend], [one] or [app]. If one part stops, the others are stopped too.
  * The backend starts first and the screens once it answers /health.
@@ -37,7 +37,7 @@ if (setupOnly) {
 }
 
 // ---- Run -------------------------------------------------------------------------------------
-if (runWeb) console.log(paint("32", `\n  Bishnoi One: http://localhost:${WEB_PORT}   (sign in with your Bishnoi One account)`));
+if (runWeb) console.log(paint("32", `\n  Ovio: http://localhost:${WEB_PORT}   (sign in with your Ovio account)`));
 if (runBackend) console.log(paint("2", `  Backend:     http://127.0.0.1:${BACKEND_PORT}  (/health; each module under its path, docs at /<module>/docs)`));
 console.log(paint("2", "  Ctrl+C stops everything.\n"));
 
@@ -108,7 +108,7 @@ if (runWeb && !stopping) start("one", "34", "npm", ["run", "dev"], FRONTEND);
 if (asApp && !stopping) {
   const electron = join(DESKTOP, "node_modules", "electron", "cli.js");
   if (!existsSync(electron)) fail("The desktop window's packages are missing: run npm install in desktop/.");
-  start("app", "33", process.execPath, [electron, DESKTOP, "--bishnoi-app=bishnoi-one-app"], ROOT, true);
+  start("app", "33", process.execPath, [electron, DESKTOP, "--ovio-app=ovio-app"], ROOT, true);
 }
 
-process.title = "bishnoi-one";
+process.title = "ovio";

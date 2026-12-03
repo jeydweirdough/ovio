@@ -1,6 +1,6 @@
 """One email, one account (decided 2026-10-29).
 
-- An email is one account anywhere in Bishnoi One: one company's person, or an operator (who has
+- An email is one account anywhere in Ovio: one company's person, or an operator (who has
   no company and goes into any). Adding an email that is already someone's reads "This email isn't
   available", never saying whose.
 - Any email will do (Gmail too): whoever manages a company's employees adds them with the email they

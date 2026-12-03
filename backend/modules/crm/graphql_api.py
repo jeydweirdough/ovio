@@ -2,7 +2,7 @@
 
     POST /graphql   {"query": "...", "variables": {...}}
 
-The rule across Bishnoi One: what a page reads comes through here; everything
+The rule across Ovio: what a page reads comes through here; everything
 else stays REST: saving (its checks and audit log), sign-in, files (uploads,
 imports, exports, prints), app-to-app calls and outside services (webhooks).
 

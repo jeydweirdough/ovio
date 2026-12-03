@@ -18,8 +18,8 @@ httpx / urllib looked up at call time (so tests that stand in for them still wor
 
 Trust: an in-process request carries scope[MARK] = the caller's key. Only this file sets it; a
 request from outside comes through backend/main.py, which takes the key out of every scope it
-passes on, and no header is ever read for it. A module's key check (X-Bishnoi-Key for another
-module, X-Bishnoi-App-Key for the Platform) takes `caller(request)` as that app instead of a key,
+passes on, and no header is ever read for it. A module's key check (X-Ovio-Key for another
+module, X-Ovio-App-Key for the Platform) takes `caller(request)` as that app instead of a key,
 so modules in the one backend need no connection keys. Keys given still work (modules outside it).
 """
 
@@ -38,9 +38,9 @@ import anyio
 import anyio.from_thread
 import httpx
 
-log = logging.getLogger("bishnoi.inprocess")
+log = logging.getLogger("ovio.inprocess")
 
-MARK = "bishnoi.internal"
+MARK = "ovio.internal"
 
 ASGIApp = Callable[[MutableMapping[str, Any], Callable, Callable], Awaitable[None]]
 
@@ -103,7 +103,7 @@ def linked(url: str | None, key: Any) -> bool:
     return bool(url and (key or serves(url)))
 
 
-def key_header(key: Any, name: str = "X-Bishnoi-Key") -> dict[str, str]:
+def key_header(key: Any, name: str = "X-Ovio-Key") -> dict[str, str]:
     """{name: key} when there is a key (a SecretStr or str), else nothing (in-process needs none)."""
     if not key:
         return {}

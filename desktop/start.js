@@ -1,6 +1,6 @@
 // The starting screen: which app, how far it has got, and what to do if it doesn't come up.
 const asked = new URLSearchParams(location.search);
-const name = asked.get("name") ?? "Bishnoi One";
+const name = asked.get("name") ?? "Ovio";
 
 document.title = name;
 document.getElementById("name").textContent = name;
@@ -25,7 +25,7 @@ function show(done) {
 }
 
 show(0);
-window.bishnoi?.onStep?.(show);
+window.ovio?.onStep?.(show);
 
 const SLOW_AFTER_MS = 45_000;
 setTimeout(() => (document.getElementById("slow").hidden = false), SLOW_AFTER_MS);

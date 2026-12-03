@@ -43,7 +43,7 @@ def test_the_platform_keeps_an_admin(client, ana):
     assert client.patch(f"/platform/staff/{eve}", json={"role": "member"}, headers=ana).status_code == 200
 
 
-def test_staff_have_one_password_their_bishnoi_one_accounts(client, ana):
+def test_staff_have_one_password_their_ovio_accounts(client, ana):
     """2026-10-27: a staff password reset left the person's account password as it was."""
     from modules.platform.tests.conftest import make_company
 
@@ -82,6 +82,6 @@ def test_a_platform_admin_signs_in_without_being_added_to_a_company(client, ana)
     assert {c["slug"] for c in me["companies"]} == {getmeds["slug"], northwind["slug"]}
 
     # Support isn't: a company adds them like anyone else (they have an account, at no company yet).
-    client.post("/platform/staff", json={"fullName": "Sam Support", "email": "sam@bishnoi.test", "role": "member", "password": "staff password 2"}, headers=ana)
-    r = client.post("/identity/login", json={"email": "sam@bishnoi.test", "password": "staff password 2"})
+    client.post("/platform/staff", json={"fullName": "Sam Support", "email": "sam@ovio.test", "role": "member", "password": "staff password 2"}, headers=ana)
+    r = client.post("/identity/login", json={"email": "sam@ovio.test", "password": "staff password 2"})
     assert r.status_code == 403 and "isn't at any company" in r.json()["detail"]

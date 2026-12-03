@@ -93,7 +93,7 @@ def keep_an_administrator(db: Session) -> None:
         )
 
 
-# A settings change (2026-10-31): connected to Bishnoi One, Inventory's settings are changed only by the company's
+# A settings change (2026-10-31): connected to Ovio, Inventory's settings are changed only by the company's
 # administrators, from the Admin Console (the Administrator role the Platform gives them). Standalone (tests,
 # a single install), the permission alone, as before. Reading a setting is never limited here.
 ADMINISTRATORS_ONLY = "Only your company's administrators change Inventory's settings, in the Admin Console."

@@ -1,4 +1,4 @@
-"""Connected to Bishnoi One, the CRM's settings are changed only by the company's administrators (2026-10-31):
+"""Connected to Ovio, the CRM's settings are changed only by the company's administrators (2026-10-31):
 a role that holds a settings permission may still read, but its changes are refused. Standalone, as before
 (tests/test_customers.py)."""
 

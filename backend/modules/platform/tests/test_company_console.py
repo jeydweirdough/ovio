@@ -72,9 +72,9 @@ def test_operators_are_a_switch_on_the_account(client, ana, getmeds):
     assert client.put(f"/platform/operators/{ops['operators'][0]['id']}", json={"isOperator": False}, headers=ana).status_code == 409
     # GetMeds' Jade isn't made an operator: an operator has an email of their own (2026-10-29).
     assert client.put(f"/platform/operators/{found[0]['id']}", json={"isOperator": True}, headers=ana).status_code == 409
-    r = client.post("/platform/operators", json={"email": "jade@bishnoione.test", "fullName": "Jade Madigal", "password": "long enough 1"}, headers=ana)
+    r = client.post("/platform/operators", json={"email": "jade@ovio.test", "fullName": "Jade Madigal", "password": "long enough 1"}, headers=ana)
     assert r.status_code == 201 and r.json()["operator"]["isOperator"]
-    token = client.post("/identity/login", json={"email": "jade@bishnoione.test", "password": "long enough 1"}).json()["accessToken"]
+    token = client.post("/identity/login", json={"email": "jade@ovio.test", "password": "long enough 1"}).json()["accessToken"]
     op = {"Authorization": f"Bearer {token}"}
     assert client.get("/identity/me", headers=op).json()["staff"] == "admin"
     assert client.get("/platform/companies", headers=op).status_code == 200
@@ -84,14 +84,14 @@ def test_operators_are_a_switch_on_the_account(client, ana, getmeds):
     assert client.get("/identity/me", headers=getmeds["jade"]["h"]).json()["staff"] is None
     # And the doors they had only as an operator close with it (2026-11-01): nothing left to sign in to.
     assert client.get("/identity/me", headers=op).status_code == 401
-    assert client.post("/identity/login", json={"email": "jade@bishnoione.test", "password": "long enough 1"}).status_code == 403
+    assert client.post("/identity/login", json={"email": "jade@ovio.test", "password": "long enough 1"}).status_code == 403
 
 
 def test_the_staff_sign_in_is_closed_on_a_server(app, client):
     app.state.settings.environment = "production"
     try:
         r = client.post("/auth/login", json={"email": "ana@example.com", "password": PASSWORD})
-        assert r.status_code == 403 and "Bishnoi One account" in r.json()["detail"]
+        assert r.status_code == 403 and "Ovio account" in r.json()["detail"]
     finally:
         app.state.settings.environment = "development"
 

@@ -261,8 +261,8 @@ def test_giving_and_taking_a_module(client, getmeds):
     assert client.put(f"/identity/access/people/{jade}/apps/finance", headers=h).status_code == 404  # GetMeds doesn't have it
 
 
-def test_staff_open_the_console_with_their_bishnoi_one_account(client, ana, getmeds):
-    """One sign-in (decided 2026-10-24): a Bishnoi One account whose email is staff's acts as that staff member."""
+def test_staff_open_the_console_with_their_ovio_account(client, ana, getmeds):
+    """One sign-in (decided 2026-10-24): an Ovio account whose email is staff's acts as that staff member."""
     from modules.platform.tests.conftest import PASSWORD
 
     token = client.post("/identity/login", json={"email": "ana@example.com", "password": PASSWORD}).json()["accessToken"]  # Ana is an operator

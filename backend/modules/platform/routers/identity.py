@@ -1,11 +1,11 @@
-"""Bishnoi One accounts: the companies' people signing in once, here, for every
+"""Ovio accounts: the companies' people signing in once, here, for every
 application they have been given.
 
 - /identity/login, /identity/logout: their sign-in (not the console's staff).
 - /identity/me: who they are, and the applications they may open.
 - /identity/switch: to another company they work for (same email, one password).
 - /identity/pass: a pass into one application (app/passes.py), sent back to
-  that application's own address (or to Bishnoi One.exe on the same PC) only;
+  that application's own address (or to Ovio.exe on the same PC) only;
   for the company they're in, or another of theirs when it names one.
 - /identity/password: changing their password (at every company of theirs).
 - Sign-in security (2026-10-30, app/sign_in.py): /identity/login/code (the two-step code), forgot
@@ -46,12 +46,12 @@ from modules.platform.passes import ISSUER, PassUnavailable, issue, key_id, pers
 from modules.platform import passwords
 from modules.platform.security import DUMMY_HASH, MAX_PASSWORD, check_password_rules, hash_password, new_token, token_hash, verify_password
 
-router = APIRouter(tags=["bishnoi accounts"])
+router = APIRouter(tags=["ovio accounts"])
 
-WRONG = "That email and password don't match a Bishnoi One account."
+WRONG = "That email and password don't match an Ovio account."
 _bearer = HTTPBearer(auto_error=False)
 
-# Bishnoi One.exe runs the applications on the PC itself, on these ports.
+# Ovio.exe runs the applications on the PC itself, on these ports.
 DESKTOP_PORTS = range(47300, 47400)
 RETURN_PATH = "/auth/platform"
 
@@ -61,15 +61,15 @@ def current_identity(
     db: Annotated[Session, Depends(get_db)],
 ) -> tuple[IdentitySession, Identity]:
     if credentials is None:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Please sign in with your Bishnoi One account.")
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Please sign in with your Ovio account.")
     record = db.scalar(select(IdentitySession).where(IdentitySession.token_hash == token_hash(credentials.credentials)))
     if record is None or record.revoked_at is not None or as_utc(record.expires_at) <= datetime.now(UTC):
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Your Bishnoi One sign-in has ended. Please sign in again.")
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Your Ovio sign-in has ended. Please sign in again.")
     person = db.get(Identity, record.identity_id)
     account = account_of(db, person) if person else None
     changed = account and account.password_changed_at and as_utc(record.created_at) < as_utc(account.password_changed_at)
     if person is None or person.status != "active" or account is None or account.status != "active" or changed:
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Your Bishnoi One sign-in has ended. Please sign in again.")
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Your Ovio sign-in has ended. Please sign in again.")
     return record, person
 
 
@@ -126,7 +126,7 @@ def login(body: LoginIn, db: DB, settings: SettingsDep, address: Address, respon
         db.commit()
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, WRONG)
     if account.status != "active":
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "This Bishnoi One account is suspended. Ask your company's administrator.")
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "This Ovio account is suspended. Ask your company's administrator.")
     # An operator needn't be added to a company: they have a membership at every one (app/platform_admins.py).
     if account.is_operator:
         platform_admins.everywhere(db, account)
@@ -135,11 +135,11 @@ def login(body: LoginIn, db: DB, settings: SettingsDep, address: Address, respon
     # At the company they last worked in, of those they can work in now.
     open_rows = usable(db, rows)
     if not rows:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Your Bishnoi One account isn't at any company yet. Ask your company's administrator to add you.")
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Your Ovio account isn't at any company yet. Ask your company's administrator to add you.")
     if not open_rows:
         if all(r.status != "active" for r in rows):
-            raise HTTPException(status.HTTP_403_FORBIDDEN, "This Bishnoi One account is suspended. Ask your company's administrator.")
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Your company's Bishnoi One access is suspended. Ask your company's administrator.")
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "This Ovio account is suspended. Ask your company's administrator.")
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Your company's Ovio access is suspended. Ask your company's administrator.")
     sign_in.cleared(db, email)
     response.headers["Cache-Control"] = "no-store"
     # Two-step sign-in: the password was right; the session opens once the code is (POST /identity/login/code).
@@ -184,7 +184,7 @@ def login_code(body: CodeIn, db: DB, settings: SettingsDep, address: Address, re
     link.used_at = datetime.now(UTC)
     person = db.get(Identity, link.identity_id) if link.identity_id else None
     if person is None or person.status != "active":
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Your Bishnoi One access is suspended. Ask your company's administrator.")
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Your Ovio access is suspended. Ask your company's administrator.")
     sign_in.cleared(db, account.email)
     account.last_sign_in_at = datetime.now(UTC)
     if recovered:
@@ -268,7 +268,7 @@ def me(signed: Signed, db: DB, settings: SettingsDep) -> dict:
         ),
         # Their one role at the company (app/access_roles.py), when they have one.
         "role": role.name if role else None,
-        # Also Bishnoi One staff here (same email): "admin" (Platform Admin) or "member" (Support), else None.
+        # Also Ovio staff here (same email): "admin" (Platform Admin) or "member" (Support), else None.
         # The one app's Admin Console shows companies, APIs and accounts to them (app/deps.py staff_by_account).
         # An operator (step 5: the switch on their account) sees the Operations area: "admin", else None.
         "staff": "admin" if (account := account_of(db, person)) and account.is_operator else None,
@@ -299,7 +299,7 @@ def at_company(db: Session, person: Identity, slug: str) -> Identity:
     for row, company in usable(db, same_person(db, person.email)):
         if company.slug == slug.strip().lower():
             return row
-    raise HTTPException(status.HTTP_403_FORBIDDEN, "You don't work for that company on Bishnoi One, or its access is suspended. Ask its administrator.")
+    raise HTTPException(status.HTTP_403_FORBIDDEN, "You don't work for that company on Ovio, or its access is suspended. Ask its administrator.")
 
 
 @router.post("/identity/switch")
@@ -321,7 +321,7 @@ class PassIn(Api):
 
 
 def check_return(app: Application, return_to: str, settings) -> str:
-    """The pass goes back only to the application's own address, or to Bishnoi One.exe on this PC."""
+    """The pass goes back only to the application's own address, or to Ovio.exe on this PC."""
     try:
         target = urlsplit(return_to)
     except ValueError:
@@ -349,17 +349,17 @@ def may_open(db: Session, settings, person: Identity, app: Application) -> tuple
     for a pass and for a module of the one backend asking about an account session (/internal/session)."""
     company = db.get(Company, person.company_id)
     if company is None or company.status != "active":
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Your company's Bishnoi One access is suspended. Ask your company's administrator.")
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Your company's Ovio access is suspended. Ask your company's administrator.")
     if db.get(CompanyApp, (company.id, app.id)) is None:
         raise HTTPException(status.HTTP_403_FORBIDDEN, f"{company.name} doesn't have {app.name}. Ask your company's administrator.")
     grant = grant_of(db, person, app)
     if grant is None:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, f"Your Bishnoi One account doesn't include {app.name}. Ask your company's administrator for access.")
+        raise HTTPException(status.HTTP_403_FORBIDDEN, f"Your Ovio account doesn't include {app.name}. Ask your company's administrator for access.")
     holder = account_of(db, person)
     if holder is not None and holder.must_change_password:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Change the password you were given first: open Bishnoi One and choose your own.")
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Change the password you were given first: open Ovio and choose your own.")
     if sign_in.needs_two_step(settings, holder, runs_company(db, person)):
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "Set up two-step sign-in first: open Bishnoi One, Your profile.")
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Set up two-step sign-in first: open Ovio, Your profile.")
     return company, grant
 
 
@@ -380,7 +380,7 @@ def internal_session(caller: Annotated[str, Depends(from_a_module)], signed: Sig
     record, person = signed
     app = db.scalar(select(Application).where(Application.key == caller, Application.is_active))
     if app is None:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, "This part isn't on Bishnoi One.")
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "This part isn't on Ovio.")
     company, grant = may_open(db, settings, person, app)
     answer = person_claims(person, company, grant, role_for_pass(db, person, app), placement(db, person), company_admin=runs_company(db, person))
     answer["signedInAt"] = as_utc(record.created_at).isoformat()
@@ -496,7 +496,7 @@ def remove_signature(body: PasswordOnly, signed: Signed, db: DB) -> dict:
 
 
 @router.get("/connect/signature")
-def signature_for_app(request: Request, db: DB, identity: str = Query(max_length=36), key: Annotated[str | None, Header(alias="X-Bishnoi-App-Key")] = None) -> dict:
+def signature_for_app(request: Request, db: DB, identity: str = Query(max_length=36), key: Annotated[str | None, Header(alias="X-Ovio-App-Key")] = None) -> dict:
     """A person's current signature, for an app placing their signed step (its connect key; only for a
     company that has the app). The app keeps its own copy with what was signed."""
     from modules.platform import links
@@ -549,10 +549,10 @@ def forgot_password(body: ForgotIn, db: DB, settings: SettingsDep, address: Addr
     if account is not None and rows and sign_in.count_unused(db, account.id, "reset") < 3:
         token = sign_in.make_link(db, account, "reset", settings.reset_link_hours)
         url = sign_in.site(db, settings) + sign_in.link_path("reset", token)
-        sent = sign_in.send(db, settings, rows[0][1].id, account.email, "Choose a new Bishnoi One password",
-                            f"Hello {account.full_name},\n\nSomeone asked to reset the password of your Bishnoi One account ({account.email}). "
+        sent = sign_in.send(db, settings, rows[0][1].id, account.email, "Choose a new Ovio password",
+                            f"Hello {account.full_name},\n\nSomeone asked to reset the password of your Ovio account ({account.email}). "
                             f"To choose a new one, open this link within {settings.reset_link_hours} hour(s):\n\n{url}\n\n"
-                            "If it wasn't you, ignore this email: your password stays as it is.\n\nBishnoi One")
+                            "If it wasn't you, ignore this email: your password stays as it is.\n\nOvio")
         audit(db, email, "identity.reset_requested" if sent else "identity.reset_not_sent", category="security", target=email, target_type="account",
               target_id=account.id, company_id=rows[0][1].id, address=address)
         db.commit()

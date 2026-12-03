@@ -1,4 +1,4 @@
-# Bishnoi One CRM: implementation roadmap (RX Business and B2B)
+# Ovio CRM: implementation roadmap (RX Business and B2B)
 
 **Company:** GetMeds Philippines · **Prepared:** 25 October 2026 · **Phase:** 1 (documentation only; no application code, data or schema was changed)
 **Source of truth:** the business requirements of 25 October 2026 ("REA Benchmarking & Business Requirements"), checked against the repository at commit `0b2a686` plus the uncommitted sidebar and report-kit work.
@@ -41,8 +41,8 @@ Verified in the repository; file references are the evidence.
 
 | Requirement | Status | Evidence |
 |---|---|---|
-| A sale = Finance invoice issued (sent or paid) for the salesperson on it | Built | Finance `nbfi_invoices.salesperson_id` (migration 0012); statuses draft/issued/void, paid = issued with `paid_centavos` (`bishnoi-finance/backend/app/models.py`); feed `GET /integration/sales` (`routers/integration.py`); CRM `kpis._issued()` |
-| Scorecards per team and role, bands, caps, team and team-average scopes | Built | `bishnoi-crm/backend/app/scorecards.py`, `app/tools/seed_scorecards.py` (12 cards, 26 KPIs) |
+| A sale = Finance invoice issued (sent or paid) for the salesperson on it | Built | Finance `nbfi_invoices.salesperson_id` (migration 0012); statuses draft/issued/void, paid = issued with `paid_centavos` (`ovio-finance/backend/app/models.py`); feed `GET /integration/sales` (`routers/integration.py`); CRM `kpis._issued()` |
+| Scorecards per team and role, bands, caps, team and team-average scopes | Built | `ovio-crm/backend/app/scorecards.py`, `app/tools/seed_scorecards.py` (12 cards, 26 KPIs) |
 | RX Field CHC, MD Telesales CHC, B2B NBD/CRR CHC, B2B DSC exactly as specified | Built (seeded) | `CARDS` in `seed_scorecards.py` (`rx_chc`, `mdt_chc`, `b2b_nbd_chc`, `b2b_crr_chc`, `b2b_dsc`) |
 | Ria worked example | Built (test) | `tests/test_scorecards.py::test_a_rep_is_scored_on_their_divisions_card` and `::test_a_missed_gate_caps_the_month...` |
 | Manual monthly results, targets per person/team | Built | `routers/kpis.py` `/kpi-entries`, `/kpi-targets` (audited) |

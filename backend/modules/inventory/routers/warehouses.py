@@ -193,7 +193,7 @@ def locate_warehouse(_: Manage, me: CurrentUser, db: DB, warehouse_id: str) -> d
         r = httpx.get(
             GEOCODER,
             params={"q": w.address, "format": "json", "limit": 1, "countrycodes": "ph"},
-            headers={"User-Agent": "Bishnoi One Inventory (warehouse pins)"},
+            headers={"User-Agent": "Ovio Inventory (warehouse pins)"},
             timeout=10,
         )
         hits = r.json() if r.status_code == 200 else []

@@ -1,4 +1,4 @@
-"""Who in Finance decided a price: their name, as Bishnoi One Finance sends it.
+"""Who in Finance decided a price: their name, as Ovio Finance sends it.
 
 Finance approves prices in its own app, where its people aren't CRM users, so
 approved_by_id stays empty for them and the name says who.

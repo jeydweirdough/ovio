@@ -106,7 +106,7 @@ def permitted(permission: str) -> type[User]:
     return Annotated[User, Depends(check)]  # type: ignore[return-value]
 
 
-# A settings change (2026-10-31): connected to Bishnoi One, Finance's settings are changed only by the company's
+# A settings change (2026-10-31): connected to Ovio, Finance's settings are changed only by the company's
 # administrators, from the Admin Console (the Administrator role the Platform gives them). Standalone (tests,
 # a single install), the permission alone, as before. Reading a setting is never limited here.
 ADMINISTRATORS_ONLY = "Only your company's administrators change Finance's settings, in the Admin Console."
@@ -133,7 +133,7 @@ def settings_allowed(permission: str) -> type[Access]:
 
 def settings_permitted(permission: str) -> type[User]:
     """permitted(permission) for a settings endpoint: the person, once their role allows it; its changes,
-    once connected to Bishnoi One, only by an administrator (settings_change)."""
+    once connected to Ovio, only by an administrator (settings_change)."""
     check_access = settings_change(permission)
 
     def check(request: Request, access: CurrentAccess) -> User:

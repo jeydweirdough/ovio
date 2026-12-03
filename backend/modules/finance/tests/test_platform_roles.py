@@ -1,4 +1,4 @@
-"""Roles from Bishnoi One Platform (app/platform_roles.py, decided 2026-10-23):
+"""Roles from Ovio Platform (app/platform_roles.py, decided 2026-10-23):
 the Platform sends the company's roles and who holds them, signed; they are kept
 in this application's role tables, by name, and people's roles set by email."""
 
@@ -26,9 +26,9 @@ def fresh():
 
 
 def note(kind="roles", key=KEY, **over) -> str:
-    """A note as the Platform signs it (bishnoi-platform app/access_roles.py)."""
+    """A note as the Platform signs it (ovio-platform app/access_roles.py)."""
     now = int(time.time())
-    claims = {"iss": "bishnoi-platform", "aud": APP, "kind": kind, "company": "c1", "slug": "getmeds", "iat": now, "exp": now + 600,
+    claims = {"iss": "ovio-platform", "aud": APP, "kind": kind, "company": "c1", "slug": "getmeds", "iat": now, "exp": now + 600,
               "jti": secrets.token_urlsafe(12), "roles": [], "people": [], **over}
     head = b64(json.dumps({"alg": "EdDSA", "typ": "JWT", "kid": "test"}).encode())
     body = b64(json.dumps(claims).encode())

@@ -4,7 +4,7 @@ Mail goes out through an email delivery service's SMTP server (its host,
 port, user name and password in the settings); nothing is hosted here.
 
 Where the SMTP details come from (decided 2026-10-27): the company's "Email
-sending" service on Bishnoi One Platform (Brevo or any SMTP service, filled in
+sending" service on Ovio Platform (Brevo or any SMTP service, filled in
 on the company's Connections tab), so nothing is set on this server. The
 settings below still win when EMAIL_ENABLED is set:
     EMAIL_ENABLED  true: send with the SMTP_* settings here
@@ -36,7 +36,7 @@ from modules.crm.access import permissions_of
 from modules.crm.config import Settings
 from modules.crm.models import Quote, User
 
-log = logging.getLogger("bishnoi.mail")
+log = logging.getLogger("ovio.mail")
 
 BRAND = "#1F3864"
 

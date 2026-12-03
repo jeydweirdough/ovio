@@ -4,14 +4,14 @@ Someone already there (the same email at that company) keeps their record and
 is given the CRM if they didn't have it. Nobody is changed or removed.
 
     uv run python -m modules.platform.tools.import_crm_people --company getmeds \\
-        --crm-db "sqlite:///../../bishnoi-crm/backend/.data/crm-getmeds.db" [--dry-run]
+        --crm-db "sqlite:///../../ovio-crm/backend/.data/crm-getmeds.db" [--dry-run]
 
 --crm-db is that company's CRM database (on Neon: the CRM project's pooled
 address with the company's database, …/neondb_getmeds). The platform written
 to is this app's DATABASE_URL, or --platform-db to name another (the online
 one). Accounts at .test addresses (the demo accounts) are left out unless
 --with-test-accounts. No passwords are copied: each person keeps signing in
-to the CRM as before, or is given a Bishnoi One password under Users.
+to the CRM as before, or is given an Ovio password under Users.
 """
 
 import argparse

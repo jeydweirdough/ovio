@@ -1,11 +1,11 @@
 """The company console (feature plan step 5, 2026-10-28): what a company's own administrators
-keep about their company in the Admin Console, signed in with their Bishnoi One account. People,
+keep about their company in the Admin Console, signed in with their Ovio account. People,
 roles and the org chart are in company_access.py and organisation.py; this is the rest.
 
 - GET/PATCH /identity/company: the company's profile (name, contact email, time zone, currency).
 - GET  /identity/company/apps: the apps the company has, and how many people may open each.
 - GET  /identity/company/services, PUT …/services/{key}, POST …/services/{key}/check: its outside
-  services (email sending, Zoho Books, lead channels), the same as Bishnoi One's operators keep.
+  services (email sending, Zoho Books, lead channels), the same as Ovio's operators keep.
 - GET  /identity/company/activity: the company's activity log, newest first.
 - GET  /identity/company/security, POST …/security/people/{id}/sign-out: who has a password,
   when each last signed in, open sign-ins, and ending a person's sign-ins.
@@ -15,7 +15,7 @@ roles and the org chart are in company_access.py and organisation.py; this is th
 - GET  /identity/company/overview: the Admin Console's Home (2026-10-30): people, sign-ins, security
   and access by app, counted for the company (user control; finance figures are in Reports).
 - GET  /identity/company/administrators, PUT …/administrators/{id} {on}: who runs the company in
-  Bishnoi One, made or unmade by another administrator (2026-10-30). Never yourself off, never the
+  Ovio, made or unmade by another administrator (2026-10-30). Never yourself off, never the
   last one; someone unmade signs in again (their sign-ins end) and opens the console no more.
 
 Every change is in the audit log (names of what changed, never values).
@@ -182,7 +182,7 @@ def check_service(key: str, db: DB, me: Admin, settings: SettingsDep) -> dict:
 
 @router.get("/activity")
 def activity(db: DB, me: Admin, q: str | None = None, category: str | None = None, before: datetime | None = None) -> dict:
-    """A page of the company's log. `before` (the last one's `at`) gets the next page. Bishnoi One's own
+    """A page of the company's log. `before` (the last one's `at`) gets the next page. Ovio's own
     system entries (health checks, connections) aren't the company's and aren't shown."""
     query = select(AuditEntry).where(AuditEntry.company_id == me.company_id).order_by(AuditEntry.created_at.desc())
     if category in ("admin", "security"):

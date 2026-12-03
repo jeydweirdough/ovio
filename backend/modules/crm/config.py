@@ -59,14 +59,14 @@ class Settings(BaseSettings):
     first_admin_password: SecretStr | None = None
     # Which company's database the first administrator is made in (each company
     # has its own: app/tenants.py). Unset: DEFAULT_COMPANY on this computer, and
-    # none in production, where a company's administrators come from Bishnoi One.
+    # none in production, where a company's administrators come from Ovio.
     first_admin_company: str | None = None
     # How long a sign-in lasts.
     session_hours: int = 10
-    # Signing in with a Bishnoi One account: the platform's public key, base64 (its
+    # Signing in with an Ovio account: the platform's public key, base64 (its
     # /pass/key). Unset: only this app's own accounts sign in.
     platform_public_key: str | None = None
-    # Bishnoi One Platform's API: where the CRM asks whether a company is
+    # Ovio Platform's API: where the CRM asks whether a company is
     # registered, active and given the CRM (app/company.py). Each company has a
     # database of its own (app/tenants.py), made the first time it's used.
     platform_api_url: str | None = None
@@ -81,7 +81,7 @@ class Settings(BaseSettings):
     # set up here (PLATFORM_API_URL unset).
     default_company: str | None = "getmeds"
     # Not a setting: the company of the request these settings are for, set
-    # by app/deps.py, and sent on to the other apps (X-Bishnoi-Company).
+    # by app/deps.py, and sent on to the other apps (X-Ovio-Company).
     company: str | None = None
     # Not a setting either: the company's own words (app/terms.py), set by app/deps.py.
     terms: dict | None = None
@@ -91,12 +91,12 @@ class Settings(BaseSettings):
     login_lockout_minutes: int = 15
 
     # The company this app belongs to, as its screens show it.
-    org_name: str = "Bishnoi One"
+    org_name: str = "Ovio"
     org_currency: str = "PHP"
     org_minor_units: int = 2
     org_locale: str = "en-PH"
     org_timezone: str = "Asia/Manila"
-    # Connected to Bishnoi One: the company's letterhead as its Company profile has it (address, tin, phone),
+    # Connected to Ovio: the company's letterhead as its Company profile has it (address, tin, phone),
     # set on each request from the company pass (deps.get_settings_dep). None: this CRM keeps its own (2026-10-31).
     org_letterhead: dict | None = None
 
@@ -168,7 +168,7 @@ class Settings(BaseSettings):
     email_from: str | None = None
     crm_app_url: str | None = None
 
-    # Bishnoi One Inventory, where the product list and stock come from: its API
+    # Ovio Inventory, where the product list and stock come from: its API
     # (https://...), and the key it gave this app (one of its INTEGRATION_KEYS,
     # the part after "crm:"). Unset: products are kept here, by hand.
     inventory_api_url: str | None = None
@@ -176,29 +176,29 @@ class Settings(BaseSettings):
     # Inventory's screens, for the "Add it in Inventory" link. Optional.
     inventory_app_url: str | None = None
 
-    # Bishnoi One Finance, which works out tax (the price rules' last step): its API,
+    # Ovio Finance, which works out tax (the price rules' last step): its API,
     # and the key it gave this app (one of its INTEGRATION_KEYS, the part after
     # "crm:"). Unset: quotes are priced without tax.
     finance_api_url: str | None = None
     finance_api_key: SecretStr | None = None
 
-    # Bishnoi One Order, where orders are made: its API (https://...), and the key it
-    # gave this app (sent as X-Bishnoi-Key). "Raise order" on a ready quote sends
+    # Ovio Order, where orders are made: its API (https://...), and the key it
+    # gave this app (sent as X-Ovio-Key). "Raise order" on a ready quote sends
     # it there (app/orders.py has the payload). Unset: the button is not shown.
     orders_api_url: str | None = None
     orders_api_key: SecretStr | None = None
 
-    # Bishnoi One Pharmacy, where a pharmacist checks a quote marked Rx before it's
+    # Ovio Pharmacy, where a pharmacist checks a quote marked Rx before it's
     # ordered (app/pharmacy.py): its API, and the key it gave this app (one of
     # its INTEGRATION_KEYS, the part after "crm:"). Unset: an Rx quote can't be
     # sent for checking, so it can't be ordered.
     pharmacy_api_url: str | None = None
     pharmacy_api_key: SecretStr | None = None
 
-    # The other Bishnoi One apps allowed to read the CRM's customers (the
+    # The other Ovio apps allowed to read the CRM's customers (the
     # /integration/customers endpoints: Finance invoices them), as name:key
     # pairs in JSON, e.g. ["finance:<a long random key>"]. The app sends its key
-    # in X-Bishnoi-Key. Empty: nothing outside can read them.
+    # in X-Ovio-Key. Empty: nothing outside can read them.
     integration_keys: list[SecretStr] = []
 
     # No CONNECTIONS_KEY any more: outside services are connected on the platform,

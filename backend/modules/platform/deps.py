@@ -4,8 +4,8 @@ Two kinds of staff sign in here. Anyone signed in sees everything and works
 Support and Incidents; changing the platform itself (companies, applications,
 people's access, announcements, settings) takes a Platform Admin (`AdminUser`).
 
-Since 2026-10-24 staff also come in with their Bishnoi One account (the one
-app's Admin Console, one sign-in): a Bishnoi One session whose email is an
+Since 2026-10-24 staff also come in with their Ovio account (the one
+app's Admin Console, one sign-in): an Ovio session whose email is an
 active staff member's counts as that staff member (current_session, below).
 """
 
@@ -62,7 +62,7 @@ def current_session(
 
 
 def staff_by_account(db: Session, token: str) -> SignInSession | None:
-    """A Bishnoi One sign-in (the one app's Admin Console) by someone who is also
+    """An Ovio sign-in (the one app's Admin Console) by someone who is also
     staff here, by email: their staff standing, for as long as that sign-in
     lasts. Not stored: nothing about it is a console session of its own."""
     found = db.scalar(select(IdentitySession).where(IdentitySession.token_hash == token_hash(token)))
@@ -97,7 +97,7 @@ def current_user(
     """Checked on every request, so switching someone off or changing their
     password ends their sessions at once."""
     user = db.get(User, record.user_id)
-    # Through a Bishnoi One sign-in, that account's password is what counts (checked above), not the console's.
+    # Through an Ovio sign-in, that account's password is what counts (checked above), not the console's.
     by_account = getattr(record, "by_account", False)
     if user is None or not user.is_active or (not by_account and as_utc(record.created_at) < as_utc(user.password_changed_at)):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, SIGN_IN_AGAIN)

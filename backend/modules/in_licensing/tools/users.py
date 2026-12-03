@@ -8,7 +8,7 @@
     uv run python -m modules.in_licensing.tools.users enable --email ana@example.com
 
 Passwords are asked for, never passed on the command line (it would sit in
-the shell's history). For scripts, set BISHNOI_NEW_PASSWORD instead.
+the shell's history). For scripts, set OVIO_NEW_PASSWORD instead.
 """
 
 import argparse
@@ -28,7 +28,7 @@ from modules.in_licensing.security import check_password_rules, hash_password
 
 
 def ask_password() -> str:
-    password = os.environ.get("BISHNOI_NEW_PASSWORD")
+    password = os.environ.get("OVIO_NEW_PASSWORD")
     if password is None:
         password = getpass.getpass("Password: ")
         if getpass.getpass("Again: ") != password:

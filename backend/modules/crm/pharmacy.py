@@ -1,4 +1,4 @@
-"""The pharmacist's check on a quote marked Rx, from Bishnoi One Pharmacy.
+"""The pharmacist's check on a quote marked Rx, from Ovio Pharmacy.
 
 A quote with prescription medicines is checked by a pharmacist before it's
 ordered. The CRM sends it to Pharmacy with the prescription's details; it
@@ -9,7 +9,7 @@ Vercel).
 
     POST {PHARMACY_API_URL}/integration/checks          the quote, sent or sent again
     GET  {PHARMACY_API_URL}/integration/checks/{quote}  where the pharmacist is with it
-    X-Bishnoi-Key: {PHARMACY_API_KEY}
+    X-Ovio-Key: {PHARMACY_API_KEY}
 
 Pharmacy's verdict ("outcome"): waiting, verified, needs_clarification or
 rejected. Only a verified quote can be ordered. One that needs clarification

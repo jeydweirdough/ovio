@@ -1,6 +1,6 @@
-"""Tax, from Bishnoi One Finance: the last step of the price rules.
+"""Tax, from Ovio Finance: the last step of the price rules.
 
-Finance owns tax for every Bishnoi One app (benchmarks/decisions.md, D8), so the
+Finance owns tax for every Ovio app (benchmarks/decisions.md, D8), so the
 CRM doesn't work it out itself: it sends the priced lines, each with its
 product's VAT category, and keeps what Finance answers, as the invoice will
 show it. Finance is asked with the key it gave the CRM, the same way the CRM

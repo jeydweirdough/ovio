@@ -1,4 +1,4 @@
-"""Bishnoi One accounts (feature plan step 4): what the move to one account per person
+"""Ovio accounts (feature plan step 4): what the move to one account per person
 did, and the fixes operators make with a tool, never by editing the database (decision 9).
 
     uv run python -m modules.platform.tools.accounts report                 # accounts, operators, passwords that differed, people not placed
@@ -46,7 +46,7 @@ def report(db) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Bishnoi One accounts.")
+    parser = argparse.ArgumentParser(description="Ovio accounts.")
     parser.add_argument("action", choices=["report", "suspend", "enable", "operator"])
     parser.add_argument("--email")
     switch = parser.add_mutually_exclusive_group()

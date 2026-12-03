@@ -1,10 +1,10 @@
-# Bishnoi One Finance: a guide for the finance team
+# Ovio Finance: a guide for the finance team
 
 This guide explains what Finance does today, step by step, in the words
 the screens use. It is for the people who will use it, not for developers.
 
 **Updated 26 October 2026 for local 0.4.16.** Open the screens at
-http://localhost:4301/finance. They are part of Bishnoi One, not a separate
+http://localhost:4301/finance. They are part of Ovio, not a separate
 Finance website. For a lesson-by-lesson explanation, use the
 [offline learning guide](../docs/finance-learning-guide.html).
 
@@ -46,12 +46,12 @@ Everyone who uses Finance has a **role**. Finance starts with three:
 
 Roles and permissions in the one app lead to the Platform's central access
 screens. Our existing local Finance roles remain until the separate central-role
-adoption step is approved. With Bishnoi One sign-in, changing a role only in
+adoption step is approved. With Ovio sign-in, changing a role only in
 Finance's Users page does not reliably override the role supplied at sign-in.
 Check with the administrator before changing access; do not infer a person's
 permissions only from their job title.
 
-If you sign in with your **Bishnoi One account**, your role comes from it: an
+If you sign in with your **Ovio account**, your role comes from it: an
 administrator of Finance there is an Administrator here; a role with the same
 name as one of Finance's roles is that role; anyone else is Finance Staff.
 
@@ -543,7 +543,7 @@ Your profile → **Your e-signature**). Only you can set it.
   picture that's already transparent is only trimmed. The photo itself is never
   sent.
 - You confirm it's you with your **password** (or, if you sign in with your
-  Bishnoi One account, by having signed in within the last 15 minutes).
+  Ovio account, by having signed in within the last 15 minutes).
 - Finance places it **only by your own step**: on a journal entry you post
   (Prepared by) or approve (Approved by), and on a liquidation you review
   (Reviewed by) or settle (Settled by). Each comes with your name, role, date and
@@ -706,7 +706,7 @@ Some choices are built in today but can change. Please tell us:
 
 1. **Accounts and categories.** Do the starting accounts, codes and expense
    categories above match your own chart of accounts?
-2. **Anything you do outside Bishnoi One today** (spreadsheets, forms, reports) that
+2. **Anything you do outside Ovio today** (spreadsheets, forms, reports) that
    you would like it to do instead.
 
 Already answered in the October questionnaire: releasing and reviewing are done
@@ -715,7 +715,7 @@ before the next release; entries a marketing request made can still be reversed
 from the journal.
 
 ## Printing and Save as PDF (local 0.4.16)
-Finance record/report print views use a common company/system header and footer. For the signed-in2MG company this includes the supplied2MG logo and smaller Bishnoi One mark. Invoice registration fields, document numbers/statuses, tables, totals and recorded signatures remain part of the source document. Wide schedules request landscape; ordinary documents request portrait.
+Finance record/report print views use a common company/system header and footer. For the signed-in2MG company this includes the supplied2MG logo and smaller Ovio mark. Invoice registration fields, document numbers/statuses, tables, totals and recorded signatures remain part of the source document. Wide schedules request landscape; ordinary documents request portrait.
 Use Print / Save as PDF on report/record views, or the existing document Print button. Images/fonts are awaited; a failed logo/signature prompts a refresh instead of knowingly printing incomplete evidence. Applied filter context is printed; unsent filter edits are not treated as report filters. Check preview before saving; browser settings can override size/orientation. Browser visual/pagination acceptance is still pending, not implied by server-render checks. CSV/DAT unchanged.
 
 ### Printing attached documents (0.4.17)
