@@ -276,7 +276,7 @@ function CashReceiptsTable({ data, fmt }: { data: CashReceipts; fmt: Fmt }) {
           <td className={td}>{r.customer}</td>
           <td className={td}>{r.reference ?? ""}</td>
           <td className={`${td} ${num}`}>{fmt.peso(r.cashCentavos)}</td>
-          <td className={`${td} ${num}`}>{r.cwtCentavos ? `${fmt.peso(r.cwtCentavos)} (${r.atc ?? "ATC not in Oojeema's file"})` : ""}</td>
+          <td className={`${td} ${num}`}>{r.cwtCentavos ? `${fmt.peso(r.cwtCentavos)} (${r.atc ?? "ATC not given"})` : ""}</td>
           <td className={`${td} ${num}`}>{fmt.peso(r.receivablesCentavos)}</td>
         </tr>
       ))}
@@ -797,7 +797,7 @@ export async function BirListsPage({ searchParams }: { searchParams: Search }) {
             <tr key={i}>
               <td className={td}>{(r.tin as string) || <span className="text-danger">None</span>}</td>
               <td className={td}>{r.payor as string}</td>
-              <td className={td}>{(r.atc as string) || <span className="text-ink-3">ATC not in Oojeema&apos;s file</span>}</td>
+              <td className={td}>{(r.atc as string) || <span className="text-ink-3">ATC not given</span>}</td>
               <td className={`${td} ${num}`}>{fmt.peso(n(r.incomePaymentCentavos))}</td>
               <td className={`${td} ${num}`}>{r.rateBp != null ? `${(n(r.rateBp) / 100).toFixed(2)}%` : ""}</td>
               <td className={`${td} ${num}`}>{fmt.peso(n(r.withheldCentavos))}</td>
@@ -1204,7 +1204,7 @@ export async function BirWithholdingPage({ searchParams }: { searchParams: Searc
 
 type ReadinessCheck = {
   key: string; title: string; says: string; status: "agrees" | "differs" | "not_set"; listName: string;
-  listCentavos: number; booksCentavos: number | null; closingCentavos?: number; beforeClosingCentavos?: number | null; differenceCentavos: number | null; message: string | null; causes: string[];
+  listCentavos: number; booksCentavos: number | null; differenceCentavos: number | null; message: string | null; causes: string[];
   accounts: { id: string; code: string; name: string }[];
   otherSources: { source: string; name: string; entries: number; centavos: number; listed: { id: string; number: string; date: string; memo: string; centavos: number }[] }[];
 };
@@ -1212,7 +1212,7 @@ type ReadinessCheck = {
 type WithholdingReview = {
   status: "reviewed" | "needs_review"; missingCount: number;
   missing: { kind: "bill" | "petty_cash"; id: string; label: string; line: number; date: string; centavos: number; href: string }[];
-  originNotSet: { id: string; name: string; bills: number }[]; foreignLines: number; importedWithoutWithholding: number;
+  originNotSet: { id: string; name: string; bills: number }[]; foreignLines: number;
 };
 type TampAudit = {
   status: "ok" | "review";
@@ -1257,15 +1257,9 @@ export async function BirReadinessPage({ searchParams }: { searchParams: Search 
           <td className={td + " " + num + " align-top whitespace-nowrap"}>{fmt.peso(c.listCentavos)}</td>
           <td className={td + " " + num + " align-top whitespace-nowrap"}>
             <div>{c.booksCentavos === null ? "Not available" : fmt.peso(c.booksCentavos)}</div>
-            {c.beforeClosingCentavos != null && (
-              <div className="mt-0.5 text-meta font-normal text-ink-3">Before closings: {fmt.peso(c.beforeClosingCentavos)}</div>
-            )}
           </td>
           <td className={td + " " + num + " align-top whitespace-nowrap"}>
             <div>{c.differenceCentavos === null ? "Not available" : fmt.peso(c.differenceCentavos)}</div>
-            {c.beforeClosingCentavos != null && (
-              <div className="mt-0.5 text-meta font-normal text-ink-3">Before closings: {fmt.peso(c.listCentavos - c.beforeClosingCentavos)}</div>
-            )}
           </td>
           <td className={td + " align-top"}><span className={"inline-block rounded-md px-2 py-1 text-meta font-semibold " + STATUS[c.status].tone}>{STATUS[c.status].label}</span></td>
         </tr>)}
@@ -1302,9 +1296,6 @@ function WithholdingReviewPanel({ review, fmt }: { review: WithholdingReview; fm
       )}
       {review.originNotSet.length > 0 && (
         <p className="mt-3 text-sm">Suppliers with no local or foreign set: {review.originNotSet.map((s) => <Link key={s.id} href={`/finance/suppliers/${s.id}`} className="mr-2 text-hema underline">{s.name}</Link>)}</p>
-      )}
-      {review.importedWithoutWithholding > 0 && (
-        <p className="mt-3 text-meta text-ink-3">Also: {review.importedWithoutWithholding} imported Zoho expense {review.importedWithoutWithholding === 1 ? "line has" : "lines have"} no withholding. They came in as history, without reasons.</p>
       )}
     </section>
   );

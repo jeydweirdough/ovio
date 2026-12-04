@@ -46,8 +46,8 @@ export function buildMenu(me: Account): OneMenu {
 
   // Promotional materials: one row, at the step this person works (design, review, giving out).
   const materials: Page = may("pharmacy", "materials.view")
-    ? { href: "/pharmacy/material-reviews", label: "Promotional materials", icon: "approvals", also: ["/crm/materials"], show: true }
-    : { href: "/crm/materials", label: "Promotional materials", icon: "approvals", also: ["/pharmacy/material-reviews"], show: may("crm", "department.manage", "admin.settings") };
+    ? { href: "/pharmacy/material-reviews", label: "Promotional materials", icon: "approvals", also: ["/crm/materials"], show: on("promo_materials") && on("pharmacy") }
+    : { href: "/crm/materials", label: "Promotional materials", icon: "approvals", also: ["/pharmacy/material-reviews"], show: on("promo_materials") && may("crm", "department.manage", "admin.settings") };
 
   const processes: MenuGroup[] = [
     group("Customers", "customers", [
@@ -60,18 +60,29 @@ export function buildMenu(me: Account): OneMenu {
       materials,
     ]),
     group("Selling", "deals", [
+      { href: "/inventory/pos", label: "Point of sale", icon: "sales", exact: true, show: on("pos") && may("inventory", "pos.view") },
+      { href: "/inventory/pos/tables", label: "Tables and kitchen", icon: "orders", show: on("pos") && on("tables") && may("inventory", "pos.view") },
       { href: "/crm", label: "Sales overview", icon: "overview", exact: true, show: has("crm") },
-      { href: "/crm/deals", label: "Deals", icon: "deals", show: sells && may("crm", "deals.view") },
-      { href: "/crm/quotes", label: "Quotes", icon: "quotes", show: sells && may("crm", "quotes.view") },
-      { href: "/crm/sales", label: "Sales orders", icon: "issuance", show: sells && may("crm", "quotes.view") },
+      { href: "/crm/deals", label: "Deals", icon: "deals", show: on("pipeline") && sells && may("crm", "deals.view") },
+      { href: "/crm/quotes", label: "Quotes", icon: "quotes", show: on("pipeline") && sells && may("crm", "quotes.view") },
+      { href: "/crm/sales", label: "Sales orders", icon: "issuance", show: on("pipeline") && sells && may("crm", "quotes.view") },
       // One approvals inbox (Step 4C): slips waiting on me and my requests, whatever app the record is in.
       { href: "/approvals", label: "Approvals", icon: "approvals", show: admin || (sells && may("crm", "quotes.view")) || may("inventory", "sales.create", "sales.approve") },
-      { href: "/crm/order-links", label: "Order links", icon: "orders", show: sells && may("crm", "quotes.view") },
+      { href: "/crm/order-links", label: "Order links", icon: "orders", show: on("pipeline") && sells && may("crm", "quotes.view") },
       { href: "/crm/products", label: "Products and prices", icon: "products", show: may("crm", "products.view") },
       { href: "/crm/prices", label: "Price books", icon: "pricing", show: on("price_lists") && may("crm", "products.prices") },
       { href: "/crm/promos", label: "Promotions", icon: "promos", show: may("crm", "products.view") },
       { href: "/crm/bundles", label: "Bundles", icon: "bundles", show: may("crm", "products.view") },
       { href: "/finance/prices", label: "Price approvals", icon: "pricing", show: may("finance", "prices.view") },
+    ]),
+    // Service work (2026-12-04): appointments and job orders, for service businesses.
+    group("Service work", "calendar", [
+      { href: "/crm/appointments", label: "Appointments", icon: "calendar", show: on("appointments") && may("crm", "appointments.view") },
+      { href: "/crm/job-orders", label: "Job orders", icon: "orders", show: on("job_orders") && may("crm", "jobs.view") },
+      { href: "/crm/hotel", label: "Front desk", icon: "company", show: on("rooms") && may("crm", "rooms.view") },
+      { href: "/crm/students", label: "Students", icon: "people", show: on("enrollment") && may("crm", "school.view") },
+      { href: "/crm/projects", label: "Projects", icon: "lists", show: on("projects") && may("crm", "projects.view") },
+      { href: "/crm/loans", label: "Loans", icon: "money", show: on("loans") && may("crm", "loans.view") },
     ]),
     // Field agents aren't CRM sales agents (owner, 2026-11-17): their own group, their own goals.
     group("Field", "visit", [
@@ -82,28 +93,29 @@ export function buildMenu(me: Account): OneMenu {
       { href: "/crm/field/assistance", label: "Patient assistance", icon: "approvals", show: on("patient_assistance") && may("crm", "visits.view") },
     ]),
     group("Stock", "stock", [
-      { href: "/inventory", label: "Stock overview", icon: "overview", exact: true, show: may("inventory", "dashboard.view") },
-      { href: "/inventory/products", label: "Items", icon: "products", exact: true, also: ["/inventory/products"], show: may("inventory", "products.view") },
-      { href: "/inventory/products/cpr", label: "Item registrations (CPR)", icon: "info", show: on("product_registrations") && may("inventory", "products.view") },
-      { href: "/inventory/stock", label: "Stock on hand", icon: "stock", show: may("inventory", "stock.view") },
-      { href: "/inventory/scan", label: "Scan", icon: "scan", show: may("inventory", "stock.view") },
-      { href: "/inventory/transfers", label: "Transfer orders", icon: "transfers", show: may("inventory", "transfers.view") },
-      { href: "/inventory/adjustments", label: "Inventory adjustments", icon: "adjustments", show: may("inventory", "adjustments.view") },
-      { href: "/inventory/counts", label: "Inventory counts", icon: "counts", show: may("inventory", "counts.view") },
-      { href: "/inventory/warehouses", label: "Warehouses", icon: "warehouses", show: may("inventory", "warehouses.view") },
+      { href: "/inventory", label: "Stock overview", icon: "overview", exact: true, show: on("stock") && may("inventory", "dashboard.view") },
+      { href: "/inventory/products", label: "Items", icon: "products", exact: true, also: ["/inventory/products"], show: on("stock") && may("inventory", "products.view") },
+      { href: "/inventory/products/cpr", label: "Item registrations (CPR)", icon: "info", show: on("stock") && on("product_registrations") && may("inventory", "products.view") },
+      { href: "/inventory/stock", label: "Stock on hand", icon: "stock", show: on("stock") && may("inventory", "stock.view") },
+      { href: "/inventory/scan", label: "Scan", icon: "scan", show: on("stock") && may("inventory", "stock.view") },
+      { href: "/inventory/transfers", label: "Transfer orders", icon: "transfers", show: on("stock") && may("inventory", "transfers.view") },
+      { href: "/inventory/adjustments", label: "Inventory adjustments", icon: "adjustments", show: on("stock") && may("inventory", "adjustments.view") },
+      { href: "/inventory/counts", label: "Inventory counts", icon: "counts", show: on("stock") && may("inventory", "counts.view") },
+      { href: "/inventory/production", label: on("production") ? "Production" : "Recipes", icon: "lists", show: (on("production") || on("tables")) && may("inventory", "production.view") },
+      { href: "/inventory/warehouses", label: "Warehouses", icon: "warehouses", show: on("stock") && may("inventory", "warehouses.view") },
     ]),
     // Buying, in the order it happens: the vendor, what to order, the order, the goods received and checked.
     group("Buying", "purchaseOrders", [
-      { href: "/inventory/suppliers", label: "Vendors", icon: "suppliers", show: may("inventory", "suppliers.view") },
-      { href: "/inventory/replenishment", label: "Replenishment", icon: "reorder", show: on("replenishment") && may("inventory", "purchasing.view") },
-      { href: "/inventory/purchase-orders", label: "Purchase orders", icon: "purchaseOrders", also: ["/inventory/backorders"], show: may("inventory", "purchasing.view") },
-      { href: "/inventory/receipts", label: "Purchase receives", icon: "receiving", show: may("inventory", "receiving.view") },
-      { href: "/inventory/quality-checks", label: "Quality checks", icon: "approvals", show: on("quality_checks") && may("inventory", "receiving.view") },
-      { href: "/inventory/consignment", label: "Consignment", icon: "suppliers", show: on("consignment") && may("inventory", "purchasing.view") },
+      { href: "/inventory/suppliers", label: "Vendors", icon: "suppliers", show: on("stock") && may("inventory", "suppliers.view") },
+      { href: "/inventory/replenishment", label: "Replenishment", icon: "reorder", show: on("stock") && on("replenishment") && may("inventory", "purchasing.view") },
+      { href: "/inventory/purchase-orders", label: "Purchase orders", icon: "purchaseOrders", also: ["/inventory/backorders"], show: on("stock") && may("inventory", "purchasing.view") },
+      { href: "/inventory/receipts", label: "Purchase receives", icon: "receiving", show: on("stock") && may("inventory", "receiving.view") },
+      { href: "/inventory/quality-checks", label: "Quality checks", icon: "approvals", show: on("stock") && on("quality_checks") && may("inventory", "receiving.view") },
+      { href: "/inventory/consignment", label: "Consignment", icon: "suppliers", show: on("stock") && on("consignment") && may("inventory", "purchasing.view") },
     ]),
     group("Deliveries", "issuance", [
-      { href: "/inventory/orders", label: "Deliveries", icon: "issuance", show: may("inventory", "orders.view") },
-      { href: "/inventory/reservations", label: "Reservations", icon: "reservations", show: may("inventory", "orders.view") },
+      { href: "/inventory/orders", label: "Deliveries", icon: "issuance", show: on("deliveries") && may("inventory", "orders.view") },
+      { href: "/inventory/reservations", label: "Reservations", icon: "reservations", show: on("deliveries") && may("inventory", "orders.view") },
     ]),
     group("Money", "money", [
       { href: "/finance", label: "Finance overview", icon: "overview", exact: true, show: may("finance", "dashboard.view") },
@@ -121,7 +133,7 @@ export function buildMenu(me: Account): OneMenu {
       { href: "/finance/vouchers", label: "Payment vouchers", icon: "payments", show: may("finance", "vouchers.view") },
       { href: "/finance/suppliers", label: "Suppliers", icon: "people", show: may("finance", "suppliers.view") },
       { href: "/finance/petty-cash", label: "Petty cash", icon: "money", exact: true, show: may("finance", "petty_cash.view") },
-      { href: "/finance/funds", label: "Marketing requests", icon: "payments", show: may("finance", "funds.view") },
+      { href: "/finance/funds", label: "Marketing requests", icon: "payments", show: on("marketing_requests") && may("finance", "funds.view") },
       { href: "/finance/bank/accounts", label: "Bank accounts", icon: "money", show: may("finance", "bank.view") },
       { href: "/finance/bank", label: "Bank reconciliation", icon: "money", exact: true, show: may("finance", "bank.view") },
     ]),
@@ -136,21 +148,20 @@ export function buildMenu(me: Account): OneMenu {
       { href: "/finance/bir/income-tax", label: "Income tax (1702Q)", icon: "reports", show: may("finance", "bir.view") },
       { href: "/finance/bir/withholding", label: "Withholding tax", icon: "letters", show: may("finance", "bir.view") },
       { href: "/finance/bir/lists", label: "Summary lists", icon: "lists", show: may("finance", "bir.view") },
-      { href: "/finance/bir/sales-dat", label: "BIR files (DAT)", icon: "letters", show: may("finance", "bir.prepare") },
       { href: "/finance/bir/readiness", label: "BIR readiness", icon: "lists", show: may("finance", "bir.view") },
       { href: "/finance/calendar", label: "Signing calendar", icon: "calendar", show: may("finance", "calendar.use") },
     ]),
     group("Pharmacy", "prescriptions", [
-      { href: "/pharmacy", label: "Pharmacy overview", icon: "overview", exact: true, show: may("pharmacy", "dashboard.view") },
-      { href: "/pharmacy/prescriptions", label: "Prescriptions", icon: "prescriptions", show: may("pharmacy", "prescriptions.view") },
-      { href: "/pharmacy/dispensing", label: "Dispensing", icon: "dispensing", show: may("pharmacy", "dispensing.view") },
-      { href: "/pharmacy/sales", label: "Pharmacy sales", icon: "sales", show: may("pharmacy", "sales.view") },
-      { href: "/pharmacy/patients", label: "Patients and customers", icon: "patients", show: may("pharmacy", "patients.view") },
-      { href: "/pharmacy/medicines", label: "Medicines", icon: "medicines", show: may("pharmacy", "medicines.view") },
-      { href: "/pharmacy/batches", label: "Batches and expiry", icon: "batches", show: may("pharmacy", "batches.view") },
-      { href: "/pharmacy/stock", label: "Pharmacy stock", icon: "stock", show: may("pharmacy", "stock.view") },
-      { href: "/pharmacy/suppliers", label: "Pharmacy suppliers", icon: "suppliers", show: may("pharmacy", "suppliers.view") },
-      { href: "/pharmacy/admin/settings", label: "Pharmacy settings", icon: "settings", also: ["/pharmacy/admin"], show: may("pharmacy", "admin.settings") },
+      { href: "/pharmacy", label: "Pharmacy overview", icon: "overview", exact: true, show: on("pharmacy") && may("pharmacy", "dashboard.view") },
+      { href: "/pharmacy/prescriptions", label: "Prescriptions", icon: "prescriptions", show: on("pharmacy") && may("pharmacy", "prescriptions.view") },
+      { href: "/pharmacy/dispensing", label: "Dispensing", icon: "dispensing", show: on("pharmacy") && may("pharmacy", "dispensing.view") },
+      { href: "/pharmacy/sales", label: "Pharmacy sales", icon: "sales", show: on("pharmacy") && may("pharmacy", "sales.view") },
+      { href: "/pharmacy/patients", label: "Patients and customers", icon: "patients", show: on("pharmacy") && may("pharmacy", "patients.view") },
+      { href: "/pharmacy/medicines", label: "Medicines", icon: "medicines", show: on("pharmacy") && may("pharmacy", "medicines.view") },
+      { href: "/pharmacy/batches", label: "Batches and expiry", icon: "batches", show: on("pharmacy") && may("pharmacy", "batches.view") },
+      { href: "/pharmacy/stock", label: "Pharmacy stock", icon: "stock", show: on("pharmacy") && may("pharmacy", "stock.view") },
+      { href: "/pharmacy/suppliers", label: "Pharmacy suppliers", icon: "suppliers", show: on("pharmacy") && may("pharmacy", "suppliers.view") },
+      { href: "/pharmacy/admin/settings", label: "Pharmacy settings", icon: "settings", also: ["/pharmacy/admin"], show: on("pharmacy") && may("pharmacy", "admin.settings") },
     ]),
     group("Team", "people", [
       { href: "/platform/home", label: "Employee overview", icon: "overview", show: admin },
@@ -174,7 +185,7 @@ export function buildMenu(me: Account): OneMenu {
       { href: "/platform/company/activity", label: "Activity log", icon: "auditLog", show: admin },
       { href: "/platform/company/data-cleanup", label: "Data clean-up", icon: "lists", show: admin },
       { href: `${CRM_SETTINGS}/company`, label: "CRM settings", icon: "deals", also: [CRM_SETTINGS], show: admin && has("crm") },
-      { href: INVENTORY_TABS[0].href, label: "Inventory settings", icon: "inventory", also: [INVENTORY_SETTINGS], show: admin && has("inventory") },
+      { href: INVENTORY_TABS[0].href, label: "Inventory settings", icon: "inventory", also: [INVENTORY_SETTINGS], show: admin && has("inventory") && on("stock") },
       { href: FINANCE_TABS[0].href, label: "Finance settings", icon: "finance", also: [FINANCE_SETTINGS], show: has("finance") && (admin || may("finance", "accounts.manage", "tax.manage", "tax.view", "categories.manage", "invoices.setup")) },
       { href: "/platform/company/integrations", label: "Integrations", icon: "settings", show: admin },
     ]),

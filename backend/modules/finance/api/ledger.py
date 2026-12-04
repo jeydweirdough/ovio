@@ -26,14 +26,14 @@ from pydantic import Field, model_validator
 from sqlalchemy import func, or_, select, update
 
 from modules.finance.auth.access import access_of, permissions_of, permitted, settings_permitted
-from modules.finance.auth import company_scope
+from modules.finance.services import usable
 from modules.finance.data.audit import audit
 from modules.finance.config import Settings
 from modules.finance.auth.deps import DB, SettingsDep
 from modules.finance.services.ledger import Leg, account_out, entry_out, post
 from modules.finance.services.ledger import settings as posting_settings
 from modules.finance.services.ledger import locked_settings, require_open_period
-from modules.finance.data.models import ACCOUNT_TYPES, Account, JournalEntry, JournalLine, Notification, User, CompanyScopeReview
+from modules.finance.data.models import ACCOUNT_TYPES, Account, JournalEntry, JournalLine, Notification, User
 from modules.finance.links.notify import done, holders, tell
 from modules.finance.api.funds import today
 from modules.finance.services.signatures import journal_content, sign
@@ -54,16 +54,10 @@ def balance(type_: str, debit: int, credit: int) -> int:
 
 
 @router.get("/accounts")
-def list_accounts(user: permitted("accounts.view"), db: DB, company_use: Literal['2mg', 'history', 'review', 'legacy', 'all'] = '2mg') -> dict:
+def list_accounts(user: permitted("accounts.view"), db: DB) -> dict:
     query = select(Account)
-    if company_use == '2mg':
-        query = query.where(company_scope.usable_clause('account', Account.id))
-    elif company_use == 'history':
-        query = query.where(~company_scope.usable_clause('account', Account.id))
-    elif company_use != 'all':
-        query = query.where(Account.id.in_(company_scope.reviewed_ids('account', company_use)))
     items = db.scalars(query.order_by(Account.code)).all()
-    return {"items": [account_out(a) for a in items], "types": [{"key": k, "label": v} for k, v in TYPE_LABELS.items()], "canEdit": company_use == "2mg" and access_of(user).can("accounts.manage")}
+    return {"items": [account_out(a) for a in items], "types": [{"key": k, "label": v} for k, v in TYPE_LABELS.items()], "canEdit": access_of(user).can("accounts.manage")}
 
 
 class AccountIn(Api):
@@ -93,7 +87,7 @@ def check_parent(db: DB, account_id: str | None, parent_id: str | None) -> None:
     """A parent that exists, and isn't the account itself or one of the accounts under it."""
     if parent_id is None:
         return
-    company_scope.require_ids(db, 'account', [parent_id], status_code=422)
+    usable.require_ids(db, 'account', [parent_id], status_code=422)
     seen = {account_id}
     at = db.get(Account, parent_id)
     if at is None:
@@ -113,14 +107,13 @@ def add_account(user: permitted("accounts.manage"), db: DB, body: AccountIn) -> 
     a = Account(**body.model_dump())
     db.add(a)
     db.flush()
-    company_scope.mark_new(db, 'account', a.id, reviewed_by=user.full_name)
     audit(db, user, "account.created", target=f"{a.code} {a.name}", target_type="account", target_id=a.id)
     db.commit()
     return account_out(a)
 
 
 def _deactivation_blockers(db: DB, account_id: str) -> list[str]:
-    from modules.finance.data.models import BankAccount, ExpenseCategory, FixedAsset, ImportMatch, ImportRule, LedgerSettings, Supplier
+    from modules.finance.data.models import BankAccount, ExpenseCategory, FixedAsset, LedgerSettings, Supplier
 
     reasons: list[str] = []
     settings_row = db.get(LedgerSettings, 1)
@@ -141,63 +134,17 @@ def _deactivation_blockers(db: DB, account_id: str) -> list[str]:
         or_(FixedAsset.asset_account_id == account_id, FixedAsset.accumulated_account_id == account_id, FixedAsset.expense_account_id == account_id),
     ).limit(1)):
         reasons.append("an active fixed asset")
-    if db.scalar(select(ImportMatch.id).where(ImportMatch.account_id == account_id).limit(1)):
-        reasons.append("an import match")
-    if db.scalar(select(ImportRule.id).where(ImportRule.account_id == account_id).limit(1)):
-        reasons.append("an import rule")
     if db.scalar(select(JournalLine.id).join(JournalEntry).where(JournalLine.account_id == account_id, JournalEntry.status == "waiting").limit(1)):
         reasons.append("a journal entry waiting for approval")
     return reasons
 
 
-class ScopeApproveIn(Api):
-    account_ids: list[str] = Field(min_length=1, max_length=500)
-    reason: str | None = Field(None, max_length=200)
 
-
-@router.post("/accounts/company-scope/approve")
-def approve_accounts_for_2mg(user: permitted("accounts.manage"), db: DB, body: ScopeApproveIn) -> dict:
-    approved = company_scope.approve_for_2mg(db, "account", body.account_ids, reviewed_by=user.full_name, reason=(body.reason or "").strip() or None)
-    if approved:
-        audit(db, user, "accounts.scope_approved", target=f"{approved} accounts", target_type="account")
-    db.commit()
-    return {"approved": approved}
-
-
-class OojeemaMigrationIn(Api):
-    active_coa_csv: str
-    inactive_coa_csv: str = ""
-    dec_tb_csv: str
-    q1_tb_csv: str | None = None
-    opening_date: date = date(2025, 12, 31)
-    deactivate_inactive: bool = True
-
-
-@router.post("/opening/oojeema")
-def run_oojeema_coa_and_opening(user: permitted("accounts.manage"), db: DB, body: OojeemaMigrationIn) -> dict:
-    from modules.finance.services.imports.oojeema_migration import import_oojeema_coa_and_opening
-
-    try:
-        result = import_oojeema_coa_and_opening(
-            db,
-            active_coa_csv=body.active_coa_csv,
-            inactive_coa_csv=body.inactive_coa_csv,
-            dec_tb_csv=body.dec_tb_csv,
-            q1_tb_csv=body.q1_tb_csv,
-            opening_date=body.opening_date,
-            reviewed_by=user.full_name,
-            deactivate_inactive=body.deactivate_inactive,
-        )
-    except ValueError as exc:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(exc))
-    audit(db, user, "oojeema.opening_imported", target=f"{result['accountsTotal']} accounts", target_type="account")
-    db.commit()
-    return result
 
 
 @router.put("/accounts/{account_id}")
 def change_account(user: permitted("accounts.manage"), db: DB, account_id: str, body: AccountIn) -> dict:
-    company_scope.require_ids(db, 'account', [account_id])
+    usable.require_ids(db, 'account', [account_id])
     a = db.get(Account, account_id)
     if a is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "There's no such account.")
@@ -417,7 +364,7 @@ class PostingIn(Api):
 @router.put("/posting")
 def change_posting(user: settings_permitted("accounts.manage"), db: DB, body: PostingIn) -> dict:
     s = posting_settings(db)
-    company_scope.require_ids(db, 'account', [id for id in body.accounts.values() if id], status_code=422)
+    usable.require_ids(db, 'account', [id for id in body.accounts.values() if id], status_code=422)
     for key, account_id in body.accounts.items():
         if key not in POSTING:
             raise field_error("accounts", f"Unknown default account: {key}.")
@@ -643,7 +590,7 @@ def decide(db: DB, settings: Settings, user: User, entry_id: str, to: Literal["a
         if original is not None and original.reversed_by_id == e.id:
             original.reversed_by_id = None
     if to == "approved":
-        company_scope.require_posting(db, [Leg(ln.account, debit=ln.debit_centavos, credit=ln.credit_centavos) for ln in e.lines], db.get(JournalEntry, e.reverses_id) if e.reverses_id else None)
+        usable.require_posting(db, [Leg(ln.account, debit=ln.debit_centavos, credit=ln.credit_centavos) for ln in e.lines], db.get(JournalEntry, e.reverses_id) if e.reverses_id else None)
         # The approver's signature, on what they approved (decided 2026-10-22: placed by their own step).
         sign(db, user, "journal_entry", e.id, "approved", journal_content(e))
     audit(db, user, f"entry.{to}", target=e.number, target_type="journal_entry", target_id=e.id, fields=["reason"] if reason else ())

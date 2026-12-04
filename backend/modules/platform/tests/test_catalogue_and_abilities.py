@@ -1,6 +1,7 @@
 """Abilities (feature plan step 6): roles are copied from Ovio's job roles and adjusted in plain
 words, and their permissions follow. The app catalogue's on/off switches were removed on 2026-11-17."""
 
+from modules.platform.services import business_kinds as bk
 from modules.platform.auth import abilities as ab
 from modules.platform.tests.test_company_access import getmeds, modules  # noqa: F401 (fixtures)
 from modules.platform.tests.test_identity import claims_of
@@ -53,13 +54,13 @@ def test_the_company_administrator_job_role_has_everything(client, getmeds):
 
 
 def test_there_are_no_catalogue_switches_any_more(client, getmeds):
-    """Removed 2026-11-17 (owner decision): every company runs everything it is subscribed to."""
+    """The old app catalogue went 2026-11-17; since 2026-12-04 the switches are the kind of business's features."""
     h = getmeds["owner"]["h"]
     assert client.get("/identity/company/catalogue", headers=h).status_code == 404
     assert client.put("/identity/company/catalogue/crm", json={"on": False}, headers=h).status_code == 404
     me = client.get("/identity/me", headers=getmeds["jade"]["h"]).json()
-    assert "features" not in me and "crm" in {a["key"] for a in me["apps"]}
+    assert set(me["features"]) == {f.key for f in bk.FEATURES} and "crm" in {a["key"] for a in me["apps"]}
     slug = getmeds["company"]["slug"]
     pass_claims = claims_of(client.get(f"/public/company-pass?app=crm&company={slug}").json()["pass"], key(client))
-    assert "features" not in pass_claims
+    assert pass_claims["kind"] == "company" and pass_claims["features"] == me["features"] and pass_claims["businessKind"] == "general"
     assert client.post("/identity/pass", json=CRM_PASS, headers=getmeds["jade"]["h"]).status_code == 200

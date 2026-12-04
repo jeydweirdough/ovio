@@ -28,7 +28,7 @@ def delivery(n: int = 1, fee_charged: bool = True) -> dict:
     }
 
 
-def send(client, event, slug="2mg"):
+def send(client, event, slug="getmeds"):
     r = client.post("/platform/events", json={"pass": note("event", event=event, slug=slug)})
     assert r.status_code == 204, r.text
 
@@ -113,7 +113,7 @@ def test_a_consignment_settlement_becomes_a_draft_vendor_bill(app, client, ana):
     from .test_payables import account
     assert client.put('/finance/ledger/posting',headers=ana,json={'accounts':{'cogs_account_id':account(client,ana,'6500')}}).status_code==200
     for _ in range(2):
-        send(client, event, slug='2mg')
+        send(client, event, slug='getmeds')
     from modules.finance.data.models import Bill, Supplier
 
     with app.state.sessions() as db:

@@ -178,8 +178,8 @@ def _ask(settings: Settings, slug: str) -> Standing:
     try:
         token = r.json()["pass"]
         claims = _checked(settings, token, slug)
-    except (ValueError, KeyError, InvalidSignature, TypeError, json.JSONDecodeError):
-        return unavailable(f"the Platform's pass for {slug!r} didn't verify: is PLATFORM_PUBLIC_KEY (if set) the Platform's current key?", until=now + 300)
+    except (ValueError, KeyError, InvalidSignature, TypeError, json.JSONDecodeError) as e:
+        return unavailable(f"the Platform's pass for {slug!r} didn't verify ({type(e).__name__}: {str(e)[:120]}): is PLATFORM_PUBLIC_KEY (if set) the Platform's current key?", until=now + 300)
     _keep(settings, slug, token, now)
     return _standing_of(claims, now)
 

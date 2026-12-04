@@ -32,6 +32,10 @@ ACTION_LABELS = {
     "audit": "Audit logs",
     "import": "Upload",
     "credit": "Confirm credit status",
+    "bill": "Take payments",
+    "time": "Log time",
+    "release": "Release",
+    "collect": "Collect payments",
 }
 
 
@@ -59,6 +63,13 @@ AREAS: tuple[Area, ...] = (
     # goals.view: the tracker for everyone within reach; goals.manage: setting
     # goals; goals.import: uploading what doctors owe.
     Area("goals", "Targets and balances", "Field work", ("view", "manage", "import")),
+    # Service work (2026-12-04): appointments, and job orders with their payments.
+    Area("appointments", "Appointments", "Service work", ("view", "edit")),
+    Area("jobs", "Job orders", "Service work", ("view", "edit", "bill")),
+    Area("rooms", "Rooms and stays (hotel)", "Service work", ("view", "edit", "bill")),
+    Area("school", "Students and enrollment", "Service work", ("view", "edit", "bill")),
+    Area("projects", "Projects, time and billing", "Service work", ("view", "edit", "time", "bill")),
+    Area("loans", "Loans", "Service work", ("view", "edit", "release", "collect")),
     Area("reports", "Reports", "Insight & tools", ("view", "export")),
     # A manager's own department: its promos and bundles, quotation templates,
     # attention rules, retention windows and people's targets. Only for the

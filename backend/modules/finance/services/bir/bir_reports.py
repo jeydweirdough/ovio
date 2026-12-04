@@ -27,7 +27,7 @@ from datetime import date, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from modules.finance.data.models import Account, Bill, CreditNote, ImportedExpense, Invoice, InvoicePayment, JournalEntry, JournalLine, PaymentVoucher, PettyCashLine, PettyCashVoucher, Supplier, TaxProfile, VendorCredit, VoucherLine
+from modules.finance.data.models import Account, Bill, CreditNote, Invoice, InvoicePayment, JournalEntry, JournalLine, PaymentVoucher, PettyCashLine, PettyCashVoucher, Supplier, TaxProfile, VendorCredit, VoucherLine
 from modules.finance.services import payables
 from modules.finance.services.tax.packs.ph import PERCENTAGE
 from modules.finance.services.tax.rates import lookup
@@ -448,7 +448,7 @@ class Purchase:
     kind and purchase type, and what was withheld from it, by ATC and rate, worked out line by line exactly as
     it was posted."""
 
-    source: str  # bill, petty_cash or imported_expense
+    source: str  # bill, vendor_credit or petty_cash
     on: date
     no: str | int | None  # the bill's number, or the petty cash voucher's
     reference: str  # the supplier's invoice number, or the store's receipt number
@@ -522,14 +522,6 @@ def receipts(db: Session, v: PettyCashVoucher) -> list[Purchase]:
     return out
 
 
-def imported_expense(x: ImportedExpense) -> Purchase:
-    """One imported Zoho expense, from the lines as they were posted. The vendor is as the export names it, or blank:
-    nothing is made up, and the lists count a missing TIN as they do any other."""
-    kinds, types, held = classify([{"purchaseType": ln.purchase_type, "vat": ln.vat, "withholding": ln.withholding, "netCentavos": ln.net_centavos,
-                                    "vatCentavos": ln.vat_centavos, "withheldCentavos": ln.withheld_centavos} for ln in x.lines])
-    return Purchase("imported_expense", x.expense_date, x.number, x.reference or "", "store:" + (x.vendor_tin or " ".join(x.vendor.split()).upper()), x.vendor.strip(), x.vendor_tin, None,
-                    x.status == "void", x.net_centavos, x.vat_centavos, x.withheld_centavos, kinds, types, held)
-
 
 def vendor_credit_purchase(db: Session, vc: VendorCredit) -> Purchase:
     worked = payables.work_out(db, vc.lines or [], vc.credit_date, vc.amounts_include_vat)
@@ -546,7 +538,7 @@ def vendor_credit_purchase(db: Session, vc: VendorCredit) -> Purchase:
 
 
 def bills_between(db: Session, start: date, end: date, *, with_void: bool = False, supplier_id: str | None = None) -> list[Purchase]:
-    """Every purchase dated in the period: supplier bills, vendor credits, petty cash receipts and imported expenses, in date order."""
+    """Every purchase dated in the period: supplier bills, vendor credits and petty cash receipts, in date order."""
     statuses = ("recorded", "void") if with_void else ("recorded",)
     out: list[Purchase] = []
     if not supplier_id or not supplier_id.startswith("store:"):
@@ -563,12 +555,6 @@ def bills_between(db: Session, start: date, end: date, *, with_void: bool = Fals
                                           PettyCashVoucher.voucher_date >= start, PettyCashVoucher.voucher_date <= end)
         for v in db.scalars(q.order_by(PettyCashVoucher.voucher_date, PettyCashVoucher.number)):
             out += [pu for pu in receipts(db, v) if not supplier_id or pu.payee_id == supplier_id]
-        q = select(ImportedExpense).where(ImportedExpense.status.in_(("posted", "void") if with_void else ("posted",)),
-                                          ImportedExpense.expense_date >= start, ImportedExpense.expense_date <= end)
-        for x in db.scalars(q.order_by(ImportedExpense.expense_date, ImportedExpense.number)):
-            pu = imported_expense(x)
-            if not supplier_id or pu.payee_id == supplier_id:
-                out.append(pu)
     return sorted(out, key=lambda pu: pu.on)
 
 

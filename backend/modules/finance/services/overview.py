@@ -24,14 +24,14 @@ from typing import Literal
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter
 from sqlalchemy import func, select
 
 from modules.finance.services.bir import bir_reports as bir
 from modules.finance.auth.access import CurrentAccess
 from modules.finance.services.bir.bir_readiness import SOURCE_NAMES
 from modules.finance.auth.deps import DB, SettingsDep
-from modules.finance.data.models import Bill, FundRequest, ImportedExpense, Invoice, JournalEntry, JournalLine, PaymentVoucher, PettyCashVoucher, SalesOrder, ZohoSourceDocument, ZohoSourceRun
+from modules.finance.data.models import Bill, FundRequest, Invoice, JournalEntry, JournalLine, PaymentVoucher, PettyCashVoucher, SalesOrder
 from modules.finance.services.money_accounts import money_account_ids
 
 router = APIRouter(tags=["overview"])
@@ -46,8 +46,6 @@ CARD_NEEDS: dict[str, tuple[tuple[str, ...], ...]] = {
     "ar": (("invoices.view",),),
     "od": (("invoices.view",),),
     "coll": (("invoices.view",),),
-    "due": (("invoices.view",),),
-    "zoho": (("invoices.view",),),
     "ap": (("bills.view",),),
     "petty": (("petty_cash.view",),),
     "mkt": (("funds.view",),),
@@ -57,7 +55,6 @@ CARD_NEEDS: dict[str, tuple[tuple[str, ...], ...]] = {
     "books": (("journal.view",),),
     "dl": (("bir.view",),),
     "soon": (("calendar.use",), ("bills.view",)),
-    "link": (("integrations.manage",),),
 }
 # Each hand-off needs the doing permission and the view that opens the record.
 DOING = (
@@ -70,21 +67,21 @@ DOING = (
     ("prices.approve", "prices.view"),
 )
 CARD_AREAS = {"cash": "cash", "inout": "cash", "petty": "cash", "books": "tax", "went": "payables", "ar": "receivables", "od": "receivables",
-              "coll": "receivables", "due": "receivables", "zoho": "receivables", "ap": "payables", "mkt": "payables", "vat": "tax",
-              "ewt": "tax", "ready": "tax", "dl": "tax", "soon": "payables", "wait": "payables", "link": "settings"}
+              "coll": "receivables", "ap": "payables", "mkt": "payables", "vat": "tax",
+              "ewt": "tax", "ready": "tax", "dl": "tax", "soon": "payables", "wait": "payables"}
 # A lead and its own card are never on one view.
 LEAD_CARD = {"cash": "cash", "vat": "vat", "recv": "ar", "sup": "ap", "petty": "petty"}
-CARD_ORDER = ("wait", "cash", "ar", "ap", "vat", "petty", "mkt", "went", "ready", "ewt", "books", "zoho", "od", "coll", "due", "inout", "soon", "dl", "link")
+CARD_ORDER = ("wait", "cash", "ar", "ap", "vat", "petty", "mkt", "went", "ready", "ewt", "books", "od", "coll", "inout", "soon", "dl", "link")
 SUGGESTED = {
     "release": ("wait", "cash", "petty", "mkt", "went"),
     "cash": ("wait", "ar", "ap", "vat", "went"),
     "vat": ("wait", "ready", "ewt", "books", "dl"),
-    "recv": ("zoho", "od", "coll", "due"),
+    "recv": ("od", "coll"),
     "mine": ("wait", "ap", "petty", "went", "soon"),
 }
 AREA_CARDS = {
     "payables": ("wait", "ap", "went", "mkt", "soon"),
-    "receivables": ("zoho", "od", "coll", "due"),
+    "receivables": ("od", "coll"),
     "cash": ("inout", "petty", "books"),
     "tax": ("ready", "ewt", "books", "dl"),
 }
@@ -95,8 +92,6 @@ LISTED = 6
 SOON_DAYS = 30
 WEEK = 7
 STALE_DAYS = 3  # a hand-off older than this says how long it has waited
-ZOHO_UNPAID_NOT = ("void", "draft", "paid")
-ZOHO_COMPANIES = {"2mg": "2MG", "gpi": "GPI", "unknown": "Not yet attributed"}
 
 
 def link(path: str, **params) -> str:
@@ -274,10 +269,6 @@ def went_card(c: Ctx) -> dict:
         count, total = c.db.execute(select(func.count(), func.coalesce(func.sum(PettyCashVoucher.total_centavos), 0))
                                     .where(PettyCashVoucher.status == "posted", PettyCashVoucher.voucher_date >= c.start, PettyCashVoucher.voucher_date <= c.end)).one()
         slices.append({"key": "petty", "label": "Petty cash", "short": "Petty cash", "amountCentavos": int(total), "count": count, "noun": "voucher", "href": link("/finance/petty-cash", show="posted")})
-        count, total = c.db.execute(select(func.count(), func.coalesce(func.sum(ImportedExpense.total_centavos), 0))
-                                    .where(ImportedExpense.status == "posted", ImportedExpense.expense_date >= c.start, ImportedExpense.expense_date <= c.end)).one()
-        if count:  # Zoho history: shown only where the period has some
-            slices.append({"key": "imported_expenses", "label": "Imported expenses", "short": "Imported", "amountCentavos": int(total), "count": count, "noun": "expense", "href": link("/finance/petty-cash/imported")})
     else:
         hidden.append("petty cash")
     if c.can("funds.view"):
@@ -378,81 +369,6 @@ def ap_card(c: Ctx) -> dict:
             "periodBills": sum(b["count"] for b in buckets.values()), "dueThisWeekCentavos": week_amount, "dueThisWeek": week_count,
             "href": "/finance/bills/aging"}
 
-
-# ---- The saved Zoho copies ----------------------------------------------------------------------
-
-
-def zoho_saved(c: Ctx) -> list[dict] | None:
-    """The saved Zoho invoices of the connected organisation; None when no organisation is confirmed here."""
-    def read():
-        from modules.finance.links.zoho.zoho_source import organization
-
-        try:
-            org = organization(c.settings)
-        except HTTPException:
-            return None
-        return [r.data for r in c.db.scalars(select(ZohoSourceDocument).where(ZohoSourceDocument.organization_id == org, ZohoSourceDocument.kind == "invoice"))]
-
-    return c.once("zoho", read)
-
-
-# The read-only Zoho invoice list was removed (owner's decision, 2026-11-17): the saved copies are still counted
-# here, and their cards open customer aging.
-ZOHO_HREF = "/finance/invoices/receivables"
-
-
-def zoho_unpaid(saved: list[dict]) -> tuple[list[dict], int]:
-    """Saved invoices in pesos with a balance left, and how many can't be counted here (no saved balance, or not in pesos)."""
-    out, skipped = [], 0
-    for r in saved:
-        if r.get("status") in ZOHO_UNPAID_NOT:
-            continue
-        if r.get("balanceCentavos") is None or r.get("currency") != "PHP":
-            skipped += 1
-        elif r["balanceCentavos"] > 0:
-            out.append(r)
-    return out, skipped
-
-
-def zoho_card(c: Ctx) -> dict:
-    from modules.finance.api.receivables import bucket_of
-
-    saved = zoho_saved(c)
-    if saved is None:
-        return {"available": False}
-    unpaid, skipped = zoho_unpaid(saved)
-    buckets = blank_buckets() | {"no_due": {"key": "no_due", "label": "No due date saved", "amountCentavos": 0, "count": 0}}
-    companies = {k: {"key": k, "label": label, "amountCentavos": 0, "count": 0, "href": ZOHO_HREF}
-                 for k, label in ZOHO_COMPANIES.items()}
-    for r in unpaid:
-        if not c.within(date.fromisoformat(r["date"])):
-            continue
-        due = date.fromisoformat(r["dueDate"]) if r.get("dueDate") else None
-        b = buckets[bucket_of(max((c.on - due).days, 0)) if due else "no_due"]
-        b["amountCentavos"] += r["balanceCentavos"]
-        b["count"] += 1
-        company = companies[r.get("company") if r.get("company") in companies else "unknown"]
-        company["amountCentavos"] += r["balanceCentavos"]
-        company["count"] += 1
-    for b in buckets.values():
-        b["href"] = ZOHO_HREF
-    return {"available": True, "buckets": [b for b in buckets.values() if b["key"] != "no_due" or b["count"]],
-            "companies": [x for x in companies.values() if x["key"] != "unknown" or x["count"]],
-            "totalCentavos": sum(b["amountCentavos"] for b in buckets.values()), "count": sum(b["count"] for b in buckets.values()),
-            "notCounted": skipped, "href": ZOHO_HREF}
-
-
-def due_card(c: Ctx) -> dict:
-    saved = zoho_saved(c)
-    if saved is None:
-        return {"available": False, "rows": [], "total": 0}
-    unpaid, _ = zoho_unpaid(saved)
-    until = c.on + timedelta(days=WEEK - 1)
-    due = sorted((r for r in unpaid if r.get("dueDate") and c.on <= date.fromisoformat(r["dueDate"]) <= until), key=lambda r: (r["dueDate"], r["number"]))
-    return {"available": True, "total": len(due), "href": ZOHO_HREF, "rows": [
-        row(f"{r['number']} · {r['customerName']}", ZOHO_COMPANIES.get(r.get("company"), ZOHO_COMPANIES["unknown"]), ZOHO_HREF,
-            r["balanceCentavos"], ("Due today", "warn") if r["dueDate"] == c.on.isoformat() else None, date.fromisoformat(r["dueDate"]))
-        for r in due[:RANKED]]}
 
 
 # ---- Petty cash ----------------------------------------------------------------------------------
@@ -588,20 +504,6 @@ def soon_card(c: Ctx) -> dict:
     rows.sort(key=lambda r: (r["on"], r["title"]))
     return {"rows": rows[:LISTED], "total": len(rows), "href": "/finance/calendar" if can_calendar else link("/finance/bills", queue="month_end")}
 
-
-def link_card(c: Ctx) -> dict:
-    """How the Zoho reader stands, from its own run records. Zoho itself isn't asked."""
-    from modules.finance.links.zoho.zoho_source import organization
-    from modules.finance.links.zoho.zoho_month_sync import usage_today, zoho_day_limit_hit
-
-    try:
-        org = organization(c.settings)
-    except HTTPException:
-        return {"connected": False, "href": "/finance/integrations/zoho"}
-    last = c.db.scalar(select(ZohoSourceRun).where(ZohoSourceRun.organization_id == org).order_by(ZohoSourceRun.started_at.desc()).limit(1))
-    return {"connected": True, "href": "/finance/integrations/zoho", "lastUpdate": last.finished_at.isoformat() if last else None,
-            "usedToday": usage_today(c.db, org), "dailyLimit": (last.coverage.get("dailyLimit") if last else None) or c.settings.zoho_daily_limit,
-            "stoppedForToday": zoho_day_limit_hit(c.db, org), "error": bool(last and last.coverage.get("error"))}
 
 
 # ---- The hand-offs ----------------------------------------------------------------------------------
@@ -983,9 +885,9 @@ def views_for(c: Ctx, cards: dict, may: dict[str, bool]) -> tuple[dict, list[str
     return views, sorted(used)
 
 
-BUILDERS = {"cash": cash_card, "inout": inout_card, "went": went_card, "ar": ar_card, "od": od_card, "coll": coll_card, "due": due_card, "zoho": zoho_card,
+BUILDERS = {"cash": cash_card, "inout": inout_card, "went": went_card, "ar": ar_card, "od": od_card, "coll": coll_card,
             "ap": ap_card, "petty": petty_card, "mkt": mkt_card, "vat": vat_card, "ewt": ewt_card, "ready": ready_card, "books": books_card,
-            "dl": lambda c: {"listed": False}, "soon": soon_card, "link": link_card}
+            "dl": lambda c: {"listed": False}, "soon": soon_card}
 
 
 def build(access, db, settings, key: str) -> dict:

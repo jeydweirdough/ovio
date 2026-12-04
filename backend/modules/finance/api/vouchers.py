@@ -24,7 +24,7 @@ from fastapi import APIRouter, HTTPException, Query, Response, status
 from pydantic import Field
 from sqlalchemy import func, or_, select
 
-from modules.finance.auth import company_scope
+from modules.finance.services import usable
 from modules.finance.auth.access import access_of, permitted
 from modules.finance.data.audit import audit
 from modules.finance.auth.deps import DB, CurrentUser, SettingsDep
@@ -91,8 +91,8 @@ def paying_accounts(db: DB) -> list[Account]:
     defaults = {x for x in (s.cash_account_id, s.bank_account_id, s.ewallet_account_id, s.check_account_id) if x}
     ids = money_account_ids(db)
     if not ids - defaults:
-        return list(db.scalars(select(Account).where(Account.type == "asset", Account.is_active, company_scope.usable_clause("account", Account.id)).order_by(Account.code)))
-    return list(db.scalars(select(Account).where(Account.id.in_(ids), Account.is_active, company_scope.usable_clause("account", Account.id)).order_by(Account.code)))
+        return list(db.scalars(select(Account).where(Account.type == "asset", Account.is_active).order_by(Account.code)))
+    return list(db.scalars(select(Account).where(Account.id.in_(ids), Account.is_active).order_by(Account.code)))
 
 
 def bill_payables(db: DB, b: Bill) -> Account | None:
@@ -138,7 +138,6 @@ def may(user: User, v: PaymentVoucher) -> dict:
 
 
 def voucher_out(db: DB, v: PaymentVoucher, user: User) -> dict:
-    from modules.finance.links.zoho.zoho_outbox import summary as delivery_summary
     held = set_aside(db, [ln.bill_id for ln in v.lines], exclude_voucher=v.id)
     lines = []
     for ln in v.lines:
@@ -160,7 +159,6 @@ def voucher_out(db: DB, v: PaymentVoucher, user: User) -> dict:
         "paidFrom": account_brief(db.get(Account, v.paid_from_id) if v.paid_from_id else None),
         "lines": lines, "amountInWords": in_words(v.total_centavos),
         "zohoRef": v.zoho_ref, "notes": v.notes,
-        "zohoSync": delivery_summary(db,'vendor_payment',v.id),
         "releasedBy": v.released_by,
         "bankReference": v.bank_reference, "checkNumber": v.check_number, "checkDate": v.check_date.isoformat() if v.check_date else None,
         "entryId": v.entry_id,
@@ -249,8 +247,6 @@ def voucher_choices(user: permitted("vouchers.view"), db: DB, settings: Settings
     credited = bill_settled_map(db, bill_ids)
     per_supplier: dict[str, int] = {}
     for b in open_bills:
-        if company_scope.scope_for(db, 'supplier', b.supplier_id) != '2mg':
-            continue
         left = b.payable_centavos - b.paid_centavos - held.get(b.id, 0) - credited.get(b.id, 0)
         if left > 0:
             per_supplier[b.supplier_id] = per_supplier.get(b.supplier_id, 0) + left
@@ -327,7 +323,7 @@ def check_amounts(db: DB, v: PaymentVoucher, pairs: list[tuple[Bill, int]]) -> N
 
 
 def apply(db: DB, v: PaymentVoucher, body: VoucherIn) -> None:
-    company_scope.require_ids(db, 'supplier', [body.supplier_id], status_code=422)
+    usable.require_ids(db, 'supplier', [body.supplier_id], status_code=422)
     supplier = db.get(Supplier, body.supplier_id)
     if supplier is None:
         raise field_error("supplierId", "Pick a supplier.")
@@ -378,9 +374,9 @@ def change_voucher(user: permitted("vouchers.prepare"), db: DB, voucher_id: str,
 def submit(user: permitted("vouchers.prepare"), db: DB, voucher_id: str) -> dict:
     v = found(db, voucher_id)
     expect(v, "draft", "returned")
-    company_scope.require_ids(db, 'supplier', [v.supplier_id])
+    usable.require_ids(db, 'supplier', [v.supplier_id])
     for ln in v.lines:
-        company_scope.require_bill(db, ln.bill)
+        usable.require_bill(db, ln.bill)
     if not v.lines:
         raise HTTPException(status.HTTP_409_CONFLICT, "Add the bills it pays first.")
     if not v.paid_from_id:
@@ -443,9 +439,9 @@ def release(user: permitted("vouchers.release"), db: DB, settings: SettingsDep, 
     locked(db, PaymentVoucher, [v.id])
     locked(db, Bill, [ln.bill_id for ln in v.lines])
     expect(v, "to_release")
-    company_scope.require_ids(db, 'supplier', [v.supplier_id])
+    usable.require_ids(db, 'supplier', [v.supplier_id])
     for ln in v.lines:
-        company_scope.require_bill(db, ln.bill)
+        usable.require_bill(db, ln.bill)
     if body.paid_on > today(settings):
         raise field_error("paidOn", "The payment date can't be in the future.")
     if v.method == "check" and not (body.check_number or "").strip():
@@ -470,8 +466,6 @@ def release(user: permitted("vouchers.release"), db: DB, settings: SettingsDep, 
         ln.bill.paid_centavos += ln.amount_centavos
     v.status, v.released_by, v.released_by_id, v.paid_on, v.entry_id = "released", user.full_name[:120], user.id, body.paid_on, e.id
     v.bank_reference, v.check_number, v.check_date = (body.bank_reference or "").strip() or None, (body.check_number or "").strip() or None, body.check_date
-    from modules.finance.links.zoho.zoho_outbox import enqueue
-    enqueue(db,settings,'vendor_payment',v,user.full_name)
     event(v, "released", user, (body.note or "").strip() or None)
     sign(db, user, "payment_voucher", v.id, "released", content(v))
     done(db, "voucher.to_release", link(v))
@@ -512,8 +506,6 @@ def void(user: permitted("vouchers.void"), db: DB, settings: SettingsDep, vouche
     for ln in v.lines:
         ln.bill.paid_centavos = max(ln.bill.paid_centavos - ln.amount_centavos, 0)
     v.status = "void"
-    from modules.finance.links.zoho.zoho_outbox import invalidate
-    invalidate(db,'vendor_payment',v.id,user.full_name)
     event(v, "voided", user, reason)
     tell(db, [v.prepared_by_id, v.released_by_id], "voucher.voided", f"{user.full_name} voided {v.number}: {reason}", link=link(v), not_to=[user.id])
     audit(db, user, "voucher.voided", target=v.number, target_type="voucher", target_id=v.id, fields=["reason"])

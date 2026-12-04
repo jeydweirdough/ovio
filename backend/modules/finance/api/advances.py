@@ -14,7 +14,6 @@ from pydantic import Field
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-from modules.finance.auth import company_scope
 from modules.finance.auth.access import CurrentAccess, permitted
 from modules.finance.data.audit import audit
 from modules.finance.auth.deps import DB, SettingsDep
@@ -145,8 +144,6 @@ def list_advances(access: CurrentAccess, db: DB, kind: Literal["supplier", "cust
     items = [_advance_out(a) for a in db.scalars(q)]
     banks = [{"id": b.id, "name": b.name, "kind": b.kind} for b in db.scalars(select(BankAccount).where(BankAccount.is_active).order_by(BankAccount.name))]
     sup_q = select(Supplier).where(Supplier.is_active).order_by(func.lower(Supplier.name))
-    if company_scope.configured(db, "supplier"):
-        sup_q = sup_q.where(company_scope.usable_clause("supplier", Supplier.id))
     suppliers = [{"id": s.id, "name": s.name} for s in db.scalars(sup_q)]
     bill_rows = list(db.scalars(select(Bill).where(Bill.status == "recorded").order_by(Bill.bill_date.desc()).limit(200)))
     b_settled = bill_settled_map(db, [b.id for b in bill_rows])

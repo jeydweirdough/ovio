@@ -173,7 +173,7 @@ def company_pass(settings: Settings, company: Company | None, app: Application, 
                     "locale": company.locale, "timezone": company.timezone, "address": company.address, "tin": company.tin,
                     "phone": company.phone},
         # Which features it has switched on (2026-12-04, services/business_kinds.py): an app hides and refuses the rest.
-        "kind": company.business_kind, "features": business_kinds.features_of(company.business_kind, company.features),
+        "businessKind": company.business_kind, "features": business_kinds.features_of(company.business_kind, company.features),
         # The kind's words, where a company hasn't chosen its own (the CRM's Terms: "Doctor" in pharma, "Account" in general).
         "terms": business_kinds.kind_of(company.business_kind).terms or None}
     claims = {

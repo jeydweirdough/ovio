@@ -15,7 +15,7 @@ from modules.inventory.data.models import AuditEntry
 from modules.inventory.auth.first_admin import make_first_admin
 from modules.inventory.data.tenants import HEADER, Tenants, clean
 from modules.inventory.api import graphql_api
-from modules.inventory.api import adjustments, admin, auth, catalog, count_schedules, profile, insight, integration, orders, packagings, packing, photos, product_documents, purchasing, quality, replenishment, sales, scan, shipping, stock, transfers, unset, warehouses
+from modules.inventory.api import adjustments, admin, auth, catalog, count_schedules, profile, insight, integration, orders, packagings, packing, photos, pos, making, product_documents, purchasing, quality, replenishment, sales, scan, shipping, stock, transfers, unset, warehouses
 from core.guard import install as install_guard
 
 # Every response is someone's data: never cached, never framed, never sniffed.
@@ -75,8 +75,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def health() -> dict:
         return {"ok": True, "app": "inventory"}
 
-    for module in (auth, profile, admin, catalog, warehouses, stock, purchasing, quality, count_schedules, scan, packing, photos, packagings, replenishment, product_documents, sales, shipping, orders, transfers, adjustments, insight, integration, unset, graphql_api):
+    for module in (auth, profile, admin, catalog, warehouses, stock, purchasing, quality, count_schedules, scan, packing, photos, packagings, replenishment, product_documents, sales, pos, making, shipping, orders, transfers, adjustments, insight, integration, unset, graphql_api):
         app.include_router(module.router)
+    app.include_router(pos.tables)  # a restaurant's table orders and kitchen (the tables feature)
     from modules.inventory.services.purchase_handoff import router as handoff_router
     app.include_router(handoff_router)
     from modules.inventory.links import business_events, platform_connect

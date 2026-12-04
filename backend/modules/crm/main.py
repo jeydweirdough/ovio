@@ -138,6 +138,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(attention.router)
     app.include_router(media.router)
     app.include_router(associations.router)
+    from modules.crm.api import work as work_router
+    app.include_router(work_router.router)
+    from modules.crm.api import kinds as kinds_router
+    app.include_router(kinds_router.router)
     app.include_router(crm.router)
     app.include_router(unset.router)
     app.include_router(sharing.router)

@@ -19,12 +19,11 @@ from modules.crm.tests.test_quotes import catalogue, ids, line, save  # noqa: F4
 
 @pytest.fixture
 def b2b(app, crew):  # noqa: F811 (a fixture)
-    """North is B2B: the Credit terms and 2MG fields are on its form. Fin is Finance (confirms credit)."""
+    """North is B2B: the Credit terms field is on its form. Fin is Finance (confirms credit)."""
     with app.state.sessions() as db:
         north = db.scalar(select(Team).where(Team.name == "North"))
         db.add_all([
             FormField(entity="company", key="x_credit_terms", label="Credit terms", type="choice", options=["NET 30"], only_teams=[north.id], except_teams=[], only_types=[], except_types=[]),
-            FormField(entity="company", key="x_2mg_sales", label="2MG sales, last 12 months", type="money", options=[], only_teams=[north.id], except_teams=[], only_types=[], except_types=[]),
         ])
         fin_role = Role(name="Finance", scope="all", grants=[RolePermission(permission=p) for p in ("quotes.view", "orders.credit", "customers.view")])
         db.add(fin_role)
@@ -57,16 +56,14 @@ def test_only_b2b_customers_have_a_trade_profile(client, crew, b2b, monkeypatch)
     assert client.get(f"/companies/{other['id']}/trade", headers=crew["sam"]).json() == {"applies": False}
 
 
-def test_profile_ranks_the_years_contribution_with_2mg(client, crew, b2b, monkeypatch):  # noqa: F811
+def test_profile_ranks_the_years_contribution(client, crew, b2b, monkeypatch):  # noqa: F811
     names = ["A", "B", "C", "D", "E"]
     made = {n: company(client, crew["ria"], f"Drugstore {n}") for n in names}
-    billed = {"A": 900, "B": 700, "C": 500, "D": 300, "E": 0}
+    billed = {"A": 900, "B": 700, "C": 500, "D": 300, "E": 1000}
     finance_answers(monkeypatch, {made[n]["id"]: {"billedYearCentavos": v * 100_000, "owedCentavos": 0} for n, v in billed.items() if v})
-    # E bought nothing from GetMeds but plenty from 2MG: 2MG counts.
-    client.patch(f"/companies/{made['E']['id']}", json={"extra": {"x_2mg_sales": 1_000_000}}, headers=crew["ria"])  # pesos, as the form keeps it
     trade.forget_ranks()
     got = {n: client.get(f"/companies/{made[n]['id']}/trade", headers=crew["ria"]).json()["profile"] for n in names}
-    assert got["E"]["level"] == "high" and got["E"]["twoMgCentavos"] == 100_000_000 and got["E"]["rank"] == 1
+    assert got["E"]["level"] == "high" and got["E"]["totalCentavos"] == 100_000_000 and got["E"]["rank"] == 1
     assert got["A"]["level"] == "priority" and got["B"]["level"] == "priority"  # the next three tenths of 5 buyers: ranks 2-3
     assert got["D"]["level"] == "regular" and got["D"]["of"] == 5
     assert got["A"]["source"] == "finance"
@@ -83,7 +80,7 @@ def test_without_finance_the_profile_comes_from_won_deals(app, client, crew, b2b
         db.commit()
     trade.forget_ranks()
     got = client.get(f"/companies/{acme['id']}/trade", headers=crew["ria"]).json()
-    assert got["profile"]["source"] == "deals" and got["profile"]["getmedsCentavos"] == 250_000_00
+    assert got["profile"]["source"] == "deals" and got["profile"]["totalCentavos"] == 250_000_00
     assert got["credit"]["status"] is None and got["credit"]["label"] == "Not checked"  # Finance can't be asked
     assert got["financeLinked"] is False
 

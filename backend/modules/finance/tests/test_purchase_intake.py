@@ -1,9 +1,11 @@
 """Fictional receipt-to-bill evidence, atomic allocation and independent approval."""
 import uuid
+from contextlib import nullcontext
+from unittest.mock import patch
 import pytest
 from sqlalchemy import select,func
 from fastapi import HTTPException
-from modules.finance.data.models import Bill,JournalEntry,CompanyScopeReview
+from modules.finance.data.models import Bill,JournalEntry
 from modules.finance.services.purchase_intake import PurchaseIntake,PurchaseAllocation,receive,protect_bill
 from .test_tax_api import app,client,ana
 from .test_payables import supplier,account
@@ -17,17 +19,11 @@ def evidence(**changes):
         'lines':[{'id':'TEST-line-1','orderLineId':'TEST-order-line','productId':'TEST-product','unitCode':'box','product':'TEST medicine','unit':'box','quantity':60,'unitCost':100}],**changes}
 
 
-def reviewed_books(app):
-    # 2MG's books: suppliers are reviewed, so a person confirms each Inventory vendor's link.
-    with app.state.sessions() as db:
-        db.merge(CompanyScopeReview(subject_kind='supplier',subject_id='TEST-reviewed-supplier',scope='2mg',evidence={'source':'fictional test'},reviewed_by='TEST'))
-        db.commit()
-
-
 def intake(app,client,ana,data=None,reviewed=True):
+    # reviewed: a person links the Inventory vendor (the path an administrator still has); else it links itself.
     data=data or evidence()
-    if reviewed:reviewed_books(app)
-    with app.state.sessions() as db:receive(db,data,'2mg');db.commit()
+    with patch('modules.finance.services.purchase_intake.link_vendor',lambda db,item:None) if reviewed else nullcontext():
+        with app.state.sessions() as db:receive(db,data,'getmeds');db.commit()
     rows=client.get('/finance/purchase-intakes',headers=ana).json()['items']
     return next(x for x in rows if x['snapshot']['receiptId']==data['receiptId'])
 
@@ -90,16 +86,10 @@ def test_unknown_supplier_quality_and_source_correction_holds(app,client,ana):
     data=evidence(qualityReady=False);item,s=linked(app,client,ana,intake(app,client,ana,data))
     body=request(client,ana,item,s)
     assert client.post('/finance/purchase-intakes/prepare',headers=ana,json=body).status_code==409
-    with app.state.sessions() as db:receive(db,data|{'orderNumber':'TEST changed'},'2mg');db.commit()
+    with app.state.sessions() as db:receive(db,data|{'orderNumber':'TEST changed'},'getmeds');db.commit()
     held=client.get('/finance/purchase-intakes/'+item['id'],headers=ana).json()
     assert held['state']=='needs_correction' and held['snapshot']['orderNumber']=='TEST-PO-1'
 
-
-def test_reclassified_supplier_stops_prepared_bill_submission(app,client,ana):
-    item,s=linked(app,client,ana,intake(app,client,ana));body=request(client,ana,item,s)
-    b=client.post('/finance/purchase-intakes/prepare',headers=ana,json=body).json()
-    with app.state.sessions() as db:db.merge(CompanyScopeReview(subject_kind='supplier',subject_id=s['id'],scope='review',evidence={'source':'fictional test'},reviewed_by='TEST'));db.commit()
-    assert client.post('/finance/bills/'+b['id']+'/submit',headers=ana).status_code==409
 
 
 def test_missing_invoice_and_forged_line_or_company_cannot_prepare(app,client,ana):
@@ -147,10 +137,10 @@ def test_signed_inventory_event_persists_held_evidence_and_rejects_wrong_source(
     from .test_platform_sign_in import PUBLIC
     app.state.settings.platform_public_key=PUBLIC
     data=evidence();event={'id':str(uuid.uuid4()),'kind':'purchase.receipt_submitted','source':'inventory','data':data}
-    for _ in range(2):assert client.post('/platform/events',json={'pass':note('event',slug='2mg',event=event)}).status_code==204
+    for _ in range(2):assert client.post('/platform/events',json={'pass':note('event',slug='getmeds',event=event)}).status_code==204
     assert len(client.get('/finance/purchase-intakes',headers=ana).json()['items'])==1
     bad=event|{'id':str(uuid.uuid4()),'source':'crm'}
-    assert client.post('/platform/events',json={'pass':note('event',slug='2mg',event=bad)}).status_code==409
+    assert client.post('/platform/events',json={'pass':note('event',slug='getmeds',event=bad)}).status_code==409
 
 
 def test_prepare_from_the_inventory_emitted_contract(app,client,ana,tmp_path):
@@ -177,7 +167,7 @@ def test_manual_review_hold_can_resume_but_changed_source_cannot(app,client,ana)
     resumed=client.post('/finance/purchase-intakes/'+item['id']+'/resume',headers=ana,json={'version':r.json()['version'],'reason':'TEST unchanged evidence verified'})
     assert resumed.status_code==200 and resumed.json()['state']=='held'
     data=evidence();conflict=intake(app,client,ana,data)
-    with app.state.sessions() as db:receive(db,data|{'orderNumber':'TEST changed'},'2mg');db.commit()
+    with app.state.sessions() as db:receive(db,data|{'orderNumber':'TEST changed'},'getmeds');db.commit()
     conflict=client.get('/finance/purchase-intakes/'+conflict['id'],headers=ana).json()
     refused=client.post('/finance/purchase-intakes/'+conflict['id']+'/resume',headers=ana,json={'version':conflict['version'],'reason':'TEST cannot bypass changed source'})
     assert refused.status_code==409
@@ -222,5 +212,5 @@ def test_books_without_review_take_the_inventory_vendor_as_their_supplier(app,cl
     assert first['supplier'] and first['supplier']['name']=='TEST Gloria Diaz Branch' and first['state']=='received'
     again=intake(app,client,ana,evidence(supplierName='TEST Gloria Diaz Branch',supplierTin='123456789000'),reviewed=False)
     assert again['supplier']['id']==first['supplier']['id']
-    names=[x['name'] for x in client.get('/finance/suppliers?company_use=all',headers=ana).json()['items']]
+    names=[x['name'] for x in client.get('/finance/suppliers',headers=ana).json()['items']]
     assert names.count('TEST Gloria Diaz Branch')==1

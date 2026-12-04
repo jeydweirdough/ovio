@@ -27,8 +27,6 @@ export type Cards = {
   ar?: { wholeCentavos: number; wholeInvoices: number; customers: number; over60Centavos: number; buckets: Bucket[]; periodCentavos: number; periodInvoices: number; href: string };
   od?: { total: number; href: string; rows: Row[] };
   coll?: { totalCentavos: number; count: number; points: Point[] };
-  due?: { available: boolean; total: number; href?: string; rows: Row[] };
-  zoho?: { available: boolean; buckets?: Bucket[]; companies?: Bucket[]; totalCentavos?: number; count?: number; notCounted?: number; href?: string };
   ap?: { wholeCentavos: number; wholeBills: number; over60Centavos: number; buckets: Bucket[]; periodCentavos: number; periodBills: number; dueThisWeekCentavos: number; dueThisWeek: number; href: string };
   petty?: { funds: { name: string; balanceCentavos: number; waiting: number; href: string }[]; fundCount: number; balanceCentavos: number; postedInPeriod: number; href: string };
   mkt?: { teams: { label: string; amountCentavos: number; count: number; href: string }[]; teamCount: number; totalCentavos: number; href: string };
@@ -42,7 +40,6 @@ export type Cards = {
   books?: { sources: (Bucket & { key: string })[]; entries: number; totalCentavos: number; href: string };
   dl?: { listed: boolean };
   soon?: { rows: Row[]; total: number; href: string };
-  link?: { connected: boolean; href: string; lastUpdate?: string | null; usedToday?: number; dailyLimit?: number; stoppedForToday?: boolean; error?: boolean };
   wait?: { forYou: Row[]; forYouTotal: number; byArea: Record<string, number>; seeAll: string | null; others: Row[]; othersTotal: number; prices: boolean };
 };
 export type CardKey = keyof Cards;

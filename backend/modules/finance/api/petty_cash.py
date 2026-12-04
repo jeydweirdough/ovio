@@ -26,7 +26,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
 from modules.finance.services import budget_watch
-from modules.finance.auth import company_scope
+from modules.finance.services import usable
 from modules.finance.auth.access import access_of, permitted
 from modules.finance.data.audit import audit
 from modules.finance.auth.deps import DB, CurrentUser, SettingsDep
@@ -160,10 +160,10 @@ def set_totals(v: PettyCashVoucher, w) -> None:
 @router.get("/petty-cash/choices")
 def choices(user: permitted("petty_cash.view"), db: DB) -> dict:
     """What a voucher's fields offer: the funds (with their balance), accounts, tax lists, and earlier PIC/department names."""
-    accounts = db.scalars(select(Account).where(Account.is_active, Account.type.in_(("expense", "asset")), company_scope.usable_clause("account", Account.id)).order_by(Account.code))
+    accounts = db.scalars(select(Account).where(Account.is_active, Account.type.in_(("expense", "asset"))).order_by(Account.code))
     seen = lambda col: sorted({x for (x,) in db.execute(select(col).where(col.is_not(None)).distinct()) if x})  # noqa: E731
     return {
-        "funds": [f for f in funds_out(db) if company_scope.scope_for(db, "account", f["id"]) == "2mg"],
+        "funds": funds_out(db),
         "accounts": [{"id": a.id, "code": a.code, "name": a.name, "type": a.type} for a in accounts],
         "vatKinds": [{"key": k, "label": v} for k, v in VAT_KINDS.items()],
         "purchaseTypes": [{"key": k, "label": v} for k, v in PURCHASE_TYPES.items()],
@@ -261,7 +261,7 @@ def apply(db: DB, settings, v: PettyCashVoucher, body: VoucherIn, user) -> None:
     if body.voucher_date > today(settings):
         raise field_error("voucherDate", "The voucher date can't be in the future.")
     existing = {ln.id: ln for ln in v.lines}
-    company_scope.require_ids(db, 'account', [body.fund_account_id, *[ln.account_id for ln in body.lines]], status_code=422)
+    usable.require_ids(db, 'account', [body.fund_account_id, *[ln.account_id for ln in body.lines]], status_code=422)
     kept: list[PettyCashLine] = []
     for i, line in enumerate(body.lines):
         a = db.get(Account, line.account_id)
@@ -424,7 +424,7 @@ def remove_receipt(user: permitted("petty_cash.create"), db: DB, voucher_id: str
 @router.post("/petty-cash/{voucher_id}/submit")
 def submit(user: permitted("petty_cash.create"), db: DB, voucher_id: str) -> dict:
     v = found(db, voucher_id)
-    company_scope.require_ids(db, 'account', [v.fund_account_id, *[ln.account_id for ln in v.lines]])
+    usable.require_ids(db, 'account', [v.fund_account_id, *[ln.account_id for ln in v.lines]])
     editable(v)
     missing = [ln.position for ln in v.lines if not ln.file_ref]
     if missing:

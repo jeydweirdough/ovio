@@ -14,7 +14,7 @@ from .test_dashboard import VIEW, person
 from .test_ledger import balances
 from .test_payables import account
 from .test_concurrent_saves import app  # noqa: F401 (the SQLite / PostgreSQL fixture)
-from .test_tax_api import ana, ben, client, review_fixture_accounts  # noqa: F401 (fixtures)
+from .test_tax_api import ana, ben, client  # noqa: F401 (fixtures)
 
 RECEIPT = {"name": "receipt.pdf", "contentType": "application/pdf", "data": base64.b64encode(b"%PDF-1.4 store receipt").decode()}
 MAKER = VIEW + ["petty_cash.view", "petty_cash.create"]
@@ -31,7 +31,6 @@ def fund(app) -> str:
         db.add(f)
         db.commit()
         fund_id = f.id
-    review_fixture_accounts(app)
     return fund_id
 
 
@@ -41,7 +40,7 @@ def line(client, who, **extra) -> dict:
             "vat": "vat", "withholding": None, "noWithholdingReason": "not_covered", "amountCentavos": 112_000} | extra
 
 
-def voucher(client, who, fund_id, number="2MG PCV 01682", lines=None) -> dict:
+def voucher(client, who, fund_id, number="PCV 01682", lines=None) -> dict:
     body = {"number": number, "fundAccountId": fund_id, "voucherDate": "2026-10-06", "personInCharge": "Aubrey", "department": "Finance",
             "lines": lines or [line(client, who)]}
     r = client.post("/finance/petty-cash", json=body, headers=who)
@@ -74,7 +73,7 @@ def test_a_voucher_needs_every_receipt_and_someone_else_checks_and_posts_it(app,
     assert v["status"] == "to_check" and not v["canEdit"]
     # The maker never checks it, even with the permission.
     both = person(client, ana, "Maker Checker", MAKER + ["petty_cash.check"])
-    own = voucher(client, both, f, number="2MG PCV 01683")
+    own = voucher(client, both, f, number="PCV 01683")
     attach_all(client, both, own)
     client.post(f"/finance/petty-cash/{own['id']}/submit", headers=both)
     assert client.post(f"/finance/petty-cash/{own['id']}/check", headers=both).status_code == 403
@@ -114,14 +113,14 @@ def test_returned_vouchers_are_corrected_and_voids_reverse_the_entry(app, client
     with app.state.sessions() as db:
         assert db.get(JournalEntry, v["entryId"]).reversed_by_id
     # A voided voucher's number can be used again.
-    assert voucher(client, aubrey, f)["number"] == "2MG PCV 01682"
+    assert voucher(client, aubrey, f)["number"] == "PCV 01682"
 
 
 def test_the_same_number_once_no_receipt_no_entry_and_only_petty_cash_funds(app, client, ana):
     f = fund(app)
     aubrey = person(client, ana, "Aubrey Rules", MAKER)
     voucher(client, aubrey, f)
-    body = {"number": "2mg  pcv 01682", "fundAccountId": f, "voucherDate": "2026-10-06", "lines": [line(client, aubrey)]}
+    body = {"number": "pcv  01682", "fundAccountId": f, "voucherDate": "2026-10-06", "lines": [line(client, aubrey)]}
     twin = client.post("/finance/petty-cash", json=body, headers=aubrey)
     assert twin.status_code == 422 and "already here" in twin.text
     no_or = client.post("/finance/petty-cash", json=body | {"number": "X1", "lines": [line(client, aubrey, receiptNumber="")]}, headers=aubrey)

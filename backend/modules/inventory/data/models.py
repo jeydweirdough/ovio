@@ -1211,6 +1211,168 @@ class CountLine(Base):
     batch: Mapped[Batch | None] = relationship(lazy="joined")
 
 
+# --- the counter (point of sale), for shops (2026-12-04, owner: finish the Retail store kind) ---------
+
+
+class PosShift(Base):
+    """A cashier's drawer from opening to closing: the cash it started with and what was counted at the end."""
+
+    __tablename__ = "nbin_pos_shifts"
+    __table_args__ = (CheckConstraint("status IN ('open', 'closed')", name="pos_shift_status"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    number: Mapped[str] = mapped_column(String(30), unique=True)
+    warehouse_id: Mapped[str] = mapped_column(ForeignKey("nbin_warehouses.id"), index=True)
+    status: Mapped[str] = mapped_column(String(10), default="open")
+    opened_by_id: Mapped[str | None] = mapped_column(String(36), default=None)
+    opened_by: Mapped[str] = mapped_column(String(120))
+    opened_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    opening_cash: Mapped[int] = mapped_column(Integer, default=0)
+    closed_by: Mapped[str | None] = mapped_column(String(120), default=None)
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+    # What should be in the drawer (opening cash + cash sales) and what was counted.
+    expected_cash: Mapped[int | None] = mapped_column(Integer, default=None)
+    counted_cash: Mapped[int | None] = mapped_column(Integer, default=None)
+    note: Mapped[str | None] = mapped_column(String(300), default=None)
+
+    warehouse: Mapped[Warehouse] = relationship(lazy="joined")
+
+
+class PosSale(Base):
+    """One sale at the counter, paid on the spot. Stock leaves at once; Finance books the shift when it closes."""
+
+    __tablename__ = "nbin_pos_sales"
+    __table_args__ = (
+        CheckConstraint("status IN ('completed', 'voided')", name="pos_sale_status"),
+        CheckConstraint("payment_method IN ('cash', 'card', 'ewallet')", name="pos_sale_payment"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    number: Mapped[str] = mapped_column(String(30), unique=True)
+    # The register can send the same sale twice (a retry): kept once per shift.
+    client_id: Mapped[str | None] = mapped_column(String(36), default=None)
+    shift_id: Mapped[str] = mapped_column(ForeignKey("nbin_pos_shifts.id"), index=True)
+    warehouse_id: Mapped[str] = mapped_column(ForeignKey("nbin_warehouses.id"), index=True)
+    sold_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    cashier_id: Mapped[str | None] = mapped_column(String(36), default=None)
+    cashier: Mapped[str] = mapped_column(String(120))
+    customer_name: Mapped[str | None] = mapped_column(String(160), default=None)
+    customer_tin: Mapped[str | None] = mapped_column(String(20), default=None)
+    gross_centavos: Mapped[int] = mapped_column(Integer, default=0)
+    discount_centavos: Mapped[int] = mapped_column(Integer, default=0)
+    vat_centavos: Mapped[int] = mapped_column(Integer, default=0)
+    total_centavos: Mapped[int] = mapped_column(Integer, default=0)
+    cost_centavos: Mapped[int] = mapped_column(Integer, default=0)
+    payment_method: Mapped[str] = mapped_column(String(10), default="cash")
+    payment_ref: Mapped[str | None] = mapped_column(String(60), default=None)
+    tendered_centavos: Mapped[int] = mapped_column(Integer, default=0)
+    change_centavos: Mapped[int] = mapped_column(Integer, default=0)
+    status: Mapped[str] = mapped_column(String(10), default="completed")
+    void_reason: Mapped[str | None] = mapped_column(String(300), default=None)
+    voided_by: Mapped[str | None] = mapped_column(String(120), default=None)
+    voided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+
+    lines: Mapped[list["PosSaleLine"]] = relationship(cascade="all, delete-orphan", lazy="selectin", order_by="PosSaleLine.position")
+    warehouse: Mapped[Warehouse] = relationship(lazy="joined")
+
+
+class PosSaleLine(Base):
+    __tablename__ = "nbin_pos_sale_lines"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    sale_id: Mapped[str] = mapped_column(ForeignKey("nbin_pos_sales.id", ondelete="CASCADE"), index=True)
+    position: Mapped[int] = mapped_column(Integer, default=0)
+    product_id: Mapped[str] = mapped_column(ForeignKey("nbin_products.id"))
+    sku: Mapped[str] = mapped_column(String(40))
+    name: Mapped[str] = mapped_column(String(160))
+    quantity: Mapped[int] = mapped_column(Integer)
+    unit_price: Mapped[int] = mapped_column(Integer)
+    discount_centavos: Mapped[int] = mapped_column(Integer, default=0)
+    tax_rate_bp: Mapped[int] = mapped_column(Integer, default=0)
+    vat_centavos: Mapped[int] = mapped_column(Integer, default=0)
+    total_centavos: Mapped[int] = mapped_column(Integer, default=0)
+    unit_cost: Mapped[int] = mapped_column(Integer, default=0)
+
+
+# --- making things: bills of materials (also a kitchen's recipes), production orders, and table orders (2026-12-04) ---
+
+
+class Bom(Base):
+    """What goes into making an item: for manufacturing, a bill of materials made in production orders; for a
+    kitchen, a recipe whose ingredients leave stock as the dish is sold (kind 'recipe')."""
+
+    __tablename__ = "nbin_boms"
+    __table_args__ = (CheckConstraint("kind IN ('production', 'recipe')", name="bom_kind"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    product_id: Mapped[str] = mapped_column(ForeignKey("nbin_products.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(12), default="production")
+    # How many of the item one batch of these components makes.
+    makes: Mapped[int] = mapped_column(Integer, default=1)
+    is_active: Mapped[bool] = mapped_column(default=True)
+    note: Mapped[str | None] = mapped_column(String(300), default=None)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+    product: Mapped[Product] = relationship(lazy="joined")
+    lines: Mapped[list["BomLine"]] = relationship(cascade="all, delete-orphan", lazy="selectin", order_by="BomLine.position")
+
+
+class BomLine(Base):
+    __tablename__ = "nbin_bom_lines"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    bom_id: Mapped[str] = mapped_column(ForeignKey("nbin_boms.id", ondelete="CASCADE"), index=True)
+    position: Mapped[int] = mapped_column(Integer, default=0)
+    component_id: Mapped[str] = mapped_column(ForeignKey("nbin_products.id"))
+    quantity: Mapped[int] = mapped_column(Integer)
+
+    component: Mapped[Product] = relationship(lazy="joined")
+
+
+class ProductionOrder(Base):
+    __tablename__ = "nbin_production_orders"
+    __table_args__ = (CheckConstraint("status IN ('draft', 'done', 'cancelled')", name="production_status"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    number: Mapped[str] = mapped_column(String(30), unique=True)
+    bom_id: Mapped[str] = mapped_column(ForeignKey("nbin_boms.id"), index=True)
+    product_id: Mapped[str] = mapped_column(ForeignKey("nbin_products.id"), index=True)
+    warehouse_id: Mapped[str] = mapped_column(ForeignKey("nbin_warehouses.id"), index=True)
+    quantity: Mapped[int] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(10), default="draft")
+    planned_on: Mapped[date | None] = mapped_column(Date, default=None)
+    # What the components cost, and so each item made.
+    cost_centavos: Mapped[int] = mapped_column(Integer, default=0)
+    created_by: Mapped[str] = mapped_column(String(120))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    done_by: Mapped[str | None] = mapped_column(String(120), default=None)
+    done_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+    note: Mapped[str | None] = mapped_column(String(300), default=None)
+
+    bom: Mapped[Bom] = relationship(lazy="joined")
+    product: Mapped[Product] = relationship(lazy="joined")
+    warehouse: Mapped[Warehouse] = relationship(lazy="joined")
+
+
+class PosTab(Base):
+    """A table's order in a restaurant: dishes sent to the kitchen as they're ordered, paid at the end (it then
+    becomes a counter sale)."""
+
+    __tablename__ = "nbin_pos_tabs"
+    __table_args__ = (CheckConstraint("status IN ('open', 'paid', 'cancelled')", name="pos_tab_status"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    shift_id: Mapped[str] = mapped_column(ForeignKey("nbin_pos_shifts.id"), index=True)
+    table_name: Mapped[str] = mapped_column(String(40))
+    guests: Mapped[int] = mapped_column(Integer, default=1)
+    status: Mapped[str] = mapped_column(String(10), default="open")
+    # [{"id", "productId", "name", "quantity", "note", "kitchen": "new" | "preparing" | "ready" | "served", "sentAt"}]
+    lines: Mapped[list] = mapped_column(JSON, default=list)
+    sale_id: Mapped[str | None] = mapped_column(String(36), default=None)
+    opened_by: Mapped[str] = mapped_column(String(120))
+    opened_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
 # How many variants a product has. A product with variants only groups them:
 # it holds no stock of its own, so it is never low or out.
 _variant = aliased(Product)

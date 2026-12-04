@@ -51,7 +51,7 @@ def output(order,user):
             'date':order.order_date.isoformat(),'reference':order.reference,'salesperson':order.salesperson,'termsDays':order.terms_days,
             'pricesIncludeTax':order.prices_include_tax,'notes':order.notes,'lines':order.lines,'totalCentavos':order.total_centavos,
             'taxCentavos':order.tax_centavos,'createdBy':order.created_by,'events':order.events,
-            'zohoStatus':'Finance-only order: not sent to Zoho',**permissions(order,user)}
+            **permissions(order,user)}
 
 def found(db,order_id):
     order=db.get(SalesOrder,order_id)

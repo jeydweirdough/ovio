@@ -37,11 +37,11 @@ def sent(monkeypatch) -> list:
 
 
 def test_every_call_names_the_company(sent):
-    settings = Settings(**LINKED, crm_company=" 2MG ")
-    assert settings.crm_company == "2mg"  # kept as the CRM keeps it
+    settings = Settings(**LINKED, crm_company=" GetMeds ")
+    assert settings.crm_company == "getmeds"  # kept as the CRM keeps it
     crm.find_customers(settings, "Reyes")
     crm.waiting_prices(settings)
-    assert [r.get_header("X-ovio-company") for r in sent] == ["2mg", "2mg"]
+    assert [r.get_header("X-ovio-company") for r in sent] == ["getmeds", "getmeds"]
 
 
 def test_unset_off_production_names_none(sent):
@@ -62,7 +62,7 @@ def test_unset_in_production_says_so_without_calling(sent, monkeypatch):
     assert sent == []
 
 
-@pytest.mark.parametrize("bad", ["2mg corp", "-2mg", "a", "x" * 41, "2mg/gpi"])
+@pytest.mark.parametrize("bad", ["getmeds corp", "-getmeds", "a", "x" * 41, "getmeds/other"])
 def test_only_a_short_name_the_crm_would_take(bad):
     with pytest.raises(ValidationError, match="CRM_COMPANY"):
         Settings(**LINKED, crm_company=bad)

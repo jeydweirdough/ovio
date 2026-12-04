@@ -54,7 +54,7 @@ export function NewTemplate({ teams }: { teams?: { id: string; name: string }[] 
           }}
           className="space-y-4"
         >
-          <Field label="Name" hint="For example: PCSO, Getmeds; or Office of the President, 2MG.">
+          <Field label="Name" hint="For example: PCSO; or Office of the President.">
             {(p) => <Input {...p} value={name} onChange={(e) => setName(e.target.value)} maxLength={120} autoFocus required />}
           </Field>
           {teams && (

@@ -161,8 +161,8 @@ export function PettyCashEditor({ voucher, choices, org, today }: { voucher: Pet
           <span className="font-semibold text-ink">Step 1 of 3 · The voucher.</span> Copy what&apos;s on the paper petty cash voucher.
         </p>
         <FormGrid>
-          <Field label="Paper voucher number" size="sm" error={fields.number} hint="As printed on the paper voucher, for example 2MG PCV 01682.">
-            {(p) => <Input {...p} value={v.number} onChange={(e) => set({ number: e.target.value })} maxLength={60} placeholder="2MG PCV 01682" />}
+          <Field label="Paper voucher number" size="sm" error={fields.number} hint="As printed on the paper voucher, for example PCV 01682.">
+            {(p) => <Input {...p} value={v.number} onChange={(e) => set({ number: e.target.value })} maxLength={60} placeholder="PCV 01682" />}
           </Field>
           <Field
             label="Paid from"

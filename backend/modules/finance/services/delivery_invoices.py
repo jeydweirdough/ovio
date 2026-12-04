@@ -58,8 +58,6 @@ def from_delivery(db: Session, data: dict, slug: str | None) -> Invoice | None:
     from modules.finance.api.funds import today
     from modules.finance.api.invoices import issue_now
 
-    if slug != '2mg':
-        raise HTTPException(409, 'Only a verified 2MG company event may prepare a Finance invoice.')
     sale = data.get("salesOrder") or None
     delivery_id = str(data.get("orderId") or "")[:36]
     if not sale or not delivery_id:

@@ -155,10 +155,10 @@ def test_malou_voids_a_released_voucher_and_the_bill_is_owed_again(client, ana, 
 
 def test_vouchers_pay_from_the_accounts_under_cash(client, ana, team):
     cash = client.post("/finance/ledger/accounts", json={"code": "0001-000", "name": "CASH", "type": "asset"}, headers=ana).json()
-    bdo = client.post("/finance/ledger/accounts", json={"code": "1215-2MG", "name": "Cash in Bank - Test Bank", "type": "asset", "parentId": cash["id"]}, headers=ana).json()
+    bdo = client.post("/finance/ledger/accounts", json={"code": "1215-000", "name": "Cash in Bank - Test Bank", "type": "asset", "parentId": cash["id"]}, headers=ana).json()
     offered = {a["code"] for a in client.get("/finance/vouchers/choices", headers=team["aubrey"]).json()["accounts"]}
     # Under CASH, plus the money accounts already set under Default accounts; not every asset.
-    assert "1215-2MG" in offered and "1010" in offered and "1200" not in offered and "1300" not in offered
+    assert "1215-000" in offered and "1010" in offered and "1200" not in offered and "1300" not in offered
     s, b = ready_bill(client, team)
     refused = client.post("/finance/vouchers", json={"supplierId": s["id"], "paidFromId": account(client, ana, "1200"),
                                                     "lines": [{"billId": b["id"], "amountCentavos": 100}]}, headers=team["aubrey"])

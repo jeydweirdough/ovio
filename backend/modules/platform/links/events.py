@@ -54,6 +54,10 @@ KINDS: dict[str, Kind] = {
     "invoice.paid": Kind("finance", ("crm", "inventory"), "An invoice was paid in full"),
     # What sold from a vendor's consignment, to pay them (step 15d): a draft vendor bill in Finance.
     "consignment.billed": Kind("inventory", ("finance",), "A vendor's consignment sales were settled"),
+    "pos.shift_closed": Kind("inventory", ("finance",), "A cashier closed a shift at the counter"),
+    "service.paid": Kind("crm", ("finance",), "A customer paid for service work"),
+    "loan.released": Kind("crm", ("finance",), "A loan was released to its borrower"),
+    "loan.paid": Kind("crm", ("finance",), "A borrower paid on a loan"),
     "product.saved": Kind("inventory", ("crm",), "An item was added or changed in Inventory; the CRM's product list follows it"),
     "vendor.saved": Kind("inventory", ("finance",), "A vendor was added or changed in Inventory; Finance's supplier follows it"),
     "purchase.receipt_submitted": Kind("inventory", ("finance",), "Received purchase evidence sent for bill preparation"),

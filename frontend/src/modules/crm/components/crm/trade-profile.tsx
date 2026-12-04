@@ -40,10 +40,7 @@ function Loaded({ trade, fmt }: { trade: TradeProfile; fmt: Format }) {
         <p className="mt-1.5 text-sm text-ink">
           <span className="font-semibold tabular-nums">{fmt.peso(profile.totalCentavos)}</span> over the last 12 months
         </p>
-        <p className="text-meta text-ink-3">
-          GetMeds {fmt.peso(profile.getmedsCentavos)} · 2MG {fmt.peso(profile.twoMgCentavos)}
-          {profile.source === "deals" ? " · GetMeds from deals won (Finance can't be asked)" : ""}
-        </p>
+        {profile.source === "deals" && <p className="text-meta text-ink-3">From deals won (Finance can&apos;t be asked)</p>}
       </Row>
       <Row label="Credit status">
         <Pill tone={credit.status ? CREDIT_TONES[credit.status] : "plain"}>{credit.label}</Pill>

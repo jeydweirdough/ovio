@@ -75,7 +75,29 @@ def _vendor_saved(db, data: dict, slug: str) -> None:
     saved(db, data, slug)
 
 
-HANDLERS: dict[str, Callable] = {"delivery.done": _delivery_done, "consignment.billed": _consignment_billed, "purchase.receipt_submitted": _purchase_received,
+def _pos_shift_closed(db, data: dict, slug: str) -> None:
+    """A cashier closed a shift at the counter: its sales into the books (services/pos_sales.py)."""
+    from modules.finance.services.pos_sales import book
+    book(db, data)
+
+
+def _service_paid(db, data: dict, slug: str) -> None:
+    """A customer paid for service work in the CRM (services/service_sales.py)."""
+    from modules.finance.services.service_sales import book
+    book(db, data)
+
+
+def _loan_released(db, data: dict, slug: str) -> None:
+    from modules.finance.services.loan_books import released
+    released(db, data)
+
+
+def _loan_paid(db, data: dict, slug: str) -> None:
+    from modules.finance.services.loan_books import paid
+    paid(db, data)
+
+
+HANDLERS: dict[str, Callable] = {"loan.released": _loan_released, "loan.paid": _loan_paid, "service.paid": _service_paid, "pos.shift_closed": _pos_shift_closed, "delivery.done": _delivery_done, "consignment.billed": _consignment_billed, "purchase.receipt_submitted": _purchase_received,
                                  "vendor.saved": _vendor_saved}
 # --------------------------------------------------------------------------------------------
 

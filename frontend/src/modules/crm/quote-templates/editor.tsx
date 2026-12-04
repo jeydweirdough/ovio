@@ -91,7 +91,7 @@ export function TemplateEditor({ initial, options }: Props) {
                 </Select>
               )}
             </Field>
-            <Field label="Team" size="md" hint="For example, a Getmeds team and a 2MG team with their own forms.">
+            <Field label="Team" size="md" hint="For example, two teams with their own forms.">
               {(p) => (
                 <Select {...p} value={v.teamId} onChange={set("teamId")}>
                   {options.anyTeam !== false && <option value="">Any team</option>}

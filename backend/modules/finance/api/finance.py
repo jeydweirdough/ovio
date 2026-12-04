@@ -245,18 +245,6 @@ def payables_dashboard(access: CurrentAccess, db: DB, settings: SettingsDep) -> 
     return work(db, access.user, today(settings))
 
 
-# --- BIR files ----------------------------------------------------------------------------------
-
-
-@router.get("/bir/sales-dat")
-def sales_dat_setup(user: permitted("bir.prepare")) -> dict:
-    """What the Sales DAT screen needs from the API: each company's details for the
-    file (app/bir.py). The file itself is made in the browser; asking here is also
-    what keeps the screen to a role that prepares BIR files."""
-    from modules.finance.services.bir.bir import companies_out
-
-    return {"companies": companies_out()}
-
 
 # --- the CRM's waiting prices, asked on their own and kept a minute ---------------------------
 
@@ -399,11 +387,6 @@ router.include_router(sales_orders_router)
 from modules.finance.api.petty_cash import router as petty_cash_router  # noqa: E402
 
 router.include_router(petty_cash_router)
-
-# --- imported expenses (app/routers/imported_expenses.py): read-only Zoho history (2026-10-31) --------
-from modules.finance.api.imported_expenses import router as imported_expenses_router  # noqa: E402
-
-router.include_router(imported_expenses_router)
 
 # --- the Living Overview (app/overview.py): /finance/overview, the same way (2026-10-31) --------------
 from modules.finance.services.overview import router as overview_router  # noqa: E402

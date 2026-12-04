@@ -24,7 +24,7 @@ export function FinancePrintFrame({ org, company, children }: { org: Org | null;
   const wide = /\/bir(?:\/|$)|\/bills\/aging|\/ledger\/(accounts|trial-balance)|\/invoices\/receivables/.test(path)
     || /^\/finance\/(bills|suppliers|vouchers|petty-cash|ledger|invoices|bank|funds)$/.test(path);
   const printable = /^\/finance\/(bills|suppliers|vouchers|petty-cash|ledger|invoices|bank|funds|bir)(\/|$)/.test(path)
-    && !/\/new(?:\/|$)|\/files(?:\/|$)|\/sales-dat(?:\/|$)|\/ledger\/(posting|categories)(?:\/|$)|\/invoices\/series(?:\/|$)/.test(path);
+    && !/\/new(?:\/|$)|\/files(?:\/|$)|\/ledger\/(posting|categories)(?:\/|$)|\/invoices\/series(?:\/|$)/.test(path);
 
   useEffect(() => {
     const prepare = () => {
@@ -63,12 +63,7 @@ export function FinancePrintFrame({ org, company, children }: { org: Org | null;
     <div ref={root} className="finance-print-scope" data-print-layout={wide ? "landscape" : "portrait"} data-print-supported={String(printable)}>
     <div className="finance-print-banner" aria-hidden="true">
       <div className="finance-print-company">
-        {company?.slug === "2mg" && <div className="finance-print-company-logo">
-          {/* Original user-supplied image; only its surrounding white space is framed. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/finance/brand/2mg-logo.jpg" alt="2MG Inc." width={200} height={200} loading="eager" />
-        </div>}
-        {company?.slug !== "2mg" && <div><p className="finance-print-company-name">{company?.name ?? org?.name ?? "Finance"}</p><p className="finance-print-department">Finance documents &amp; reports</p></div>}
+        <div><p className="finance-print-company-name">{company?.name ?? org?.name ?? "Finance"}</p><p className="finance-print-department">Finance documents &amp; reports</p></div>
       </div>
       <div className="finance-print-system">
         {/* eslint-disable-next-line @next/next/no-img-element */}

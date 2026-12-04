@@ -36,7 +36,7 @@ def test_approval_history_queues_notifications_and_no_financial_side_effects(cli
  assert len(client.get('/finance/sales-orders?queue=to_approve',headers=approver).json()['items'])==1
  assert len(client.get('/finance/sales-orders?queue=waiting',headers=maker).json()['items'])==1
  approved=step(client,approver,sent,'approve');assert approved.status_code==200,approved.text;approved=approved.json()
- assert approved['status']=='approved' and approved['zohoStatus']=='Finance-only order: not sent to Zoho'
+ assert approved['status']=='approved'
  assert [e['kind'] for e in approved['events']]==['created','submitted','approved']
  assert step(client,approver,sent,'approve').status_code==409
  assert client.put(f"/finance/sales-orders/{order['id']}",headers=maker,json=BODY|{'version':approved['version']}).status_code==409
@@ -84,18 +84,6 @@ def test_editor_cannot_approve_someone_elses_draft_they_changed(client,ana):
  sent=step(client,maker,result.json(),'submit').json()
  assert step(client,editor,sent,'approve').status_code==403
  assert step(client,ana,sent,'approve').status_code==200
-
-def test_restoration_cannot_edit_source_ids_or_write_source_routes(client,ana,app):
- from modules.finance.data.models import ZohoSourceDocument
- with app.state.sessions() as db:
-  db.add(ZohoSourceDocument(organization_id='test-org',kind='salesorder',source_id='source-only-id',data={'id':'source-only-id','number':'SO-SOURCE'}))
-  db.commit()
- assert client.put('/finance/sales-orders/source-only-id',headers=ana,json=BODY).status_code==404
- assert client.put('/finance/zoho-sales-orders/source-only-id',headers=ana,json=BODY).status_code==404
- assert client.post('/finance/zoho-sales-orders',headers=ana,json=BODY).status_code==404
- with app.state.sessions() as db:
-  assert db.get(ZohoSourceDocument,('test-org','salesorder','source-only-id')).data=={'id':'source-only-id','number':'SO-SOURCE'}
-  for model in (SalesOrder,Invoice,JournalEntry):assert db.scalar(select(func.count()).select_from(model))==0
 
 def test_blank_and_zero_total_orders_rejected_without_partial_records(client,ana,app):
  for body in (BODY|{'customerName':'   '},BODY|{'lines':[BODY['lines'][0]|{'description':'   '}]},BODY|{'lines':[BODY['lines'][0]|{'unitPriceCentavos':0}]}):

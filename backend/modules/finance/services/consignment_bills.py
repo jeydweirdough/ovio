@@ -10,11 +10,10 @@ number and the usual approval.
 
 from datetime import timedelta
 
-from fastapi import HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from modules.finance.auth import company_scope
+from modules.finance.services import usable
 from modules.finance.data.audit import audit
 from modules.finance.services.ledger import settings as posting_settings
 from modules.finance.data.models import Bill, Supplier
@@ -48,18 +47,16 @@ def from_settlement(db: Session, data: dict, slug: str | None) -> Bill | None:
     from modules.finance.links.business_events import _state
     from modules.finance.api.funds import today
 
-    if slug != '2mg':
-        raise HTTPException(409, 'Only a verified 2MG company event may prepare a Finance bill.')
     number = str(data.get("number") or "")[:60]
     if not number or not data.get("lines"):
         return None
     if db.scalar(select(Bill).where(Bill.bill_number == number, Bill.status != "void")) is not None:
         return None  # heard before
     vendor = vendor_for(db, data)
-    company_scope.require_ids(db, 'supplier', [vendor.id])
+    usable.require_ids(db, 'supplier', [vendor.id])
     ledger = posting_settings(db)
     account = ledger.cogs_account_id or ledger.inventory_account_id
-    company_scope.require_ids(db, 'account', [account])
+    usable.require_ids(db, 'account', [account])
     lines = [{"accountId": account, "description": f"Consignment sold: {line['name']} ({line['sku']}) × {line['quantity']}"[:200],
               "amountCentavos": int(line["total"]), "vat": "vat" if vendor.vat_registered else "none", "withholding": vendor.withholding}
              for line in data["lines"] if int(line.get("total") or 0) > 0]

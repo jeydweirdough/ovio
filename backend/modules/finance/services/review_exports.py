@@ -9,9 +9,9 @@ from fastapi import APIRouter, HTTPException, Query
 from sqlalchemy import select, func, or_
 from modules.finance.auth.access import access_of
 from modules.finance.auth.deps import DB, SettingsDep, CurrentUser
-from modules.finance.data.models import Bill, PaymentVoucher, Invoice, InvoicePayment, PettyCashVoucher, ImportedExpense
+from modules.finance.data.models import Bill, PaymentVoucher, Invoice, InvoicePayment, PettyCashVoucher
 from modules.finance.api.exports import csv_file, text, money
-from modules.finance.api import payables, vouchers, invoices, petty_cash, imported_expenses
+from modules.finance.api import payables, vouchers, invoices, petty_cash
 from modules.finance.services.bir import bir_reports as bir
 
 router = APIRouter()
@@ -20,7 +20,7 @@ KINDS = {
     "invoices": "invoices.view", "customer-payments": "invoices.view",
     "supplier-payments": "vouchers.view", "payment-allocations": "vouchers.view",
     "petty-cash": "petty_cash.view", "petty-cash-lines": "petty_cash.view",
-    "imported-expenses": "petty_cash.view", "imported-expense-lines": "petty_cash.view",
+    
 }
 
 VAT_MONTHLY_LABELS = {
@@ -48,7 +48,6 @@ INV = columns("Invoice=number|Invoice date=date|Due date=dueDate|Customer=custom
 PAY = columns("Payment ID=id|Paid on=paidOn|Cash PHP=amountCentavos|Customer withholding PHP=cwtCentavos|ATC=cwtAtc|2307 reference=cwtCertificate|Method=methodLabel|Payment reference=reference|Check number=checkNumber|Check date=checkDate|Recorded by=recordedBy|Removed at=removedAt|Removed by=removedBy")
 VOUCHER = columns("Voucher=number|Supplier=supplier.name|Supplier TIN=supplier.tin|Paid on=paidOn|Method=methodLabel|Paid from code=paidFrom.code|Paid from=paidFrom.name|Cash PHP=totalCentavos|Prepared by=preparedBy|Released by=releasedBy|Payment reference=bankReference|Check number=checkNumber|Source Zoho reference=zohoRef|Source Oojeema reference=oojeemaRef")
 PC = columns("Voucher=number|Voucher date=voucherDate|Fund code=fund.code|Fund=fund.name|Person in charge=personInCharge|Department=department|Net PHP=netCentavos|VAT PHP=vatCentavos|Withheld PHP=withheldCentavos|Gross PHP=totalCentavos|Cash paid PHP=paidOutCentavos|Created by=createdBy|Checked by=checkedBy|Voided at=voidedAt|Void reason=voidReason")
-EXP = columns("Expense=number|Date=date|Vendor=vendor|Vendor TIN=vendorTin|Reference=reference|Paid from=paidFrom|Net PHP=netCentavos|VAT PHP=vatCentavos|Withheld PHP=withheldCentavos|Gross PHP=totalCentavos|Cash paid PHP=paidOutCentavos|Source file=source.file|Source ID=source.zohoId|Imported by=source.by|Voided at=voidedAt|Void reason=voidReason")
 
 def cells(settings, obj, cols):
     out = []
@@ -132,10 +131,10 @@ def records(kind: str, user: CurrentUser, db: DB, settings: SettingsDep,
                     if within(p.paid_on, start, end):
                         docs.append(invoices.payment_out(p) | {'invoiceId': inv.id, 'invoiceNumber': inv.number, 'invoiceStatus': inv.status, 'customer': inv.customer_name, 'tin': inv.customer_tin, 'paymentStatus': 'removed' if p.removed_at else 'recorded'})
     else:
-        pc = kind.startswith('petty-cash')
-        model = PettyCashVoucher if pc else ImportedExpense
+        pc = True  # petty cash: the one kind left here (imported Zoho expenses removed 2026-12-04)
+        model = PettyCashVoucher
         query = select(model)
-        valid = ('draft','to_check','returned','posted','void','all') if pc else ('posted','void','all')
+        valid = ('draft','to_check','returned','posted','void','all')
         if show and show not in valid:
             raise HTTPException(422, 'Pick a listed status.')
         if show and show != 'all':
@@ -144,18 +143,18 @@ def records(kind: str, user: CurrentUser, db: DB, settings: SettingsDep,
             like = f'%{q.strip().lower()}%'
             fields = [model.number, model.person_in_charge, model.department] if pc else [model.number, model.vendor, model.reference]
             query = query.where(or_(*(func.lower(f).like(like) for f in fields)))
-        docs = [petty_cash.voucher_out(db, x, user) if pc else imported_expenses.detail(x, user) for x in db.scalars(query.order_by(model.id))]
+        docs = [petty_cash.voucher_out(db, x, user) for x in db.scalars(query.order_by(model.id))]
         docs = [x for x in docs if within(x['voucherDate' if pc else 'date'], start, end)]
         if kind.endswith('-lines'):
             base += columns('Voucher=number|Date=' + ('voucherDate' if pc else 'date') + ('|Fund code=fund.code' if pc else '|Vendor=vendor|Vendor TIN=vendorTin'))
             detail_cols = [('Line', '_line')] + (columns('Receipt date=spentOn|Store=store|Store TIN=storeTin|Receipt=receiptNumber') if pc else columns('Source account=sourceAccount|Source tax=sourceTax')) + LINE
         else:
-            base += PC if pc else EXP
+            base += PC
     header = ['Export from','Export to'] + [x[0] for x in base + detail_cols]
     for d in docs:
         prefix = [start.isoformat() if start else '', end.isoformat() if end else ''] + cells(settings, d, base)
         if detail_cols:
-            for index, line in enumerate(d.get('items' if kind == 'imported-expense-lines' else 'lines', []), 1):
+            for index, line in enumerate(d.get('lines', []), 1):
                 rows.append(prefix + cells(settings, line | {'_line': index}, detail_cols))
         else:
             rows.append(prefix)

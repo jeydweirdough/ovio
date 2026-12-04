@@ -33,23 +33,8 @@ class Settings(BaseSettings):
         return module_sources('FINANCE_', settings_cls, init_settings, env_settings, dotenv_settings, file_secret_settings)
 
     environment: str = "development"
-    # Dedicated Finance OAuth client. Never returned to the browser.
-    zoho_client_id: SecretStr | None = None
-    zoho_client_secret: SecretStr | None = None
-    zoho_encryption_key: SecretStr | None = None
-    zoho_region: str = "com"
-    zoho_redirect_uri: str = "http://localhost:4301/finance/integrations/zoho/callback"
-    # PostgreSQL connections stay disabled until an operator enables this environment.
-    zoho_database_enabled: bool = False
-    zoho_connection_id: str = ""
-    zoho_environment: str = ""
-    zoho_worker_enabled: bool = False
-    zoho_daily_limit: int = 500
     postgres_driver: str = "psycopg"
     data_environment: str = "local_test"
-    zoho_outbox_capture_enabled: bool = False
-    zoho_outbound_enabled: bool = False
-    zoho_network_enabled: bool = True
     # This app's own database: its users, sessions and data.
     database_url: str = f"sqlite:///{(DATA_DIR / 'finance.db').as_posix()}"
     # The first administrator, made when the database has no accounts at all:
@@ -154,7 +139,7 @@ class Settings(BaseSettings):
     crm_api_url: str | None = None
     crm_api_key: SecretStr | None = None
     # Which company's customers and prices, in a CRM that keeps one database per
-    # company: its short name on Ovio Platform (2MG's). Sent with every
+    # company: its short name on Ovio Platform. Sent with every
     # call (X-Ovio-Company). Unset: none is named, which the CRM accepts only
     # off production, where it falls back to its own default company.
     crm_company: str | None = None

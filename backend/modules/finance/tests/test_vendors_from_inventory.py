@@ -1,7 +1,7 @@
 """Finance's suppliers are Inventory's vendors: linked once, kept in step, never typed twice (2026-11-24)."""
 from sqlalchemy import func, select
 
-from modules.finance.data.models import CompanyScopeReview, Supplier
+from modules.finance.data.models import Supplier
 from modules.finance.services.vendors import saved
 from .test_tax_api import app, client, ana  # noqa: F401
 from .test_payables import supplier
@@ -29,10 +29,3 @@ def test_a_supplier_finance_already_has_is_linked_not_copied(app, client, ana):
         got = saved(db, vendor(id="TEST-INV-V2", name="test existing supplier", tin=None)); db.commit()
         assert got.id == have["id"]
 
-
-def test_books_that_review_suppliers_wait_for_a_person(app):
-    with app.state.sessions() as db:
-        db.add(CompanyScopeReview(subject_kind="supplier", subject_id="TEST-reviewed", scope="2mg", evidence={"source": "fictional test"}, reviewed_by="TEST"))
-        db.commit()
-        assert saved(db, vendor(id="TEST-INV-V3", name="TEST Unreviewed Vendor", tin=None)) is None
-        assert db.scalar(select(Supplier).where(Supplier.name == "TEST Unreviewed Vendor")) is None

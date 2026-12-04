@@ -1,91 +1,13 @@
-"""Approved first batch: import capacity, approved books, and final period checks. Synthetic only."""
+"""Approved first batch: approved books and final period checks. Synthetic only."""
 from datetime import date,timedelta
 from sqlalchemy import func,select
 import pytest
 from modules.finance.services.bir import bir_reports as bir
-from modules.finance.data.models import Bill,Invoice,JournalEntry,JournalLine,LedgerSettings,PaymentVoucher,VoucherLine,ZohoDelivery,BankReconciliation
+from modules.finance.data.models import Bill,Invoice,JournalEntry,JournalLine,LedgerSettings,PaymentVoucher,VoucherLine,BankReconciliation
 from modules.finance.api.banking import period_moves
 from .test_concurrent_saves import app  # noqa: F401
 from .test_tax_api import ana,ben,client  # noqa: F401
 from .test_ledger import accounts
-from .test_zoho_import import matched,pack,bill_row,payment_row,preview,run,matches,propose
-
-
-def setup_payment(client,ana,amounts,total):
-    first=payment_row('synthetic-payment','b1','SYN-PAY',amount=amounts[0])
-    first.update({'Amount':total,'PIPayment ID':'allocation-0'})
-    rows=[{**first,'Bill Amount':amount,'PIPayment ID':f'allocation-{i}'} for i,amount in enumerate(amounts)]
-    files=pack(bills=[bill_row('b1','SYN-BILL')],payments=rows)
-    team,files=matched(client,ana,files)
-    p=preview(client,team['cristal'],'bills',files)
-    run(client,team['cristal'],'bills',files,p['planKey'])
-    return team,files
-
-
-def financial_counts(app):
-    with app.state.sessions() as db:
-        return tuple(db.scalar(select(func.count()).select_from(model)) for model in (Bill,PaymentVoucher,JournalEntry,ZohoDelivery))
-
-
-def test_one_payment_cannot_overpay_the_same_bill_twice(app,client,ana):
-    team,files=setup_payment(client,ana,['40.00','40.00'],'80.00')
-    before=financial_counts(app)
-    p=preview(client,team['cristal'],'supplier-payments',files)
-    assert p['counts']['ready']==0 and p['counts']['held']==1,p
-    assert 'left to pay' in ' '.join(p['rows'][0]['reasons'])
-    run(client,team['cristal'],'supplier-payments',files,p['planKey'])
-    assert financial_counts(app)==before
-    with app.state.sessions() as db:assert db.scalar(select(Bill).where(Bill.zoho_ref=='b1')).paid_centavos==0
-
-
-def test_valid_split_allocation_is_preserved_and_imported_once(app,client,ana):
-    team,files=setup_payment(client,ana,['20.00','20.00'],'40.00')
-    p=preview(client,team['cristal'],'supplier-payments',files)
-    assert p['counts']['ready']==1,p
-    run(client,team['cristal'],'supplier-payments',files,p['planKey'])
-    with app.state.sessions() as db:
-        bill=db.scalar(select(Bill).where(Bill.zoho_ref=='b1'))
-        assert bill.paid_centavos==4000
-        v=db.scalar(select(PaymentVoucher).where(PaymentVoucher.zoho_ref=='synthetic-payment'))
-        assert len(v.lines)==2 and [line.amount_centavos for line in v.lines]==[2000,2000]
-        assert sum(line.debit_centavos for line in db.get(JournalEntry,v.entry_id).lines)==4000
-        assert db.scalar(select(func.count()).select_from(ZohoDelivery))==0
-    before=financial_counts(app)
-    again=preview(client,team['cristal'],'supplier-payments',files)
-    assert again['counts']['imported']==1
-    run(client,team['cristal'],'supplier-payments',files,again['planKey'])
-    assert financial_counts(app)==before
-
-
-@pytest.mark.parametrize('each,ready,held',[('40.00',0,2),('28.00',2,0)])
-def test_all_payments_in_pack_fit_together_or_conflicting_records_are_held(app,client,ana,each,ready,held):
-    files=pack(bills=[bill_row('b1','SYN-BILL')],payments=[payment_row('p1','b1','SYN-P1',amount=each),payment_row('p2','b1','SYN-P2',amount=each)])
-    team,files=matched(client,ana,files)
-    run(client,team['cristal'],'bills',files,preview(client,team['cristal'],'bills',files)['planKey'])
-    p=preview(client,team['cristal'],'supplier-payments',files)
-    assert (p['counts']['ready'],p['counts']['held'])==(ready,held),p
-    run(client,team['cristal'],'supplier-payments',files,p['planKey'])
-    with app.state.sessions() as db:
-        bill=db.scalar(select(Bill).where(Bill.zoho_ref=='b1'))
-        assert bill.paid_centavos==(5600 if ready else 0)
-
-
-def test_reserved_money_and_changed_source_refuse_stale_preview(app,client,ana):
-    team,files=setup_payment(client,ana,['40.00'],'40.00')
-    p=preview(client,team['cristal'],'supplier-payments',files)
-    # Same payment identity, different valid amount: the old key cannot authorise it.
-    changed=pack(bills=[bill_row('b1','SYN-BILL')],payments=[payment_row('synthetic-payment','b1','SYN-PAY',amount='30.00')])
-    before=financial_counts(app)
-    run(client,team['cristal'],'supplier-payments',changed,p['planKey'],expect=409)
-    assert financial_counts(app)==before
-    with app.state.sessions() as db:
-        b=db.scalar(select(Bill).where(Bill.zoho_ref=='b1'));supplier_id=b.supplier_id;bill_id=b.id
-    reserve=client.post('/finance/vouchers',json={'supplierId':supplier_id,'method':'bank','paidFromId':accounts(client,ana)['1010']['id'],'lines':[{'billId':bill_id,'amountCentavos':2000}]},headers=ana)
-    assert reserve.status_code==201,reserve.text
-    before=financial_counts(app)
-    run(client,team['cristal'],'supplier-payments',files,p['planKey'],expect=409)
-    assert financial_counts(app)==before
-    assert preview(client,team['cristal'],'supplier-payments',files)['counts']['held']==1
 
 
 def entry(client,ben,on=None,amount=10000):
@@ -157,43 +79,6 @@ def test_bulk_approval_skips_closed_entries_and_keeps_open_ones(app,client,ana,b
     with app.state.sessions() as db:
         assert db.get(JournalEntry,closed['id']).status=='waiting'
         assert db.get(JournalEntry,opened['id']).status=='approved'
-
-
-def test_source_bill_changes_and_bank_choice_changes_need_new_preview(app,client,ana):
-    original=pack(bills=[bill_row('b1','SYN-BILL')])
-    team,files=matched(client,ana,original)
-    p=preview(client,team['cristal'],'bills',files)
-    changed=pack(bills=[bill_row('b1','SYN-BILL',total='112.00',tax='12.00',item='100.00')])
-    before=financial_counts(app)
-    run(client,team['cristal'],'bills',changed,p['planKey'],expect=409)
-    assert financial_counts(app)==before
-    run(client,team['cristal'],'bills',files,p['planKey'])
-    p=preview(client,team['cristal'],'supplier-payments',files)
-    money=matches(client,team['malou'])[('money','Synthetic Bank')]
-    propose(client,team['malou'],money,accountId=accounts(client,ana)['1000']['id'])
-    before=financial_counts(app)
-    run(client,team['cristal'],'supplier-payments',files,p['planKey'],expect=409)
-    assert financial_counts(app)==before
-
-
-def test_group_total_is_checked_again_under_bill_lock(app,client,ana,monkeypatch):
-    from modules.finance.links.zoho import zoho_import as zi
-    team,files=setup_payment(client,ana,['20.00','20.00'],'40.00')
-    p=preview(client,team['cristal'],'supplier-payments',files)
-    real=zi.locked
-    def changed_before_locked_read(db,model,ids):
-        rows=real(db,model,ids)
-        if model is Bill:
-            # Simulate a newer paid amount read under lock after the preview.
-            # Each allocation still fits individually, but their sum no longer does.
-            rows[0].paid_centavos=2000
-            db.flush()
-        return rows
-    monkeypatch.setattr(zi,'locked',changed_before_locked_read)
-    before=financial_counts(app)
-    run(client,team['cristal'],'supplier-payments',files,p['planKey'],expect=409)
-    assert financial_counts(app)==before
-    with app.state.sessions() as db:assert db.scalar(select(Bill).where(Bill.zoho_ref=='b1')).paid_centavos==0
 
 
 def test_waiting_opening_and_rejected_reversal_never_change_approved_books(app,client,ana,ben):

@@ -13,7 +13,6 @@ from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import Field
 from sqlalchemy import func, select
 
-from modules.finance.auth import company_scope
 from modules.finance.auth.access import permitted
 from modules.finance.data.audit import audit
 from modules.finance.auth.deps import DB, SettingsDep
@@ -142,13 +141,8 @@ def list_recurring(_: permitted("bills.view"), db: DB, settings: SettingsDep, ki
     items = [_template_out(t, on) for t in db.scalars(q)]
     due_count = sum(1 for item in items if item["isDue"])
     sup_q = select(Supplier).where(Supplier.is_active).order_by(func.lower(Supplier.name))
-    if company_scope.configured(db, "supplier"):
-        sup_q = sup_q.where(company_scope.usable_clause("supplier", Supplier.id))
     acct_q = select(Account).where(Account.is_active, Account.type.in_(("expense", "asset"))).order_by(Account.code)
     inc_q = select(Account).where(Account.is_active, Account.type == "income").order_by(Account.code)
-    if company_scope.configured(db, "account"):
-        acct_q = acct_q.where(company_scope.usable_clause("account", Account.id))
-        inc_q = inc_q.where(company_scope.usable_clause("account", Account.id))
     suppliers = [{"id": s.id, "name": s.name} for s in db.scalars(sup_q)]
     accounts = [{"id": a.id, "code": a.code, "name": a.name, "type": a.type} for a in db.scalars(acct_q)]
     income_accounts = [{"id": a.id, "code": a.code, "name": a.name, "type": a.type} for a in db.scalars(inc_q)]

@@ -16,8 +16,7 @@ and B2B CRR (existing customers, retention).
   Drugstore chain and Wholesaler are retired (customers keep the type they have).
 - The customer form for both: "Our products they carry" and "Credit status"
   are worked out now (app/trade.py), so the typed ones are taken off the form
-  (what was typed stays); "2MG sales, last 12 months" is added, for the B2B
-  profile until 2MG's own sales can be read.
+  (what was typed stays).
 
 Runs again safely: what's done already is left as it is.
 """
@@ -143,26 +142,13 @@ def run(db: Session, apply: bool) -> None:
             if apply:
                 t.is_active = False
 
-    # The customer form: the worked-out fields off it, the 2MG figure on it.
+    # The customer form: the worked-out fields off it.
     for key in ("x_products_carried", "x_credit_status"):
         f = db.scalar(select(FormField).where(FormField.entity == "company", FormField.key == key))
         if f is not None and not f.hidden:
             plan.append(f"take the typed field {f.label!r} off the customer form (worked out now)")
             if apply:
                 f.hidden = True
-    if db.scalar(select(FormField).where(FormField.entity == "company", FormField.key == "x_2mg_sales")) is None:
-        plan.append("add the field '2MG sales, last 12 months' for both teams")
-        if apply:
-            carried = db.scalar(select(FormField).where(FormField.entity == "company", FormField.key == "x_products_carried"))
-            section = carried.section_id if carried is not None else None
-            if section is None:
-                s = FormSection(entity="company", title="Trade profile", columns=2, sort_order=99)
-                db.add(s)
-                db.flush()
-                section = s.id
-            db.add(FormField(entity="company", key="x_2mg_sales", label="2MG sales, last 12 months", type="money", section_id=section, sort_order=90,
-                             help_text="What 2MG sold them over the last 12 months. Added to GetMeds' sales for the Priority and High priority profile.",
-                             options=[], only_teams=both, except_teams=[], only_types=[], except_types=[]))
 
     for line in plan or ["nothing to do: already split"]:
         print(("done: " if apply else "would: ") + line)

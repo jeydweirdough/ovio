@@ -20,6 +20,10 @@ ACTION_LABELS = {
     "send_to_finance": "Send received purchases to Finance",
     "issue": "Issue",
     "dispatch": "Dispatch",
+    "sell": "Sell",
+    "void": "Void",
+    "close": "Close the drawer",
+    "make": "Make",
     "export": "Export",
     "users": "Users",
     "roles": "Roles & permissions",
@@ -51,6 +55,10 @@ AREAS: tuple[Area, ...] = (
     Area("receiving", "Receiving", "Purchasing", ("view", "receive", "send_to_finance")),
     # The Sales app's sales orders (step 11): approve confirms one and makes its delivery.
     Area("sales", "Sales orders", "Sales", ("view", "create", "edit", "approve")),
+    # The counter (point of sale, 2026-12-04): ring up sales, void one on an open shift, close the drawer.
+    Area("pos", "Point of sale", "Sales", ("view", "sell", "void", "close")),
+    # Making things (2026-12-04): bills of materials and recipes, production orders.
+    Area("production", "Bills of materials and production", "Inventory", ("view", "edit", "make")),
     Area("orders", "Deliveries, reservations & issuance", "Orders", ("view", "create", "edit", "approve", "issue")),
     Area("reports", "Reports", "Insight", ("view", "export")),
     Area("admin", "Administration", "Administration", ("users", "roles", "audit")),
@@ -120,6 +128,6 @@ STARTING_ROLES: tuple[tuple[str, str, frozenset[str]], ...] = (
         | _grant("transfers", "adjustments", "counts", "orders", "sales", actions=("approve",))
         | _grant("reports", actions=("export",)),
     ),
-    (SALES, "Sees stock, and writes up customer orders.", VIEW_ALL | _grant("orders", "sales", actions=("create", "edit"))),
+    (SALES, "Sees stock, writes up customer orders and sells at the counter.", VIEW_ALL | _grant("orders", "sales", actions=("create", "edit")) | _grant("pos", actions=("sell",))),
     (AUDITOR, "Sees everything, including the activity log, and changes nothing.", VIEW_ALL | {"reports.export", "admin.audit"}),
 )

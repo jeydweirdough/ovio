@@ -589,8 +589,6 @@ export type TradeProfile =
         label: string;
         rank: number | null;
         of: number;
-        getmedsCentavos: number;
-        twoMgCentavos: number;
         totalCentavos: number;
         source: "finance" | "deals";
         highShare: number;

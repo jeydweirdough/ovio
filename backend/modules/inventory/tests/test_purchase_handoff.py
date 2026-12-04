@@ -1,4 +1,4 @@
-"""Fictional 2MG receipts: explicit sending, no second stock movement, safe replies."""
+"""Fictional receipts: explicit sending, no second stock movement, safe replies."""
 import pytest
 from sqlalchemy import select,func
 from fastapi import HTTPException
@@ -12,7 +12,7 @@ from .conftest import settings_for,PEOPLE,PASSWORD,receive,level
 
 @pytest.fixture
 def app(tmp_path):
-    a=create_app(settings_for(tmp_path,default_company='2mg',dev_companies=['2mg']))
+    a=create_app(settings_for(tmp_path,default_company='getmeds',dev_companies=['getmeds']))
     with a.state.sessions() as db:
         for who,role in PEOPLE.items():
             rid=db.scalar(select(Role.id).where(Role.name==role))
@@ -40,7 +40,7 @@ def test_counting_alone_does_not_send_and_two_clicks_send_once(app,ana,world):
     with app.state.sessions() as db:
         assert db.scalar(select(func.count()).select_from(ReceiptHandoff))==1
         out=db.scalars(select(OutboxEvent).where(OutboxEvent.kind=='purchase.receipt_submitted')).all()
-        assert len(out)==1 and out[0].slug=='2mg' and out[0].data['lines'][0]['quantity']==60
+        assert len(out)==1 and out[0].slug=='getmeds' and out[0].data['lines'][0]['quantity']==60
         assert db.scalar(select(func.count()).select_from(Movement))==movements
     assert level(ana,world['gloves'])['onHand']==60
     refused=ana.c.post('/data-cleanup/kinds/receipts/delete',headers=ana.h,json={'ids':[r['id']],'confirmPosted':True})
@@ -59,8 +59,8 @@ def test_finance_reply_is_versioned_and_cleanup_is_blocked(app,ana,world):
     with app.state.sessions() as db:
         h=db.scalar(select(ReceiptHandoff));data={'schemaVersion':1,'handoffId':h.id,'receiptId':r['id'],'digest':h.digest,
             'version':2,'state':'partially_allocated','remaining':10,'reason':None,'bills':[{'id':'TEST-BILL','state':'draft'}]}
-        accept_status(db,data,'2mg');db.commit()
-        accept_status(db,data|{'version':1,'remaining':60},'2mg');db.commit()
+        accept_status(db,data,'getmeds');db.commit()
+        accept_status(db,data|{'version':1,'remaining':60},'getmeds');db.commit()
         assert h.remaining==10
         with pytest.raises(HTTPException):protect(db,'receipt',r['id'])
         # A reply for another company is opened in that company's database (business_events), never here.

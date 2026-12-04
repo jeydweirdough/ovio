@@ -3,13 +3,12 @@
 Inventory owns who a vendor is: name, TIN, contact details, terms, active or not. Each change arrives as the event
 vendor.saved and the linked Finance supplier follows it; the first time, the supplier with the same TIN or name is
 linked, or one is added from the vendor. What is Finance's own stays Finance's: payables account, withholding, tax
-defaults confirmed. On books that review suppliers (2MG's), a person confirms each link, so nothing is linked here."""
+defaults confirmed."""
 
 import re
 
 from sqlalchemy.orm import Session
 
-from modules.finance.auth import company_scope
 from modules.finance.data.audit import audit
 from modules.finance.data.models import Supplier
 
@@ -29,18 +28,16 @@ def _terms_days(raw) -> int | None:
 
 
 def saved(db: Session, data: dict, slug: str | None = None) -> Supplier | None:
-    from modules.finance.services.purchase_intake import PurchaseSupplierLink
+    from modules.finance.services.purchase_intake import BOOKS, PurchaseSupplierLink
     from modules.finance.services.consignment_bills import vendor_for
 
     vendor_id = str(data.get("id") or "")
     if not vendor_id or not str(data.get("name") or "").strip():
         return None
-    key = ("2mg", vendor_id)  # the link's company key: these books
+    key = (BOOKS, vendor_id)
     link = db.get(PurchaseSupplierLink, key)
     s = db.get(Supplier, link.supplier_id) if link else None
     if s is None:
-        if company_scope.configured(db, "supplier"):
-            return None  # 2MG's books: a person confirms the link on the received purchase
         s = vendor_for(db, {"supplier": {"name": data.get("name"), "tin": data.get("tin"), "email": data.get("email")}},
                        why=f"Inventory vendor {data.get('code') or ''}".strip() + ".")
         if link is None:

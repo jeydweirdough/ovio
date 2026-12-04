@@ -14,7 +14,6 @@ from pydantic import Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from modules.finance.auth import company_scope
 from modules.finance.auth.access import permitted
 from modules.finance.data.audit import audit
 from modules.finance.auth.deps import DB, SettingsDep
@@ -191,8 +190,6 @@ def list_credit_notes(_: permitted("invoices.view"), db: DB, status_: str | None
         for inv in inv_rows
     ]
     acct_q = select(Account).where(Account.is_active, Account.type == "income").order_by(Account.code)
-    if company_scope.configured(db, "account"):
-        acct_q = acct_q.where(company_scope.usable_clause("account", Account.id))
     income_accounts = [{"id": a.id, "code": a.code, "name": a.name} for a in db.scalars(acct_q)]
     return {
         "items": [_cn_out(c) for c in rows],
@@ -418,16 +415,12 @@ def _fill_vc(db: Session, vc: VendorCredit, body: VendorCreditIn, settings) -> N
     supplier = db.get(Supplier, body.supplier_id)
     if supplier is None or not supplier.is_active:
         raise field_error("supplierId", "Pick an active supplier.")
-    if company_scope.configured(db, "supplier"):
-        company_scope.require_ids(db, "supplier", [supplier.id], status_code=422)
     if body.bill_id:
         b = db.get(Bill, body.bill_id)
         if b is None or b.status != "recorded" or b.supplier_id != supplier.id:
             raise field_error("billId", "Link to a recorded bill for this supplier.")
     lines = []
     for i, ln in enumerate(body.lines):
-        if company_scope.configured(db, "account"):
-            company_scope.require_ids(db, "account", [ln.account_id], status_code=422)
         acc = db.get(Account, ln.account_id)
         if acc is None or not acc.is_active or acc.type not in ("expense", "asset"):
             raise field_error(f"lines.{i}.accountId", "Pick an active expense or asset account.")
@@ -471,11 +464,7 @@ def list_vendor_credits(_: permitted("bills.view"), db: DB, status_: str | None 
         for b in bill_rows
     ]
     sup_q = select(Supplier).where(Supplier.is_active).order_by(func.lower(Supplier.name))
-    if company_scope.configured(db, "supplier"):
-        sup_q = sup_q.where(company_scope.usable_clause("supplier", Supplier.id))
     acct_q = select(Account).where(Account.is_active, Account.type.in_(("expense", "asset"))).order_by(Account.code)
-    if company_scope.configured(db, "account"):
-        acct_q = acct_q.where(company_scope.usable_clause("account", Account.id))
     suppliers = [{"id": s.id, "name": s.name, "tin": s.tin} for s in db.scalars(sup_q)]
     accounts = [{"id": a.id, "code": a.code, "name": a.name} for a in db.scalars(acct_q)]
     return {"items": [_vc_out(v) for v in rows], "bills": bills, "suppliers": suppliers, "accounts": accounts}
@@ -518,10 +507,6 @@ def record_vendor_credit(user: permitted("bills.approve"), db: DB, settings: Set
     vc = _found_vc(db, vc_id)
     if vc.status != "draft":
         raise HTTPException(status.HTTP_409_CONFLICT, "Only a draft vendor credit can be recorded.")
-    if company_scope.configured(db, "supplier"):
-        company_scope.require_ids(db, "supplier", [vc.supplier_id])
-    if company_scope.configured(db, "account"):
-        company_scope.require_ids(db, "account", [ln.get("accountId") for ln in (vc.lines or [])])
     w = bill_work_out(db, vc.lines, vc.credit_date, vc.amounts_include_vat)
     s = posting_settings(db)
     own = db.get(Account, vc.supplier.payables_account_id) if vc.supplier.payables_account_id else None

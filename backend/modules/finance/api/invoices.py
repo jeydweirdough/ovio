@@ -24,7 +24,6 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from modules.finance.links import business_events
-from modules.finance.auth import company_scope
 from modules.finance.auth.access import access_of, permitted, settings_permitted
 from modules.finance.data.audit import audit
 from modules.finance.links.crm import CrmUnavailable, find_customers, read_customer
@@ -33,7 +32,7 @@ from modules.finance.services.funds import RELEASE_METHODS as METHODS
 from modules.finance.services.ledger import Leg, account, money_account, post
 from modules.finance.services.ledger import settings as posting_settings
 from modules.finance.services.locks import locked
-from modules.finance.data.models import Account, BankAccount, ImportLink, ImportRecord, ImportRun, Invoice, InvoicePayment, InvoiceSeries, JournalEntry
+from modules.finance.data.models import Account, BankAccount, Invoice, InvoicePayment, InvoiceSeries, JournalEntry
 from modules.finance.api.funds import today
 from modules.finance.api.tax import (
     Api,
@@ -89,8 +88,6 @@ def income_accounts_out(db: Session) -> list[dict]:
     """Active income accounts this company may post invoice lines to (e.g. 4100-000 default sales, 7002-000 packaging charges)."""
     default_id = posting_settings(db).sales_account_id
     q = select(Account).where(Account.type == "income", Account.is_active)
-    if company_scope.configured(db, "account"):
-        q = q.where(company_scope.usable_clause("account", Account.id))
     rows = db.scalars(q.order_by(Account.code)).all()
     return [{"id": a.id, "code": a.code, "name": a.name, "isDefault": a.id == default_id} for a in rows]
 
@@ -213,18 +210,12 @@ def links(db: Session, invoices: list[Invoice]) -> dict[str, dict]:
     olds = {i.replaces_id for i in invoices if i.replaces_id}
     found_old = {o.id: o for o in db.scalars(select(Invoice).where(Invoice.id.in_(olds)))} if olds else {}
     newer = {n.replaces_id: n for n in db.scalars(select(Invoice).where(Invoice.replaces_id.in_(ids)))} if ids else {}
-    imported = {link.invoice_id: (link, rec, run) for link, rec, run in db.execute(
-        select(ImportLink, ImportRecord, ImportRun).join(ImportRecord, ImportLink.record_id == ImportRecord.id).join(ImportRun, ImportRecord.run_id == ImportRun.id)
-        .where(ImportLink.invoice_id.in_(ids), ImportLink.payment_id.is_(None)))} if ids else {}
     out = {}
     for i in invoices:
         old, new = found_old.get(i.replaces_id), newer.get(i.id)
         out[i.id] = {
             "replaces": {"id": old.id, "number": old.number, "voidedAt": iso(old.voided_at), "reason": old.void_reason} if old else None,
             "replacedBy": {"id": new.id, "number": new.number, "status": new.status} if new else None,
-            # Came from an export (app/oojeema_sales_import.py): where from, who and when. Shown on screen.
-            "imported": {"source": imported[i.id][1].source, "file": next(iter(imported[i.id][2].files), ""), "files": imported[i.id][2].files, "sourceId": imported[i.id][1].source_id, "by": imported[i.id][2].created_by,
-                         "at": iso(imported[i.id][2].created_at)} if i.id in imported else None,
         }
     return out
 
@@ -366,8 +357,6 @@ def _validate_line_accounts(db: Session, line_ids: list[str | None]) -> None:
             raise field_error(f"lines.{i}.accountId", f"{acc.code} {acc.name} isn't an income account.")
         if not acc.is_active:
             raise field_error(f"lines.{i}.accountId", f"{acc.code} {acc.name} is inactive.")
-    if company_scope.configured(db, "account"):
-        company_scope.require_ids(db, "account", wanted)
 
 
 def fill(db: Session, inv: Invoice, body: InvoiceIn, settings) -> None:

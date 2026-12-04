@@ -13,7 +13,6 @@ from fastapi import APIRouter, HTTPException, Response, status
 from pydantic import Field
 from sqlalchemy import select
 
-from modules.finance.auth import company_scope
 from modules.finance.auth.access import permitted
 from modules.finance.data.audit import audit
 from modules.finance.auth.deps import DB, SettingsDep
@@ -62,11 +61,7 @@ def _scan_out(s: DocumentScan) -> dict:
 def list_scans(_: permitted("bills.view"), db: DB) -> dict:
     scans = [_scan_out(s) for s in db.scalars(select(DocumentScan).order_by(DocumentScan.created_at.desc()).limit(100))]
     sup_q = select(Supplier).where(Supplier.is_active).order_by(Supplier.name)
-    if company_scope.configured(db, "supplier"):
-        sup_q = sup_q.where(company_scope.usable_clause("supplier", Supplier.id))
     acct_q = select(Account).where(Account.is_active, Account.type.in_(("expense", "asset"))).order_by(Account.code)
-    if company_scope.configured(db, "account"):
-        acct_q = acct_q.where(company_scope.usable_clause("account", Account.id))
     suppliers = [{"id": s.id, "name": s.name, "tin": s.tin} for s in db.scalars(sup_q)]
     accounts = [{"id": a.id, "code": a.code, "name": a.name} for a in db.scalars(acct_q)]
     return {"items": scans, "suppliers": suppliers, "accounts": accounts, "vatKinds": [{"key": k, "label": v} for k, v in VAT_KINDS.items()]}
@@ -110,10 +105,6 @@ def convert_to_bill(user: permitted("bills.create"), db: DB, settings: SettingsD
         raise HTTPException(status.HTTP_404_NOT_FOUND, "There's no such scanned document.")
     if scan.linked_bill_id:
         raise HTTPException(status.HTTP_409_CONFLICT, "This scan has already been converted to a draft bill.")
-    if company_scope.configured(db, "supplier"):
-        company_scope.require_ids(db, "supplier", [body.supplier_id], status_code=422)
-    if company_scope.configured(db, "account"):
-        company_scope.require_ids(db, "account", [body.account_id], status_code=422)
     sup = db.get(Supplier, body.supplier_id)
     if sup is None or not sup.is_active:
         raise field_error("supplierId", "Pick an active supplier.")

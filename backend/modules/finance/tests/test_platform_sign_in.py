@@ -155,9 +155,9 @@ def test_the_first_pass_naming_the_company_signs_in_and_remembers_it(app, client
     from modules.finance.links import business_events
 
     assert business_events.company_slug(app.state.settings) is None
-    r = take(client, make_pass(companySlug="2mg"))
+    r = take(client, make_pass(companySlug="getmeds"))
     assert r.status_code == 200, r.text
-    assert business_events.company_slug(app.state.settings) == "2mg"
+    assert business_events.company_slug(app.state.settings) == "getmeds"
     assert me(client, r)["user"]["email"] == "jade@getmeds.test"
     # Next time the same company: nothing to write, still signs in.
-    assert take(client, make_pass(companySlug="2mg")).status_code == 200
+    assert take(client, make_pass(companySlug="getmeds")).status_code == 200

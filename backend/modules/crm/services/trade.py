@@ -6,9 +6,9 @@
   Checked again on every quote for them, for Finance to confirm (app/routers/quotes.py).
 - **Products they carry**, from what they ordered: quotes raised as orders,
   deals won with products on them, and the lines Finance invoiced them.
-- **Profile**, from their contribution over the last 12 months: what GetMeds
+- **Profile**, from their contribution over the last 12 months: what the company
   billed them (Finance's invoices; the CRM's won deals while Finance can't be
-  asked) plus what 2MG sold them (the "2MG sales, last 12 months" field). Among
+  asked). Among
   the B2B customers who bought anything, the top fifth are High priority, the
   next three tenths Priority, the rest Regular: a share, so it needs no peso
   figure to be agreed first and keeps its meaning as sales grow.
@@ -29,7 +29,6 @@ from modules.crm.config import Settings
 from modules.crm.data.models import Company, Deal, DealStage, FormField, Product, Quote
 
 CREDIT_FIELD = "x_credit_terms"
-TWO_MG_FIELD = "x_2mg_sales"
 YEAR_DAYS = 365
 SUSPENDED_DAYS = 90
 # The profile, by share of the customers who bought anything, biggest first.
@@ -97,7 +96,7 @@ def _won_deals_since(db: Session, ids: list[str], since: datetime) -> list[Deal]
 
 
 def _sales(db: Session, companies: list[Company], rows: dict[str, dict] | None) -> dict[str, dict]:
-    """Each customer's last 12 months: GetMeds (Finance's billings, or the CRM's won deals), 2MG, and the total."""
+    """Each customer's last 12 months: Finance's billings, or the CRM's won deals while Finance can't be asked."""
     since = datetime.now(UTC) - timedelta(days=YEAR_DAYS)
     won: dict[str, int] = {}
     if rows is None:
@@ -105,14 +104,8 @@ def _sales(db: Session, companies: list[Company], rows: dict[str, dict] | None) 
             won[d.company_id] = won.get(d.company_id, 0) + d.value_centavos
     out = {}
     for c in companies:
-        getmeds = (rows.get(c.id) or {}).get("billedYearCentavos", 0) if rows is not None else won.get(c.id, 0)
-        # A money field keeps pesos (app/extra.py): here, centavos like the rest.
-        try:
-            two_mg = max(0, round(float((c.extra or {}).get(TWO_MG_FIELD) or 0) * 100))
-        except (TypeError, ValueError):
-            two_mg = 0
-        out[c.id] = {"getmedsCentavos": getmeds, "twoMgCentavos": two_mg, "totalCentavos": getmeds + two_mg,
-                     "source": "finance" if rows is not None else "deals"}
+        total = (rows.get(c.id) or {}).get("billedYearCentavos", 0) if rows is not None else won.get(c.id, 0)
+        out[c.id] = {"totalCentavos": total, "source": "finance" if rows is not None else "deals"}
     return out
 
 
@@ -141,7 +134,7 @@ def _ranked(db: Session, settings: Settings) -> dict:
 
 
 def forget_ranks() -> None:
-    """After a change that moves the profile (tests; a 2MG figure saved)."""
+    """After a change that moves the profile (tests)."""
     _RANKS.clear()
 
 
@@ -209,7 +202,7 @@ def trade_out(db: Session, settings: Settings, company: Company) -> dict:
         "profile": {
             "level": level, "label": PROFILE_LABELS.get(level or "", "No sales yet"),
             "rank": sales.get("rank"), "of": ranked["buyers"],
-            "getmedsCentavos": sales["getmedsCentavos"], "twoMgCentavos": sales["twoMgCentavos"], "totalCentavos": sales["totalCentavos"],
+            "totalCentavos": sales["totalCentavos"],
             "source": sales["source"], "highShare": HIGH_SHARE, "priorityShare": PRIORITY_SHARE,
         },
         "carried": _carried(db, company, row),

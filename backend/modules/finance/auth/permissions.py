@@ -52,8 +52,6 @@ class Area:
 
 
 AREAS: tuple[Area, ...] = (
-    Area("integrations", "Finance connections", "Administration", ("manage",)),
-    Area("imports", "Imports from Zoho exports", "Administration", ("propose", "confirm", "confirm_tax", "run")),
     Area("sales_orders", "Sales orders", "Sales", ("view", "create", "submit", "approve", "cancel")),
     Area("dashboard", "Overview", "Finance", ("view",)),
     Area("funds", "Marketing requests", "Marketing requests", ("view", "release", "check", "settle", "cancel")),
@@ -77,8 +75,7 @@ AREAS: tuple[Area, ...] = (
     Area("tax", "Tax setup", "Tax", ("view", "manage")),
     # Prices are Finance's: managers' prices and reps' requested prices wait in the CRM for these.
     Area("prices", "Product prices", "Prices", ("view", "approve")),
-    # BIR files made from Oojeema's exports (the Sales DAT, app/bir.py); no role gets it until it's ticked.
-    # Prepare BIR files (the Sales DAT); view the books of accounts, statements, VAT return and lists (app/bir_reports.py).
+    # Prepare BIR files (no starting role but the Administrator); view the books of accounts, statements, VAT return and lists.
     Area("bir", "BIR files and reports", "Tax", ("view", "prepare")),
     # Matching the bank's statements against the books (app/routers/bank.py).
     Area("bank", "Bank reconciliation", "Accounting", ("view", "reconcile")),
@@ -110,10 +107,6 @@ AREA_LABELS = {
     "petty_cash.create": "Add and edit (attach receipts, submit)",
     "petty_cash.check": "Check and post, or return",
     "petty_cash.void": "Void a posted voucher",
-    "imports.propose": "Propose matches (load an export, suggest accounts)",
-    "imports.confirm": "Confirm company, account and money matches",
-    "imports.confirm_tax": "Confirm tax-label matches",
-    "imports.run": "Import bills, sales, payments and expenses (testing site only for now)",
 }
 
 

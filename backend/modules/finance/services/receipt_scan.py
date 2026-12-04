@@ -15,7 +15,7 @@ from pypdf import PdfReader
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from modules.finance.data.models import Supplier
+from modules.finance.data.models import Supplier, TaxProfile
 
 PRINTER_MARKERS = ("PRINTER", "ACCREDITATION", "OCN", "ATP", "AUTHORITY TO PRINT", "PTU", "SERIAL", "MASTERPRESS", "BUNDY")
 
@@ -101,7 +101,7 @@ def _extract_amounts(text: str) -> tuple[int | None, int | None, bool]:
     return total_c, vat_c, not is_exempt
 
 
-def _extract_tins(text: str) -> list[str]:
+def _extract_tins(text: str, own: str = "") -> list[str]:
     """Extract vendor TINs while filtering out BIR printer/ATP stamp TINs."""
     candidates: list[str] = []
     upper = text.upper()
@@ -111,7 +111,7 @@ def _extract_tins(text: str) -> list[str]:
         if any(marker in prefix for marker in PRINTER_MARKERS):
             continue
         d9 = _digits9(m.group(1))
-        if len(d9) == 9 and d9 != "010065182":  # Exclude 2MG's own TIN
+        if len(d9) == 9 and d9 != own:  # not the company's own TIN
             candidates.append(d9)
     return list(dict.fromkeys(candidates))
 
@@ -140,7 +140,8 @@ def parse_receipt(db: Session, raw_text: str) -> dict:
             "warnings": ["No readable text was extracted (scanned image without text or unreadable file). Enter details side-by-side."],
         }
 
-    tins = _extract_tins(text)
+    profile = db.scalar(select(TaxProfile))
+    tins = _extract_tins(text, _digits9(profile.tin) if profile else "")
     matched_supplier: Supplier | None = None
     active_suppliers = list(db.scalars(select(Supplier).where(Supplier.is_active).order_by(func.length(Supplier.name).desc())))
     if tins:

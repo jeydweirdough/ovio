@@ -9,7 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Integer, JSON, String, UniqueConstraint, select,func
 from sqlalchemy.orm import Mapped, mapped_column
 
-from modules.finance.auth import company_scope
+from modules.finance.services import usable
 from modules.finance.auth.access import access_of, permitted
 from modules.finance.data.audit import audit
 from modules.finance.data.db import Base
@@ -21,6 +21,9 @@ from modules.finance.data.models import Bill, Supplier
 def uid(): return str(uuid.uuid4())
 def now(): return datetime.now(timezone.utc)
 
+
+# The company key on receipts and vendor links: these books (Finance keeps one company's; '2mg' until 0043).
+BOOKS = 'books'
 
 class PurchaseIntake(Base):
     __tablename__ = 'nbfi_purchase_intakes'
@@ -105,9 +108,9 @@ def digest(value):
 
 
 def supplier_for(db,item):
-    link=db.get(PurchaseSupplierLink,('2mg',item.snapshot['supplierId']))
+    link=db.get(PurchaseSupplierLink,(BOOKS,item.snapshot['supplierId']))
     s=db.get(Supplier,link.supplier_id) if link else None
-    return s if s and s.is_active and company_scope.scope_for(db,'supplier',s.id)=='2mg' else None
+    return s if s and s.is_active else None
 
 
 def allocations(db,item):
@@ -156,7 +159,7 @@ def receive(db,data,slug):
     snapshot=body.model_dump();ids=[ln.id for ln in body.lines]
     if len(set(ids))!=len(ids):raise HTTPException(422,'A received line appears twice.')
     begin_change(db)
-    item=db.scalar(select(PurchaseIntake).where(PurchaseIntake.company=='2mg',PurchaseIntake.receipt_id==body.receiptId).with_for_update())
+    item=db.scalar(select(PurchaseIntake).where(PurchaseIntake.company==BOOKS,PurchaseIntake.receipt_id==body.receiptId).with_for_update())
     if item:
         if item.digest!=digest(snapshot) or item.handoff_id!=body.handoffId:
             # Do not overwrite submitted or approved evidence from a later source payload.
@@ -166,7 +169,7 @@ def receive(db,data,slug):
         reply(db,item);return
     if db.scalar(select(PurchaseIntake.id).where(PurchaseIntake.handoff_id==body.handoffId)):
         raise HTTPException(409,'This handoff ID already belongs to another receipt.')
-    item=PurchaseIntake(company='2mg',receipt_id=body.receiptId,handoff_id=body.handoffId,
+    item=PurchaseIntake(company=BOOKS,receipt_id=body.receiptId,handoff_id=body.handoffId,
         digest=digest(snapshot),snapshot=snapshot)
     db.add(item);db.flush();link_vendor(db,item);reply(db,item)
 
@@ -174,8 +177,8 @@ def receive(db,data,slug):
 def link_vendor(db,item):
     """The Inventory vendor is Finance's supplier: linked by TIN or name, or added from the vendor, so nobody types it
     again (owner, 2026-11-24). An administrator can still change the link on the received purchase."""
-    key=('2mg',item.snapshot['supplierId'])
-    if db.get(PurchaseSupplierLink,key) or company_scope.configured(db,'supplier'):return  # 2MG's books: a person confirms it
+    key=(BOOKS,item.snapshot['supplierId'])
+    if db.get(PurchaseSupplierLink,key):return
     from modules.finance.services.consignment_bills import vendor_for
     s=vendor_for(db,{'supplier':{'name':item.snapshot['supplierName'],'tin':item.snapshot.get('supplierTin')}},
         why=f"Added from Inventory's vendor on receipt {item.snapshot['receiptNumber']}.")
@@ -248,14 +251,14 @@ def link_supplier(id:str,body:SupplierLinkIn,user:permitted('suppliers.edit'),db
     access_of(user).require('bills.view')
     begin_change(db);item=found(db,id)
     if item.version!=body.version:raise HTTPException(409,'This receipt changed. Reload before linking its supplier.')
-    company_scope.require_ids(db,'supplier',[body.supplierId])
+    usable.require_ids(db,'supplier',[body.supplierId])
     s=db.get(Supplier,body.supplierId)
     if not s or not s.is_active:raise HTTPException(422,'Choose an active Finance supplier.')
-    key=('2mg',item.snapshot['supplierId']);old=db.get(PurchaseSupplierLink,key)
+    key=(BOOKS,item.snapshot['supplierId']);old=db.get(PurchaseSupplierLink,key)
     if old and old.supplier_id!=s.id:raise HTTPException(409,'This source vendor is already linked. A reviewed crosswalk correction is required.')
-    if not old:db.add(PurchaseSupplierLink(company='2mg',source_supplier_id=key[1],supplier_id=s.id,reviewed_by=user.full_name,evidence=body.evidence))
+    if not old:db.add(PurchaseSupplierLink(company=BOOKS,source_supplier_id=key[1],supplier_id=s.id,reviewed_by=user.full_name,evidence=body.evidence))
     db.flush()
-    affected=db.scalars(select(PurchaseIntake).where(PurchaseIntake.company=='2mg').order_by(PurchaseIntake.id).with_for_update()).all()
+    affected=db.scalars(select(PurchaseIntake).where(PurchaseIntake.company==BOOKS).order_by(PurchaseIntake.id).with_for_update()).all()
     for row in affected:
         if row.snapshot['supplierId']==key[1]:row.version+=1;db.flush();reply(db,row)
     audit(db,user,'purchase.supplier_linked',target='Reviewed received-purchase vendor',target_type='purchase_intake',target_id=item.id)

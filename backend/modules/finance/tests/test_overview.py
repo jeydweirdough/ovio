@@ -10,7 +10,7 @@ import pytest
 
 from modules.finance.services import overview as ov
 from modules.finance.services.bir.bir_reports import quarter
-from modules.finance.data.models import ExpenseCategory, FundExpense, FundRequest, ZohoSourceDocument
+from modules.finance.data.models import ExpenseCategory, FundExpense, FundRequest
 from modules.finance.auth.permissions import ALL_PERMISSIONS, PER_PERSON
 
 from .test_dashboard import VIEW, person
@@ -28,10 +28,10 @@ ON = TODAY.isoformat()
 EVERYTHING = sorted(ALL_PERMISSIONS - PER_PERSON)
 # The local test accounts' permissions (the design's table), so each hero is the approved one.
 ERICA = "dashboard.view bills.view categories.view invoices.view journal.view sales_orders.view suppliers.view vouchers.view"
-MEL = "accounts.manage accounts.view admin.audit bank.reconcile bank.view bills.check bills.view bir.prepare bir.view categories.view dashboard.view funds.view imports.confirm_tax imports.propose invoices.view journal.post journal.reverse journal.view petty_cash.check petty_cash.create petty_cash.view petty_cash.void sales_orders.view suppliers.view tax.manage tax.view vouchers.view"
-CRISTAL = "accounts.manage accounts.view admin.audit bank.reconcile bank.view bills.approve bills.create bills.view bir.view categories.manage categories.view dashboard.view funds.cancel funds.check funds.release funds.settle funds.view imports.confirm imports.propose imports.run invoices.collect invoices.create invoices.issue invoices.setup invoices.view invoices.void journal.approve journal.post journal.reverse journal.view petty_cash.check petty_cash.create petty_cash.view petty_cash.void prices.approve prices.view sales_orders.view suppliers.add suppliers.deactivate suppliers.edit suppliers.view tax.manage tax.view vouchers.prepare vouchers.release vouchers.view vouchers.void"
+MEL = "accounts.manage accounts.view admin.audit bank.reconcile bank.view bills.check bills.view bir.prepare bir.view categories.view dashboard.view funds.view invoices.view journal.post journal.reverse journal.view petty_cash.check petty_cash.create petty_cash.view petty_cash.void sales_orders.view suppliers.view tax.manage tax.view vouchers.view"
+CRISTAL = "accounts.manage accounts.view admin.audit bank.reconcile bank.view bills.approve bills.create bills.view bir.view categories.manage categories.view dashboard.view funds.cancel funds.check funds.release funds.settle funds.view invoices.collect invoices.create invoices.issue invoices.setup invoices.view invoices.void journal.approve journal.post journal.reverse journal.view petty_cash.check petty_cash.create petty_cash.view petty_cash.void prices.approve prices.view sales_orders.view suppliers.add suppliers.deactivate suppliers.edit suppliers.view tax.manage tax.view vouchers.prepare vouchers.release vouchers.view vouchers.void"
 AUBREY = "accounts.view bills.create bills.view categories.manage categories.view dashboard.view invoices.create invoices.setup invoices.view journal.post journal.view petty_cash.create petty_cash.view sales_orders.view suppliers.add suppliers.deactivate suppliers.edit suppliers.view tax.view vouchers.prepare vouchers.view"
-MALOU = "accounts.manage accounts.view admin.audit bank.reconcile bank.view bills.approve bills.first bills.view bills.void bir.prepare bir.view categories.manage categories.view dashboard.view funds.cancel funds.check funds.view imports.confirm invoices.collect invoices.create invoices.issue invoices.setup invoices.view invoices.void journal.approve journal.first journal.post journal.reverse journal.view petty_cash.check petty_cash.create petty_cash.view petty_cash.void prices.approve prices.view sales_orders.approve sales_orders.cancel sales_orders.create sales_orders.submit sales_orders.view suppliers.add suppliers.deactivate suppliers.edit suppliers.view tax.manage tax.view vouchers.view vouchers.void"
+MALOU = "accounts.manage accounts.view admin.audit bank.reconcile bank.view bills.approve bills.first bills.view bills.void bir.prepare bir.view categories.manage categories.view dashboard.view funds.cancel funds.check funds.view invoices.collect invoices.create invoices.issue invoices.setup invoices.view invoices.void journal.approve journal.first journal.post journal.reverse journal.view petty_cash.check petty_cash.create petty_cash.view petty_cash.void prices.approve prices.view sales_orders.approve sales_orders.cancel sales_orders.create sales_orders.submit sales_orders.view suppliers.add suppliers.deactivate suppliers.edit suppliers.view tax.manage tax.view vouchers.view vouchers.void"
 
 
 def see(client, who, period="month") -> dict:
@@ -62,7 +62,7 @@ def figures(view: dict) -> dict:
 @pytest.mark.parametrize(("permissions", "cards", "lead", "tabs"), [
     ([], set(), "none", {"overview"}),
     (["dashboard.view"], set(), "none", {"overview"}),
-    (["invoices.view"], {"ar", "od", "coll", "due", "zoho"}, "recv", {"overview", "receivables"}),
+    (["invoices.view"], {"ar", "od", "coll"}, "recv", {"overview", "receivables"}),
     (["bills.view"], {"ap", "went", "soon"}, "sup", {"overview", "payables"}),
     (["petty_cash.view"], {"petty", "went"}, "petty", {"overview", "cash"}),
     (["funds.view"], {"mkt", "went"}, "none", {"overview"}),
@@ -70,7 +70,6 @@ def figures(view: dict) -> dict:
     (["accounts.view"], set(), "none", {"overview"}),
     (["accounts.view", "journal.view"], {"cash", "inout", "books"}, "cash", {"overview", "cash"}),
     (["bir.view"], {"vat", "ewt", "ready", "dl"}, "vat", {"overview", "tax"}),
-    (["integrations.manage"], {"link"}, "none", {"overview"}),
     (["bills.approve"], set(), "none", {"overview"}),  # the doing without the view opens nothing
     (["bills.view", "bills.approve"], {"ap", "went", "soon", "wait"}, "sup", {"overview", "payables"}),
 ])
@@ -103,7 +102,7 @@ def test_nothing_else_is_sent_with_a_card(client, ana):
 
 
 @pytest.mark.parametrize(("permissions", "lead", "overview_cards"), [
-    (ERICA, "recv", ["zoho", "od", "coll", "due"]),
+    (ERICA, "recv", ["od", "coll", "ap", "went", "books"]),
     (MEL, "vat", ["wait", "ready", "ewt", "books", "dl"]),
     (CRISTAL, "release", ["wait", "cash", "petty", "mkt", "went"]),
     (AUBREY, "mine", ["wait", "ap", "petty", "went", "soon"]),
@@ -195,7 +194,7 @@ def test_each_picture_totals_what_its_list_totals(app, client, ana, team):
     client.post(f"/finance/petty-cash/{pv['id']}/submit", headers=maker)
     posted = client.post(f"/finance/petty-cash/{pv['id']}/check", headers=ana)
     assert posted.status_code == 200, posted.text
-    voucher_today(client, maker, f, number="2MG PCV DRAFT")
+    voucher_today(client, maker, f, number="PCV DRAFT")
 
     for period in ("month", "quarter", "year"):
         view = see(client, who, period)
@@ -247,7 +246,7 @@ def test_each_picture_totals_what_its_list_totals(app, client, ana, team):
     assert see(client, who)["cards"]["petty"]["balanceCentavos"] == sum(x["balanceCentavos"] for x in funds)
 
 
-def voucher_today(client, who, fund_id, number="2MG PCV 1") -> dict:
+def voucher_today(client, who, fund_id, number="PCV 1") -> dict:
     r = client.post("/finance/petty-cash", json={"number": number, "fundAccountId": fund_id, "voucherDate": ON, "lines": [line(client, who, spentOn=ON)]}, headers=who)
     assert r.status_code == 201, r.text
     return r.json()
@@ -401,40 +400,6 @@ def test_the_period_sets_the_bars(client, ana):
     view = see(client, who, "quarter")
     p = quarter(TODAY.year, (TODAY.month - 1) // 3 + 1)
     assert (view["period"]["start"], view["period"]["end"]) == (p.start.isoformat(), p.end.isoformat())
-
-
-def zoho_invoice(db, source_id, company, date_, due, balance, currency="PHP", status="sent") -> None:
-    db.add(ZohoSourceDocument(organization_id="org-1", kind="invoice", source_id=source_id, data={
-        "id": source_id, "number": f"INV-{source_id}", "date": date_, "dueDate": due, "status": status, "customerName": f"Customer {source_id}",
-        "company": company, "currency": currency, "balanceCentavos": balance, "totalCentavos": balance}))
-
-
-def test_zoho_copies_are_counted_apart_and_only_when_connected(app, client, ana, monkeypatch):
-    who = person(client, ana, "Reads Zoho", ["invoices.view"])
-    # Not connected here: said plainly, no figures.
-    assert see(client, who)["cards"]["zoho"] == {"available": False}
-    assert see(client, who)["cards"]["due"]["available"] is False
-    monkeypatch.setattr("modules.finance.links.zoho.zoho_source.organization", lambda settings: "org-1")
-    last_week, tomorrow = (TODAY - timedelta(days=7)).isoformat(), (TODAY + timedelta(days=1)).isoformat()
-    with app.state.sessions() as db:
-        zoho_invoice(db, "1", "2mg", ON, tomorrow, 100_000)
-        zoho_invoice(db, "2", "gpi", ON, ON, 50_000)
-        zoho_invoice(db, "3", "unknown", ON, "", 25_000)
-        zoho_invoice(db, "4", "2mg", ON, last_week, 10_000)
-        zoho_invoice(db, "5", "2mg", ON, tomorrow, 0, status="paid")
-        zoho_invoice(db, "6", "2mg", ON, tomorrow, 999_000, status="void")
-        zoho_invoice(db, "7", "2mg", ON, tomorrow, 777_000, currency="USD")
-        zoho_invoice(db, "8", "2mg", ON, tomorrow, None)
-        db.commit()
-    c = see(client, who)["cards"]
-    z = c["zoho"]
-    assert z["totalCentavos"] == 185_000 and z["count"] == 4 and z["notCounted"] == 2
-    assert {x["key"]: x["amountCentavos"] for x in z["companies"]} == {"2mg": 110_000, "gpi": 50_000, "unknown": 25_000}
-    assert {x["key"]: x["amountCentavos"] for x in z["buckets"]} == {"current": 150_000, "d1_30": 10_000, "d31_60": 0, "d61_90": 0, "over_90": 0, "no_due": 25_000}
-    # Due this week, soonest first, each opening the saved copy. None of it is in the books.
-    assert [r["title"] for r in c["due"]["rows"]] == ["INV-2 · Customer 2", "INV-1 · Customer 1"]
-    assert c["due"]["rows"][0]["chip"]["text"] == "Due today" and c["due"]["rows"][1]["href"] == "/finance/invoices/receivables"
-    assert c["ar"]["wholeCentavos"] == 0
 
 
 def every_href(value, found=None) -> list[str]:

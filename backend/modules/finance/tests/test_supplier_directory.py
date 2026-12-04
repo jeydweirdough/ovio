@@ -1,5 +1,5 @@
 """Directory-first imports need no vendor-by-vendor accounting decisions."""
-from modules.finance.data.models import Supplier, CompanyScopeReview
+from modules.finance.data.models import Supplier
 from .test_tax_api import app, ana, ben, client  # noqa: F401
 from .test_payables import account
 from .test_dashboard import VIEW, person
@@ -22,7 +22,7 @@ def test_directory_import_without_row_reviews_and_repeat_is_idempotent(client,an
     assert again.json()['added']==0 and again.json()['counts']['here']==200
     # Books nobody reviewed use their suppliers as they are (2026-11-24); a reviewed company's import waits for review.
     assert len(client.get('/finance/suppliers',headers=ana).json()['items'])==200
-    saved=client.get('/finance/suppliers?company_use=all',headers=ana).json()['items']
+    saved=client.get('/finance/suppliers',headers=ana).json()['items']
     assert len(saved)==200 and all(not s['taxDefaultsConfirmed'] for s in saved)
     assert all(s['contacts'][0]['phone']=='09990000000' for s in saved)
 
@@ -39,16 +39,14 @@ def test_invalid_tin_and_overflow_are_retained_not_blocked_and_conflicts_are_ski
     assert data['importDetails']['unresolved']['additionalNumbers'][0]['phone']=='1'*50
     response=client.post('/finance/suppliers/import',headers=ana,json={'rows':rows,'confirmed':True})
     assert response.status_code==201 and response.json()['added']==2
-    saved=next(s for s in client.get('/finance/suppliers?company_use=all',headers=ana).json()['items'] if s['name']=='Retained source')
+    saved=next(s for s in client.get('/finance/suppliers',headers=ana).json()['items'] if s['name']=='Retained source')
     assert saved['importDetails']['hints']['tax_name']=='No Tax' and not saved['taxDefaultsConfirmed']
 
 
 def test_unknown_bill_defaults_require_explicit_document_choices_and_cannot_grant_master_edit(app,client,ana):
     imported=client.post('/finance/suppliers/import',headers=ana,json={'rows':[{'name':'First use example'}],'confirmed':True})
     assert imported.status_code==201
-    vendor=client.get('/finance/suppliers?company_use=all',headers=ana).json()['items'][0]
-    with app.state.sessions() as db:
-        db.add(CompanyScopeReview(subject_kind='supplier',subject_id=vendor['id'],scope='2mg',reviewed_by='Fixture review',evidence={'fixture':'explicit fictional company review'}));db.commit()
+    vendor=client.get('/finance/suppliers',headers=ana).json()['items'][0]
     maker=person(client,ana,'Creates bills only',VIEW+['suppliers.view','bills.view','bills.create'])
     line={'accountId':account(client,ana,'6500'),'amountCentavos':10000,'vat':'none','withholding':None,'noWithholdingReason':'not_covered'}
     body={'supplierId':vendor['id'],'billNumber':'TEST-FIRST-USE','billDate':'2026-10-01','lines':[line]}

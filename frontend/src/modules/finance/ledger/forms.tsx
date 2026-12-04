@@ -8,7 +8,7 @@ import { ConfirmButton } from "@/src/kit/ui/confirm";
 import { CellInput, Field, FormError, FormGrid, Input, Select } from "@/src/kit/ui/field";
 import { makeFormat } from "@/src/kit/lib/format";
 import type { Org } from "@/src/modules/finance/lib/platform-types";
-import { approveAccountsFor2mg, postEntry, reverseEntry, saveAccount, savePosting } from "@/src/modules/finance/ledger/actions";
+import { postEntry, reverseEntry, saveAccount, savePosting } from "@/src/modules/finance/ledger/actions";
 import { TYPE_LABELS, type Account, type AccountType, type Posting } from "@/src/modules/finance/ledger/types";
 
 /** Accounts for a picker, grouped by type, active ones only. Called as a function, not used as a component: the
@@ -236,17 +236,12 @@ function nested(of: Account[]): { a: Account; depth: number }[] {
 }
 
 /** The chart of accounts, by type, with adding and changing an account. */
-export function ChartEditor({ accounts, canEdit, canApprove2mg = false, importer }: { accounts: Account[]; canEdit: boolean; canApprove2mg?: boolean; importer?: React.ReactNode }) {
+export function ChartEditor({ accounts, canEdit, importer }: { accounts: Account[]; canEdit: boolean; importer?: React.ReactNode }) {
   const [editing, setEditing] = useState<Account | "new" | null>(null);
-  const [picked, setPicked] = useState<Record<string, boolean>>({});
-  const [scopeBusy, setScopeBusy] = useState(false);
-  const [scopeNote, setScopeNote] = useState<string | null>(null);
-  const [scopeError, setScopeError] = useState<string | null>(null);
   const [typeFilter, setTypeFilter] = useState<"" | AccountType>("");
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "inactive">("all");
   const names = new Map(accounts.map((a) => [a.id, a]));
-  const pickedIds = Object.keys(picked).filter((id) => picked[id]);
 
   const qLower = query.trim().toLowerCase();
   const matchesFilter = (a: Account) => {
@@ -258,20 +253,6 @@ export function ChartEditor({ accounts, canEdit, canApprove2mg = false, importer
   const filteredAll = accounts.filter(matchesFilter);
   const shownTypes = (Object.keys(TYPE_LABELS) as AccountType[]).filter((t) => !typeFilter || t === typeFilter);
 
-  async function approvePicked() {
-    if (!pickedIds.length || scopeBusy) return;
-    setScopeBusy(true);
-    setScopeError(null);
-    setScopeNote(null);
-    const res = await approveAccountsFor2mg(pickedIds);
-    setScopeBusy(false);
-    if (!res.ok) {
-      setScopeError(res.error);
-      return;
-    }
-    setPicked({});
-    setScopeNote(`Approved ${res.data.approved} account${res.data.approved === 1 ? "" : "s"} for 2MG.`);
-  }
 
   return (
     <div className="space-y-4">
@@ -348,24 +329,6 @@ export function ChartEditor({ accounts, canEdit, canApprove2mg = false, importer
         </span>
       </div>
 
-      {canApprove2mg && accounts.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded border border-rule bg-bench/30 p-3 text-sm">
-          <span className="font-semibold">{pickedIds.length} selected</span>
-          <Button size="sm" type="button" disabled={scopeBusy} onClick={() => setPicked(Object.fromEntries(accounts.map((a) => [a.id, true])))}>
-            Select all ({accounts.length})
-          </Button>
-          {pickedIds.length > 0 && (
-            <Button size="sm" type="button" disabled={scopeBusy} onClick={() => setPicked({})}>
-              Clear
-            </Button>
-          )}
-          <Button size="sm" type="button" variant="primary" disabled={scopeBusy || pickedIds.length === 0} onClick={() => void approvePicked()}>
-            {scopeBusy ? "Approving…" : "Approve selected for 2MG"}
-          </Button>
-          {scopeNote && <span role="status" className="text-meta text-hema">{scopeNote}</span>}
-          {scopeError && <span role="alert" className="text-meta text-danger">{scopeError}</span>}
-        </div>
-      )}
 
       <div role="region" aria-label="Chart of accounts table" tabIndex={0} className="max-h-[60vh] max-w-full overflow-auto overscroll-contain rounded-xl border border-rule bg-sheet focus-visible:outline-2 focus-visible:outline-hema print:max-h-none print:overflow-visible">
         <table className="w-full min-w-[40rem] text-sm">
@@ -385,18 +348,7 @@ export function ChartEditor({ accounts, canEdit, canApprove2mg = false, importer
               return nested(of).map(({ a, depth }) => (
                 <tr key={a.id} className={`transition-colors hover:bg-bench/30 ${a.isActive ? "" : "text-ink-3"}`}>
                   <td className="py-2.5 pr-3 pl-4 font-mono text-meta font-semibold tabular-nums text-ink-2">
-                    <span className="inline-flex items-center gap-2">
-                      {canApprove2mg && (
-                        <input
-                          type="checkbox"
-                          aria-label={`Select ${a.code} ${a.name} for 2MG`}
-                          checked={Boolean(picked[a.id])}
-                          disabled={scopeBusy}
-                          onChange={(e) => setPicked((prev) => ({ ...prev, [a.id]: e.target.checked }))}
-                        />
-                      )}
-                      {a.code}
-                    </span>
+                    {a.code}
                   </td>
                   <td className="px-3 py-2.5" style={{ paddingLeft: `${0.75 + depth * 1.25}rem` }}>
                     {a.parentId && names.get(a.parentId)?.type !== a.type && (
@@ -588,14 +540,14 @@ export function PostingEditor({ posting, accounts }: { posting: Posting; account
       className="space-y-4"
     >
       <p className="text-sm text-ink-2">These are the company's own accounts, not a customer's accounts. The money defaults are used for receipts and payments when no specific money account is selected.</p>
-      {!!heldDefaults.length && <p role="status" className="rounded border border-rule-strong p-3 text-sm">Some saved defaults need 2MG review: {heldDefaults.map(i => i.label).join(", ")}. Existing values have been retained. New entries using these accounts will be held until Finance confirms their replacements.</p>}
+      {!!heldDefaults.length && <p role="status" className="rounded border border-rule-strong p-3 text-sm">Some saved defaults point to a switched-off account: {heldDefaults.map(i => i.label).join(", ")}. Pick an account in use, or switch it back on.</p>}
       <FormGrid>
         {posting.items.map((i) => (
           <Field key={i.key} label={i.label} size="md" error={fields[i.key]}>
             {(p) => (
               <Select {...p} value={values[i.key]} disabled={!posting.canEdit} onChange={(e) => setValues({ ...values, [i.key]: e.target.value })}>
                 <option value="">Not set</option>
-                {i.account && !accounts.some(a => a.id === i.account?.id && a.isActive) && <option value={i.account.id} disabled>{i.account.code} - {i.account.name} - needs 2MG review</option>}
+                {i.account && !accounts.some(a => a.id === i.account?.id && a.isActive) && <option value={i.account.id} disabled>{i.account.code} - {i.account.name} - switched off</option>}
                 {accountOptions(accounts, i.types ?? i.type)}
               </Select>
             )}

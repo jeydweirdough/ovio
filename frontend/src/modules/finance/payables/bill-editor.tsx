@@ -517,11 +517,6 @@ export function BillEditor({ bill, choices, org, purchase }: { bill: Bill | null
       </section>
 
       <section className="space-y-4 rounded-xl bg-card text-card-foreground ring-1 ring-foreground/10 p-5">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Oojeema reference" optional error={fields.oojeemaRef} hint="The expense or voucher number in Oojeema.">
-            {(p) => <Input {...p} value={v.oojeemaRef} onChange={(e) => set({ oojeemaRef: e.target.value })} maxLength={60} />}
-          </Field>
-        </div>
         <Field label="Notes" optional error={fields.notes}>
           {(p) => <Textarea {...p} value={v.notes} onChange={(e) => set({ notes: e.target.value })} maxLength={500} />}
         </Field>

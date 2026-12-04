@@ -72,7 +72,7 @@ const EVENT_LABELS: Record<string, string> = {
   checked: "Tax withheld checked",
   cleared: "Posted to the books: ready to pay",
   voided: "Voided",
-  imported: "Imported from a Zoho export (approved in Zoho, not re-approved here)",
+  imported: "Imported (approved before it came to Finance)",
 };
 
 export async function BillsPage({ searchParams }: { searchParams: Search }) {
@@ -385,7 +385,6 @@ export async function BillPage({ params, searchParams }: { params: Promise<{ id:
               ["Bill date", fmt.dateLabel(b.billDate)],
               ["Due date", fmt.dateLabel(b.dueDate)],
               ["Checked against", [b.checkedPo && "PO", b.checkedDr && "delivery receipt"].filter(Boolean).join(" and ") || <span key="c" className="text-due-today">Not marked</span>],
-              ["Oojeema", b.oojeemaRef],
               ["Approved by", b.approvedBy],
               ["Tax withheld checked by", b.checkedBy],
             ]}
@@ -501,7 +500,7 @@ export async function SuppliersPage({ searchParams }: { searchParams: Search }) 
       Review Local/Foreign and usual withholding directly here. Edit one supplier or select several; review and save on this page.
     </PageHeader>
     {list.canAdd && <div className="mb-3"><SupplierImport /></div>}
-    <SupplierReview initial={list} initialQuery={q ?? ""} org={me.org} canApprove2mg={may(me, "suppliers.edit")} />
+    <SupplierReview initial={list} initialQuery={q ?? ""} org={me.org} />
   </>;
 }
 

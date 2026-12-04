@@ -27,7 +27,7 @@ from fastapi import APIRouter, HTTPException, Query, Response, status
 from pydantic import Field, field_validator
 from sqlalchemy import case, func, or_, select, text
 
-from modules.finance.auth import company_scope
+from modules.finance.services import usable
 from modules.finance.services.locks import locked
 from modules.finance.auth.access import access_of, permissions_of, permitted
 from modules.finance.data.audit import audit
@@ -36,7 +36,6 @@ from modules.finance.services.funds import RECEIPT_TYPES, decode
 from modules.finance.services.ledger import Leg, post
 from modules.finance.services.ledger import settings as posting_settings
 from modules.finance.data.models import OPEN_VOUCHERS, Account, Bill, BillEvent, BillFile, JournalEntry, PaymentVoucher, StoredFile, Supplier, SupplierFile, VoucherLine
-from modules.finance.data.models import CompanyReviewBatch, CompanyReviewRow, CompanyScopeReview
 from modules.finance.services import budget_watch
 from modules.finance.services.payables import NO_WITHHOLDING, PURCHASE_TYPES, VAT_KINDS, WITHHOLDING, no_withholding_out, origin_by_name, withholding_decision, withholding_out, work_out
 from modules.finance.links.notify import done, holders, tell
@@ -166,17 +165,13 @@ def may_do(user) -> dict:
 
 def payables_accounts(db: DB) -> list[dict]:
     """The accounts a supplier's bills may post to instead of the default: active liabilities."""
-    return [{"id": a.id, "code": a.code, "name": a.name} for a in db.scalars(select(Account).where(Account.is_active, Account.type == "liability", company_scope.usable_clause("account", Account.id)).order_by(Account.code))]
+    return [{"id": a.id, "code": a.code, "name": a.name} for a in db.scalars(select(Account).where(Account.is_active, Account.type == "liability").order_by(Account.code))]
 
 
 @router.get("/suppliers")
 def list_suppliers(user: permitted("suppliers.view"), db: DB, q: str | None = Query(None, max_length=100), active: bool | None = None,
-                   origin: Literal["local", "foreign"] | None = None, company_use: Literal["2mg", "history", "all"] = "2mg") -> dict:
+                   origin: Literal["local", "foreign"] | None = None) -> dict:
     query = select(Supplier)
-    if company_use == "2mg":
-        query = query.where(company_scope.usable_clause("supplier", Supplier.id))
-    elif company_use == "history":
-        query = query.where(~company_scope.usable_clause("supplier", Supplier.id))
     if active is not None:
         query = query.where(Supplier.is_active == active)
     if origin is not None:
@@ -188,7 +183,7 @@ def list_suppliers(user: permitted("suppliers.view"), db: DB, q: str | None = Qu
     items = db.scalars(query.order_by(func.lower(Supplier.name)).limit(500)).all()
     owed = owed_by_supplier(db)
     return {"items": [supplier_out(db, s, owed.get(s.id, 0)) for s in items], "withholding": withholding_out(),
-            "payablesAccounts": payables_accounts(db)} | may_do(user) | ({"canEdit": False, "canDeactivate": False} if company_use != "2mg" else {})
+            "payablesAccounts": payables_accounts(db)} | may_do(user)
 
 
 class ContactIn(Api):
@@ -259,7 +254,7 @@ def apply_supplier(db: DB, s: Supplier, body: SupplierIn) -> list[str]:
     if twin := db.scalar(others.where(func.lower(Supplier.name) == body.name.strip().lower())):
         raise field_error("name", f"There's already a supplier called {twin.name}.")
     if body.payables_account_id:
-        company_scope.require_ids(db, 'account', [body.payables_account_id], status_code=422)
+        usable.require_ids(db, 'account', [body.payables_account_id], status_code=422)
         a = db.get(Account, body.payables_account_id)
         if a is None or not a.is_active or a.type != "liability":
             raise field_error("payablesAccountId", "Pick an active liability account, or leave it to the default.")
@@ -280,7 +275,6 @@ def add_supplier(user: permitted("suppliers.add"), db: DB, body: SupplierIn) -> 
     apply_supplier(db, s, body)
     db.add(s)
     db.flush()
-    company_scope.mark_new(db, 'supplier', s.id, reviewed_by=user.full_name)
     audit(db, user, "supplier.created", target=s.name, target_type="supplier", target_id=s.id)
     db.commit()
     return supplier_out(db, s, 0)
@@ -379,18 +373,6 @@ def run_supplier_import(user: permitted("suppliers.add"), db: DB, body: Supplier
         raise
     return {"added": added, "counts": checked["counts"]} if body.mode == "directory" else {"added": added}
 
-class SupplierScopeApproveIn(Api):
-    supplier_ids: list[str] = Field(min_length=1, max_length=500)
-    reason: str | None = Field(None, max_length=200)
-
-
-@router.post("/suppliers/company-scope/approve")
-def approve_suppliers_for_2mg(user: permitted("suppliers.edit"), db: DB, body: SupplierScopeApproveIn) -> dict:
-    approved = company_scope.approve_for_2mg(db, "supplier", body.supplier_ids, reviewed_by=user.full_name, reason=(body.reason or "").strip() or None)
-    if approved:
-        audit(db, user, "suppliers.scope_approved", target=f"{approved} suppliers", target_type="supplier")
-    db.commit()
-    return {"approved": approved}
 
 
 def found_supplier(db: DB, supplier_id: str) -> Supplier:
@@ -416,15 +398,8 @@ def supplier_review_row(s: Supplier, owed: int = 0) -> dict:
 @router.get("/suppliers/review")
 def review_suppliers(user: permitted("suppliers.view"), db: DB, q: str = "",
                      origin: Literal["local", "foreign", "unset"] | None = None,
-                     no_code: bool = False, page: int = Query(1, ge=1), page_size: int = Query(50, ge=1, le=100),
-                     company_use: Literal['2mg', 'history', 'review', 'legacy', 'all'] = '2mg') -> dict:
+                     no_code: bool = False, page: int = Query(1, ge=1), page_size: int = Query(50, ge=1, le=100)) -> dict:
     query = select(Supplier)
-    if company_use == '2mg':
-        query = query.where(company_scope.usable_clause('supplier', Supplier.id))
-    elif company_use == 'history':
-        query = query.where(~company_scope.usable_clause('supplier', Supplier.id))
-    elif company_use != 'all':
-        query = query.where(Supplier.id.in_(company_scope.reviewed_ids('supplier', company_use)))
     if q.strip():
         like = f"%{q.strip().lower()}%"
         query = query.where(or_(func.lower(Supplier.name).like(like), func.lower(func.coalesce(Supplier.company_name, "")).like(like),
@@ -440,18 +415,8 @@ def review_suppliers(user: permitted("suppliers.view"), db: DB, q: str = "",
     page = min(page, pages)
     rows = db.scalars(query.order_by(func.lower(Supplier.name), Supplier.id).offset((page - 1) * page_size).limit(page_size)).all()
     owed = owed_by_supplier(db)
-    batch = db.scalar(select(CompanyReviewBatch).where(CompanyReviewBatch.company == '2mg').order_by(CompanyReviewBatch.created_at.desc()).limit(1))
-    reconciliation = None
-    if batch:
-        source_rows = db.scalars(select(CompanyReviewRow).where(CompanyReviewRow.batch_id == batch.id).order_by(CompanyReviewRow.source_line)).all()
-        reconciliation = {'sourceRows': len(source_rows), 'matchedRows': sum(r.status == 'matched' for r in source_rows),
-                          'createdRows': sum(r.status == 'created' for r in source_rows),
-                          'issues': [{'line': r.source_line, 'code': r.data.get('Code'), 'name': r.data.get('Trade Name'),
-                                      'tin': r.data.get('TIN'), 'reason': r.data.get('reviewReason', 'Identity needs confirmation')}
-                                     for r in source_rows if r.status == 'held']}
     return {"items": [supplier_review_row(s, owed.get(s.id, 0)) for s in rows], "total": total, "page": page, "pages": pages,
-            "reconciliation": reconciliation,
-            "pageSize": page_size, "withholding": withholding_out()} | may_do(user) | ({"canEdit": False, "canDeactivate": False} if company_use != "2mg" else {})
+            "pageSize": page_size, "withholding": withholding_out()} | may_do(user)
 
 
 class SupplierReviewChange(Api):
@@ -468,7 +433,7 @@ class SupplierReviewIn(Api):
 @router.post("/suppliers/review")
 def save_supplier_review(user: permitted("suppliers.edit"), db: DB, body: SupplierReviewIn) -> dict:
     ids = [c.id for c in body.changes]
-    company_scope.require_ids(db, 'supplier', ids)
+    usable.require_ids(db, 'supplier', ids)
     if len(set(ids)) != len(ids):
         raise HTTPException(422, "A supplier appears twice. Nothing was saved.")
     try:
@@ -518,12 +483,12 @@ def read_supplier(user: permitted("suppliers.view"), db: DB, supplier_id: str) -
     bills = db.scalars(select(Bill).where(Bill.supplier_id == s.id).order_by(Bill.bill_date.desc(), Bill.no.desc()).limit(50)).all()
     held = set_aside(db, [b.id for b in bills])
     return supplier_out(db, s) | {"bills": [bill_summary(b, held.get(b.id, 0)) for b in bills], "withholdingChoices": withholding_out(),
-                                  "payablesAccounts": payables_accounts(db)} | may_do(user) | ({"canEdit": False, "canDeactivate": False} if company_scope.scope_for(db, "supplier", s.id) != "2mg" else {})
+                                  "payablesAccounts": payables_accounts(db)} | may_do(user)
 
 
 @router.put("/suppliers/{supplier_id}")
 def change_supplier(user: permitted("suppliers.edit"), db: DB, supplier_id: str, body: SupplierIn) -> dict:
-    company_scope.require_ids(db, 'supplier', [supplier_id])
+    usable.require_ids(db, 'supplier', [supplier_id])
     s = found_supplier(db, supplier_id)
     changed = apply_supplier(db, s, body)
     audit(db, user, "supplier.updated", target=s.name, target_type="supplier", target_id=s.id, fields=changed)
@@ -538,7 +503,7 @@ class ActiveIn(Api):
 @router.post("/suppliers/{supplier_id}/active")
 def switch_supplier(user: permitted("suppliers.deactivate"), db: DB, supplier_id: str, body: ActiveIn) -> dict:
     """Switched off: not offered on new bills; their bills stay as they are. Never deleted."""
-    company_scope.require_ids(db, 'supplier', [supplier_id])
+    usable.require_ids(db, 'supplier', [supplier_id])
     s = found_supplier(db, supplier_id)
     if s.is_active != body.is_active:
         s.is_active = body.is_active
@@ -550,7 +515,7 @@ def switch_supplier(user: permitted("suppliers.deactivate"), db: DB, supplier_id
 @router.post("/suppliers/{supplier_id}/files", status_code=status.HTTP_201_CREATED)
 def attach_to_supplier(user: permitted("suppliers.edit"), db: DB, supplier_id: str, body: FileIn) -> dict:
     """The supplier's papers: their BIR 2303, accreditation, a contract."""
-    company_scope.require_ids(db, 'supplier', [supplier_id])
+    usable.require_ids(db, 'supplier', [supplier_id])
     s = found_supplier(db, supplier_id)
     if len(s.files) >= MAX_FILES:
         raise HTTPException(status.HTTP_409_CONFLICT, f"A supplier keeps up to {MAX_FILES} files. Remove one first.")
@@ -568,7 +533,7 @@ def open_supplier_file(user: permitted("suppliers.view"), db: DB, supplier_id: s
 
 @router.delete("/suppliers/{supplier_id}/files/{file_id}")
 def remove_supplier_file(user: permitted("suppliers.edit"), db: DB, supplier_id: str, file_id: str) -> dict:
-    company_scope.require_ids(db, 'supplier', [supplier_id])
+    usable.require_ids(db, 'supplier', [supplier_id])
     s = found_supplier(db, supplier_id)
     f = found_file(s.files, file_id)
     if stored := db.get(StoredFile, f.ref):
@@ -649,7 +614,6 @@ def spent_by_account(lines: list[dict]) -> dict[str, int]:
 
 
 def bill_out(db: DB, b: Bill, user=None) -> dict:
-    from modules.finance.links.zoho.zoho_outbox import summary as delivery_summary
     accounts = {a.id: a for a in db.scalars(select(Account).where(Account.id.in_({ln["accountId"] for ln in b.lines})))} if b.lines else {}
     worked, problem = None, None
     if b.status == "draft" and b.lines:
@@ -662,9 +626,6 @@ def bill_out(db: DB, b: Bill, user=None) -> dict:
     purchase_evidence=evidence_for(db,b.id,include_inactive=True)
     flags = may_bill(user, b) if user is not None else {}
     company_hold = None
-    if company_scope.scope_for(db, 'supplier', b.supplier_id) != '2mg' or any(company_scope.scope_for(db, 'account', ln.get('accountId')) != '2mg' for ln in b.lines or []):
-        company_hold = 'This saved bill has a supplier or account not verified for 2MG. Its history is retained; company review is needed before new approval, posting or payment.'
-        flags.update({key: False for key in ('canEdit', 'canSubmit', 'canApprove', 'canCheck', 'canPay')})
     if purchase_evidence:
         from modules.finance.services.purchase_intake import guard_bill
         try:guard_bill(db,b,lock=False)
@@ -678,7 +639,6 @@ def bill_out(db: DB, b: Bill, user=None) -> dict:
     credited = bill_settled(db, b.id) if b.status == "recorded" else 0
     return bill_summary(b, set_aside(db, [b.id]).get(b.id, 0), credited) | flags | {"companyHold": company_hold,"purchaseEvidence":purchase_evidence,
         "supplier": supplier_out(db, b.supplier), "taxReviewed": b.tax_reviewed,
-        "zohoSync": delivery_summary(db,'bill',b.id),
         "poNumber": b.po_number, "drNumber": b.dr_number, "checkedPo": b.checked_po, "checkedDr": b.checked_dr,
         "amountsIncludeVat": b.amounts_include_vat, "zohoRef": b.zoho_ref, "oojeemaRef": b.oojeema_ref, "notes": b.notes,
         "lines": [
@@ -719,15 +679,8 @@ def bill_out(db: DB, b: Bill, user=None) -> dict:
 def bill_choices(user: permitted("bills.view"), db: DB, settings: SettingsDep, bill_id: str | None = Query(None, alias='billId')) -> dict:
     """What the bill form offers: active suppliers, the accounts a line can go to (expenses
     and assets), the VAT kinds and the withholding codes."""
-    current = db.get(Bill, bill_id) if bill_id else None
-    eligible = company_scope.usable_clause('supplier', Supplier.id)
-    if current is not None:
-        eligible = or_(eligible, Supplier.id == current.supplier_id)
-    suppliers = db.scalars(select(Supplier).where(Supplier.is_active, eligible).order_by(func.lower(Supplier.name))).all()
-    eligible_accounts = company_scope.usable_clause('account', Account.id)
-    if current is not None:
-        eligible_accounts = or_(eligible_accounts, Account.id.in_([line['accountId'] for line in current.lines]))
-    accounts = db.scalars(select(Account).where(Account.is_active, Account.type.in_(("expense", "asset")), eligible_accounts).order_by(Account.code)).all()
+    suppliers = db.scalars(select(Supplier).where(Supplier.is_active).order_by(func.lower(Supplier.name))).all()
+    accounts = db.scalars(select(Account).where(Account.is_active, Account.type.in_(("expense", "asset"))).order_by(Account.code)).all()
     return {
         "suppliers": [supplier_out(db, s, 0) for s in suppliers],
         "accounts": [{"id": a.id, "code": a.code, "name": a.name, "type": a.type} for a in accounts],
@@ -834,7 +787,7 @@ def apply_bill(db: DB, settings, b: Bill, body: BillIn, user) -> None:
     supplier = db.get(Supplier, body.supplier_id)
     if supplier is None or not supplier.is_active:
         raise field_error("supplierId", "Pick an active supplier.")
-    company_scope.require_ids(db, 'supplier', [supplier.id], status_code=422)
+    usable.require_ids(db, 'supplier', [supplier.id], status_code=422)
     if body.bill_date > today(settings):
         raise field_error("billDate", "The bill date can't be in the future.")
     due = body.due_date or body.bill_date + timedelta(days=supplier.terms_days)
@@ -848,7 +801,7 @@ def apply_bill(db: DB, settings, b: Bill, body: BillIn, user) -> None:
         raise field_error("billNumber", f"This invoice from {supplier.name} is already here: bill {twin.no} ({STATE_LABELS[bill_state(twin)].lower()}).")
     lines = []
     for i, line in enumerate(body.lines):
-        company_scope.require_ids(db, 'account', [line.account_id], status_code=422)
+        usable.require_ids(db, 'account', [line.account_id], status_code=422)
         a = db.get(Account, line.account_id)
         if a is None or not a.is_active or a.type not in ("expense", "asset"):
             raise line_error(i, "accountId", "Pick an active expense or asset account.")
@@ -992,7 +945,7 @@ def submit_bill(user: permitted("bills.create"), db: DB, bill_id: str) -> dict:
     """For approval: Malou is told first (bills.first); the other approvers are backup (Cristal)."""
     b = found_bill(db, bill_id)
     editable(b)
-    company_scope.require_bill(db, b)
+    usable.require_bill(db, b)
     if not b.tax_reviewed:
         raise HTTPException(409, "Open this draft and confirm its VAT and withholding choices before submitting.")
     # Drafts confirmed before Batch A (2026-11-05), or a supplier whose origin changed since: checked again here.
@@ -1046,7 +999,7 @@ def clear(db: DB, user, b: Bill, settings=None) -> None:
     withholding tax payable (Reconciler rule 3). Then ready to pay: Cristal is told."""
     if not b.supplier.is_active:
         raise HTTPException(status.HTTP_409_CONFLICT, f"{b.supplier.name} is switched off. Switch the supplier back on, or return the bill.")
-    company_scope.require_bill(db, b)
+    usable.require_bill(db, b)
     w = work_out(db, b.lines, b.bill_date, b.amounts_include_vat)
     legs, payables = bill_posting(db, b, w)
     e = post(db, b.bill_date, f"Bill from {b.supplier.name}, invoice {b.bill_number}", legs, user.full_name, reference=b.bill_number[:80], source="bill", by_id=user.id)
@@ -1055,9 +1008,6 @@ def clear(db: DB, user, b: Bill, settings=None) -> None:
     b.status, b.stage, b.entry_id, b.recorded_at, b.recorded_by = "recorded", None, e.id, datetime.now(UTC), user.full_name
     b.payables_account_id = payables.id if payables else None  # payment vouchers take it off this same account
     bill_event(b, "cleared", user)
-    if settings is not None:
-        from modules.finance.links.zoho.zoho_outbox import enqueue
-        enqueue(db,settings,'bill',b,user.full_name)
     tell(db, holders(db, "vouchers.release"), "bill.ready", f"{bill_name(b)} is approved and posted. Ready to pay, due {b.due_date:%d %b %Y}.",
          link=bill_link(b), not_to=[user.id])
     audit(db, user, "bill.recorded", target=f"{b.supplier.name} {b.bill_number}", target_type="bill", target_id=b.id)
@@ -1068,7 +1018,7 @@ def approve_bill(user: permitted("bills.approve"), db: DB, settings: SettingsDep
     """Malou (Cristal backup). With tax withheld, it goes to be checked (Mel); else it clears."""
     b = found_bill(db, bill_id)
     at_stage(b, "to_approve")
-    company_scope.require_bill(db, b)
+    usable.require_bill(db, b)
     not_submitter(user, b)
     b.approved_by, b.approved_by_id, b.approved_at = user.full_name[:120], user.id, datetime.now(UTC)
     bill_event(b, "approved", user)
@@ -1092,7 +1042,7 @@ def check_bill(user: permitted("bills.check"), db: DB, settings: SettingsDep, bi
     """Mel checks the tax withheld (the BIR code and rate); then it clears."""
     b = found_bill(db, bill_id)
     at_stage(b, "to_check")
-    company_scope.require_bill(db, b)
+    usable.require_bill(db, b)
     not_submitter(user, b)
     if b.approved_by_id == user.id:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "You approved this bill, so someone else checks it.")
@@ -1158,8 +1108,6 @@ def void_bill(user: permitted("bills.void"), db: DB, settings: SettingsDep, bill
         post(db, today(settings), f"Void of bill {b.no} ({b.supplier.name}, invoice {b.bill_number}): {reason}"[:300], legs, user.full_name,
              reference=b.bill_number[:80], source="bill", reverses=entry, by_id=user.id)
     b.status, b.void_reason, b.voided_at, b.voided_by = "void", reason, datetime.now(UTC), user.full_name
-    from modules.finance.links.zoho.zoho_outbox import invalidate
-    invalidate(db,'bill',b.id,user.full_name)
     bill_event(b, "voided", user, reason)
     done(db, "bill.ready", bill_link(b))
     audit(db, user, "bill.voided", target=f"{b.supplier.name} {b.bill_number}", target_type="bill", target_id=b.id)

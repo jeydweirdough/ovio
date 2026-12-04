@@ -1,19 +1,12 @@
-"""Phase 1 safeguards: Postgres column widths/sizes, Year-End Close & P&L, 2MG bulk scope approval, and safe account deactivation."""
+"""Phase 1 safeguards: Postgres column widths/sizes, Year-End Close & P&L, and safe account deactivation."""
 from datetime import date
 
 from sqlalchemy import BigInteger, select
 
 from modules.finance.services.bir import bir_reports
 from modules.finance.services.ledger import Leg, post
-from modules.finance.data.models import Account, CompanyScopeReview, JournalEntry, LedgerSettings, Supplier
+from modules.finance.data.models import Account, JournalEntry, LedgerSettings
 from .test_tax_api import app, client, ana
-
-
-def _approve_all_accounts(app):
-    with app.state.sessions() as db:
-        for a in db.scalars(select(Account)):
-            db.merge(CompanyScopeReview(subject_kind="account", subject_id=a.id, scope="2mg", evidence={"source": "test"}, reviewed_by="TEST"))
-        db.commit()
 
 
 def test_journal_source_widened_and_money_columns_use_biginteger():
@@ -39,55 +32,8 @@ def test_journal_source_widened_and_money_columns_use_biginteger():
                 assert isinstance(col.type, BigInteger), f"{table}.{col.name} should be BigInteger"
 
 
-def test_bulk_approve_accounts_and_suppliers_for_2mg(app, client, ana):
-    # Bulk import an account (starts outside 2mg)
-    imp = client.post(
-        "/finance/ledger/accounts/import",
-        headers=ana,
-        json={"accounts": [{"code": "6991-000", "name": "Test Imported Expense", "type": "expense"}]},
-    )
-    assert imp.status_code == 201, imp.text
-
-    # Not in 2mg yet, visible in history
-    active_codes = {a["code"] for a in client.get("/finance/ledger/accounts", headers=ana).json()["items"]}
-    assert "6991-000" not in active_codes
-    history_items = client.get("/finance/ledger/accounts?company_use=history", headers=ana).json()["items"]
-    imported = next(a for a in history_items if a["code"] == "6991-000")
-
-    # Approve for 2MG via new endpoint
-    ok = client.post(
-        "/finance/ledger/accounts/company-scope/approve",
-        headers=ana,
-        json={"accountIds": [imported["id"]], "reason": "Verified 2MG chart"},
-    )
-    assert ok.status_code == 200, ok.text
-    assert ok.json()["approved"] == 1
-    active_codes_after = {a["code"] for a in client.get("/finance/ledger/accounts", headers=ana).json()["items"]}
-    assert "6991-000" in active_codes_after
-
-    # Create a supplier without 2mg review (like bulk import) on books that review suppliers, and approve it
-    with app.state.sessions() as db:
-        reviewed = Supplier(name="Reviewed 2MG Vendor", created_by="TEST", is_active=True)
-        db.add(reviewed); db.flush()
-        db.add(CompanyScopeReview(subject_kind="supplier", subject_id=reviewed.id, scope="2mg", evidence={"source": "fictional test"}, reviewed_by="TEST"))
-        s = Supplier(name="Imported 2MG Vendor", created_by="TEST", is_active=True)
-        db.add(s)
-        db.commit()
-        sid = s.id
-    assert all(x["id"] != sid for x in client.get("/finance/suppliers", headers=ana).json()["items"])
-
-    ok_sup = client.post(
-        "/finance/suppliers/company-scope/approve",
-        headers=ana,
-        json={"supplierIds": [sid], "reason": "Verified 2MG vendor"},
-    )
-    assert ok_sup.status_code == 200, ok_sup.text
-    assert ok_sup.json()["approved"] == 1
-    assert any(x["id"] == sid for x in client.get("/finance/suppliers", headers=ana).json()["items"])
-
 
 def test_account_deactivation_blocked_when_linked_to_defaults_or_waiting_journal(app, client, ana):
-    _approve_all_accounts(app)
     with app.state.sessions() as db:
         s = db.get(LedgerSettings, 1)
         cash_id = s.cash_account_id
@@ -100,7 +46,6 @@ def test_account_deactivation_blocked_when_linked_to_defaults_or_waiting_journal
 
 
 def test_year_end_close_allows_deactivated_nominal_and_preserves_income_statement(app, client, ana):
-    _approve_all_accounts(app)
     # Create an income, an expense, and retained earnings account
     inc = client.post("/finance/ledger/accounts", headers=ana, json={"code": "4199", "name": "Close Test Sales", "type": "income"}).json()
     exp = client.post("/finance/ledger/accounts", headers=ana, json={"code": "6199", "name": "Close Test Expense", "type": "expense"}).json()

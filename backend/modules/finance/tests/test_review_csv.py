@@ -37,7 +37,7 @@ def test_calculated_monthly_withholding_is_not_remittance(monkeypatch):
 
 
 def test_empty_permissions_and_dates(client, ana):
-    for kind in ['bills','bill-lines','invoices','customer-payments','supplier-payments','payment-allocations','petty-cash','petty-cash-lines','imported-expenses','imported-expense-lines']:
+    for kind in ['bills','bill-lines','invoices','customer-payments','supplier-payments','payment-allocations','petty-cash','petty-cash-lines']:
         url=f'/finance/exports/review/{kind}.csv'
         assert client.get(url).status_code == 401
         assert read(client.get(url, headers=ana)) == []

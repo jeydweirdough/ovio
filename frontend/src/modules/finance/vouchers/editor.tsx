@@ -30,7 +30,7 @@ export function VoucherEditor({ voucher, choices: first, preselect, org }: { vou
   });
   const [method, setMethod] = useState<VoucherMethod>(voucher?.method ?? "bank");
   const [paidFromId, setPaidFromId] = useState(voucher?.paidFrom?.id ?? "");
-  const [oojeemaRef, setOojeemaRef] = useState(voucher?.oojeemaRef ?? "");
+  const [oojeemaRef] = useState(voucher?.oojeemaRef ?? "");
   const [zohoRef, setZohoRef] = useState(voucher?.zohoRef ?? "");
   const [notes, setNotes] = useState(voucher?.notes ?? "");
   const [fields, setFields] = useState<Record<string, string>>({});
@@ -234,9 +234,6 @@ export function VoucherEditor({ voucher, choices: first, preselect, org }: { vou
                 ))}
               </Select>
             )}
-          </Field>
-          <Field label="Oojeema PV number" optional error={fields.oojeemaRef} hint="The same voucher in Oojeema.">
-            {(p) => <Input {...p} value={oojeemaRef} onChange={(e) => setOojeemaRef(e.target.value)} maxLength={60} />}
           </Field>
         </div>
         <Field label="Notes" optional error={fields.notes}>

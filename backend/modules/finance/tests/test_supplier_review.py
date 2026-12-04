@@ -26,9 +26,6 @@ def test_review_reaches_suppliers_after_500_and_filters_without_private_fields(a
                              withholding=None, created_by='TEST') for i in range(507)])
         db.add(Supplier(name='TEST Export Limited', origin='foreign', created_by='TEST'))
         db.flush()
-        from modules.finance.data.models import CompanyScopeReview
-        for vendor in db.scalars(select(Supplier)):
-            db.add(CompanyScopeReview(subject_kind='supplier',subject_id=vendor.id,scope='2mg',evidence={'source':'fictional test directory'},reviewed_by='TEST'))
         db.commit()
     last = rows(client, ana, page=6, page_size=100)
     assert last['total'] == 508 and len(last['items']) == 8

@@ -8,8 +8,6 @@ import type { Me } from "@/src/modules/finance/lib/platform-types";
 
 /** What each page needs, so the menu offers only what the role opens (the API checks the same). A list means any one of them. */
 export const NEEDS: [string, string | string[]][] = [
-  ["/finance/import-review", "integrations.manage"],
-  ["/finance/import-matching", ["imports.propose", "imports.confirm", "imports.confirm_tax", "imports.run"]],
   ["/finance/funds", "funds.view"],
   ["/finance/invoices", "invoices.view"],
   ["/finance/credit-notes", "invoices.view"],
@@ -31,7 +29,6 @@ export const NEEDS: [string, string | string[]][] = [
   ["/finance/tax", "tax.view"],
   ["/finance/prices", "prices.view"],
   // Preparing BIR files is its own tick; the reports and books are bir.view.
-  ["/finance/bir/sales-dat", "bir.prepare"],
   ["/finance/bir", "bir.view"],
   ["/finance/calendar", "calendar.use"],
   ["/finance", "dashboard.view"],
@@ -65,8 +62,7 @@ export const SECTIONS: Section[] = [
     { href: "/finance/bills/aging", label: "Supplier aging" },
     { href: "/finance/suppliers", label: "Suppliers" },
   ] },
-  // Petty cash (2026-10-30), and the expenses brought in from Zoho Books' file (2026-10-31): renamed from
-  // "Imported expenses" on 2026-11-04, which read as the costs of importing goods.
+  // Petty cash (2026-10-30).
   { key: "petty-cash", label: "Petty cash", icon: "money", tabs: [
     { href: "/finance/petty-cash", label: "Petty cash" },
   ] },
@@ -100,7 +96,6 @@ export const SECTIONS: Section[] = [
     { href: "/finance/bir/income-tax", label: "Income tax (1702Q)" },
     { href: "/finance/bir/withholding", label: "Withholding tax" },
     { href: "/finance/bir/lists", label: "Summary lists" },
-    { href: "/finance/bir/sales-dat", label: "BIR files (DAT)" },
   ] },
   { key: "calendar", label: "Calendar", icon: "calendar", tabs: [{ href: "/finance/calendar", label: "Calendar" }] },
   // The financial statements and the books of accounts are in the Reports Center (2026-10-28).

@@ -1547,3 +1547,199 @@ class SavedView(Base):
 
     owner: Mapped[User] = relationship(lazy="joined")
 
+
+
+# --- service work, for businesses that sell services (2026-12-04, owner: finish the service kinds) ------------------
+#
+# Appointments (salons, repair shops, clinics), job orders (repair and service work, and a clinic's billed visits).
+# A job order carries what was done (lines) and what was paid (payments); each payment is told to Finance
+# (service.paid), which books it. services/work.py keeps the rules.
+
+
+class Appointment(Base):
+    __tablename__ = "nbcm_appointments"
+    __table_args__ = (CheckConstraint("status IN ('booked', 'arrived', 'done', 'no_show', 'cancelled')", name="appointment_status"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    number: Mapped[str] = mapped_column(String(30), unique=True)
+    company_id: Mapped[str | None] = mapped_column(ForeignKey("nbcm_companies.id", ondelete="SET NULL"), index=True, default=None)
+    customer_name: Mapped[str] = mapped_column(String(160))
+    phone: Mapped[str | None] = mapped_column(String(40), default=None)
+    service: Mapped[str] = mapped_column(String(200))
+    with_id: Mapped[str | None] = mapped_column(ForeignKey("nbcm_users.id", ondelete="SET NULL"), index=True, default=None)
+    starts_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    minutes: Mapped[int] = mapped_column(Integer, default=30)
+    status: Mapped[str] = mapped_column(String(10), default="booked")
+    notes: Mapped[str | None] = mapped_column(String(500), default=None)
+    job_id: Mapped[str | None] = mapped_column(String(36), default=None)
+    created_by: Mapped[str] = mapped_column(String(120))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+    with_user: Mapped["User | None"] = relationship(lazy="joined", foreign_keys=[with_id])
+
+
+class JobOrder(Base):
+    __tablename__ = "nbcm_job_orders"
+    __table_args__ = (CheckConstraint("status IN ('received', 'in_progress', 'ready', 'released', 'cancelled')", name="job_order_status"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    number: Mapped[str] = mapped_column(String(30), unique=True)
+    company_id: Mapped[str | None] = mapped_column(ForeignKey("nbcm_companies.id", ondelete="SET NULL"), index=True, default=None)
+    customer_name: Mapped[str] = mapped_column(String(160))
+    phone: Mapped[str | None] = mapped_column(String(40), default=None)
+    # What it's for: the vehicle, the appliance, the patient's visit.
+    subject: Mapped[str] = mapped_column(String(200))
+    problem: Mapped[str | None] = mapped_column(String(1000), default=None)
+    status: Mapped[str] = mapped_column(String(12), default="received")
+    assigned_id: Mapped[str | None] = mapped_column(ForeignKey("nbcm_users.id", ondelete="SET NULL"), index=True, default=None)
+    promised_on: Mapped[date | None] = mapped_column(Date, default=None)
+    # [{"description", "kind": "labour" | "part" | "service", "quantity", "unitPriceCentavos"}]
+    lines: Mapped[list] = mapped_column(JSON, default=list)
+    total_centavos: Mapped[int] = mapped_column(Integer, default=0)
+    # [{"on", "method", "amountCentavos", "reference", "by"}]
+    payments: Mapped[list] = mapped_column(JSON, default=list)
+    paid_centavos: Mapped[int] = mapped_column(Integer, default=0)
+    appointment_id: Mapped[str | None] = mapped_column(String(36), default=None)
+    released_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+    created_by: Mapped[str] = mapped_column(String(120))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+    assigned: Mapped["User | None"] = relationship(lazy="joined", foreign_keys=[assigned_id])
+
+
+# Billed documents share one shape (services/work.py pay): lines, a total, payments and what is paid. Each kind of
+# business keeps its own record (2026-12-04, owner: finish the service kinds).
+
+
+class Billed:
+    number: Mapped[str] = mapped_column(String(30), unique=True)
+    customer_name: Mapped[str] = mapped_column(String(160))
+    phone: Mapped[str | None] = mapped_column(String(40), default=None)
+    lines: Mapped[list] = mapped_column(JSON, default=list)
+    total_centavos: Mapped[int] = mapped_column(Integer, default=0)
+    payments: Mapped[list] = mapped_column(JSON, default=list)
+    paid_centavos: Mapped[int] = mapped_column(Integer, default=0)
+    created_by: Mapped[str] = mapped_column(String(120))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class Room(Base):
+    """A hotel room or unit, and its rate a night."""
+
+    __tablename__ = "nbcm_rooms"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    name: Mapped[str] = mapped_column(String(60), unique=True)
+    room_type: Mapped[str] = mapped_column(String(60), default="Standard")
+    rate_centavos: Mapped[int] = mapped_column(Integer, default=0)
+    is_active: Mapped[bool] = mapped_column(default=True)
+
+
+class Stay(Billed, Base):
+    """A guest's booking of a room, from check-in to check-out; the nights and any extras are its lines."""
+
+    __tablename__ = "nbcm_stays"
+    __table_args__ = (CheckConstraint("status IN ('booked', 'checked_in', 'checked_out', 'cancelled')", name="stay_status"),)
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    room_id: Mapped[str] = mapped_column(ForeignKey("nbcm_rooms.id"), index=True)
+    arrives_on: Mapped[date] = mapped_column(Date, index=True)
+    leaves_on: Mapped[date] = mapped_column(Date, index=True)
+    guests: Mapped[int] = mapped_column(Integer, default=1)
+    status: Mapped[str] = mapped_column(String(12), default="booked")
+    room: Mapped[Room] = relationship(lazy="joined")
+
+
+class Student(Base):
+    __tablename__ = "nbcm_students"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    number: Mapped[str] = mapped_column(String(30), unique=True)
+    name: Mapped[str] = mapped_column(String(160), index=True)
+    level: Mapped[str | None] = mapped_column(String(60), default=None)
+    guardian: Mapped[str | None] = mapped_column(String(160), default=None)
+    phone: Mapped[str | None] = mapped_column(String(40), default=None)
+    email: Mapped[str | None] = mapped_column(String(160), default=None)
+    is_active: Mapped[bool] = mapped_column(default=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class Enrollment(Billed, Base):
+    """A student enrolled for a term in a program; its fees are its lines, its balance the statement of account."""
+
+    __tablename__ = "nbcm_enrollments"
+    __table_args__ = (CheckConstraint("status IN ('enrolled', 'withdrawn')", name="enrollment_status"),
+                      UniqueConstraint("student_id", "term", "program", name="enrollment_once"))
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    student_id: Mapped[str] = mapped_column(ForeignKey("nbcm_students.id"), index=True)
+    term: Mapped[str] = mapped_column(String(40))
+    program: Mapped[str] = mapped_column(String(120))
+    status: Mapped[str] = mapped_column(String(10), default="enrolled")
+    student: Mapped[Student] = relationship(lazy="joined")
+
+
+class Project(Base):
+    """Work for a client, billed by the hour, a monthly retainer or a fixed fee."""
+
+    __tablename__ = "nbcm_projects"
+    __table_args__ = (CheckConstraint("billing IN ('hourly', 'retainer', 'fixed')", name="project_billing"),
+                      CheckConstraint("status IN ('active', 'done')", name="project_status"))
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    number: Mapped[str] = mapped_column(String(30), unique=True)
+    company_id: Mapped[str | None] = mapped_column(ForeignKey("nbcm_companies.id", ondelete="SET NULL"), index=True, default=None)
+    client_name: Mapped[str] = mapped_column(String(160))
+    name: Mapped[str] = mapped_column(String(160))
+    billing: Mapped[str] = mapped_column(String(10), default="hourly")
+    # Hourly rate, the retainer a month, or the fixed fee.
+    rate_centavos: Mapped[int] = mapped_column(Integer, default=0)
+    status: Mapped[str] = mapped_column(String(10), default="active")
+    created_by: Mapped[str] = mapped_column(String(120))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class TimeEntry(Base):
+    __tablename__ = "nbcm_time_entries"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    project_id: Mapped[str] = mapped_column(ForeignKey("nbcm_projects.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[str | None] = mapped_column(ForeignKey("nbcm_users.id", ondelete="SET NULL"), index=True, default=None)
+    person: Mapped[str] = mapped_column(String(120))
+    worked_on: Mapped[date] = mapped_column(Date, index=True)
+    minutes: Mapped[int] = mapped_column(Integer)
+    note: Mapped[str | None] = mapped_column(String(300), default=None)
+    bill_id: Mapped[str | None] = mapped_column(String(36), index=True, default=None)
+
+
+class ProjectBill(Billed, Base):
+    """A bill to the client: the unbilled hours, a month's retainer, or the fixed fee (or part of it)."""
+
+    __tablename__ = "nbcm_project_bills"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    project_id: Mapped[str] = mapped_column(ForeignKey("nbcm_projects.id"), index=True)
+    billed_on: Mapped[date] = mapped_column(Date)
+    project: Mapped[Project] = relationship(lazy="joined")
+
+
+class Loan(Base):
+    """A loan: released once, paid back on its schedule (interest first)."""
+
+    __tablename__ = "nbcm_loans"
+    __table_args__ = (CheckConstraint("method IN ('flat', 'diminishing')", name="loan_method"),
+                      CheckConstraint("status IN ('applied', 'released', 'closed', 'cancelled')", name="loan_status"))
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    number: Mapped[str] = mapped_column(String(30), unique=True)
+    company_id: Mapped[str | None] = mapped_column(ForeignKey("nbcm_companies.id", ondelete="SET NULL"), index=True, default=None)
+    borrower: Mapped[str] = mapped_column(String(160), index=True)
+    phone: Mapped[str | None] = mapped_column(String(40), default=None)
+    principal_centavos: Mapped[int] = mapped_column(Integer)
+    # Interest a month, in basis points (250 = 2.5% a month).
+    monthly_rate_bp: Mapped[int] = mapped_column(Integer)
+    term_months: Mapped[int] = mapped_column(Integer)
+    method: Mapped[str] = mapped_column(String(12), default="diminishing")
+    status: Mapped[str] = mapped_column(String(10), default="applied")
+    released_on: Mapped[date | None] = mapped_column(Date, default=None)
+    release_method: Mapped[str | None] = mapped_column(String(10), default=None)
+    # [{"no", "dueOn", "principalCentavos", "interestCentavos", "paidPrincipalCentavos", "paidInterestCentavos"}]
+    schedule: Mapped[list] = mapped_column(JSON, default=list)
+    payments: Mapped[list] = mapped_column(JSON, default=list)
+    paid_principal_centavos: Mapped[int] = mapped_column(Integer, default=0)
+    paid_interest_centavos: Mapped[int] = mapped_column(Integer, default=0)
+    created_by: Mapped[str] = mapped_column(String(120))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

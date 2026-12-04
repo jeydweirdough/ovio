@@ -14,28 +14,25 @@ import type { Action, Bucket, CardKey, Cards, Lead, OverviewData, PeriodKey, Row
 // Each card and lead of the Overview, as the approved mock-up draws them, from what the API sent.
 // A card is called only when its data came, so nothing here decides who may see what.
 
-const ZOHO_LABEL = "From Zoho (copy, not yet in the books)";
 const SAGE_DEEP = "#4f7f44";
 const SAGE = "#a8d69b";
 
 export const CARD_LABELS: Record<CardKey, string> = {
   wait: "Your hand-offs", cash: "Cash position", petty: "Petty cash funds", mkt: "Marketing by team", went: "Where money went",
   ap: "Owed to suppliers", inout: "Money in vs out", ar: "Owed by customers", od: "Most overdue customers", coll: "Collections",
-  due: "Invoices falling due this week", zoho: "Zoho invoices, unpaid", vat: "VAT", ready: "BIR readiness", ewt: "Tax withheld (EWT)",
-  books: "Books by source", dl: "BIR deadlines", soon: "Coming up", link: "Zoho link",
+  vat: "VAT", ready: "BIR readiness", ewt: "Tax withheld (EWT)",
+  books: "Books by source", dl: "BIR deadlines", soon: "Coming up",
 };
 export const AREA_NAMES: Record<string, string> = { payables: "Payables", receivables: "Receivables", cash: "Cash", tax: "Tax", settings: "Settings" };
 
-const WIDE = new Set<CardKey>(["wait", "inout", "due", "zoho", "vat"]);
+const WIDE = new Set<CardKey>(["wait", "inout", "vat"]);
 export const isWide = (key: CardKey) => WIDE.has(key);
-/** Cards fed by Zoho: no Zoho integration (owner, 2026-11-20), so they aren't shown or offered. */
-export const NO_ZOHO = (key: CardKey) => key !== "zoho" && key !== "link" && key !== "due";
 
 export type Ctx = { data: OverviewData; peso: Peso; loadedAt: number; prices: ReactNode; othersOnly: boolean };
 
 const words = (p: PeriodKey) => ({ month: "this month", quarter: "this quarter", year: "this year" })[p];
 
-function Source({ kind, loadedAt }: { kind: "books" | "zoho" | "live"; loadedAt?: number }) {
+function Source({ kind, loadedAt }: { kind: "books" | "live"; loadedAt?: number }) {
   const [now, setNow] = useState(0);
   useEffect(() => {
     if (kind !== "live") return;
@@ -47,7 +44,6 @@ function Source({ kind, loadedAt }: { kind: "books" | "zoho" | "live"; loadedAt?
       window.clearInterval(every);
     };
   }, [kind]);
-  if (kind === "zoho") return <span className={`${s.src} ${s.zoho}`} title={ZOHO_LABEL}>{ZOHO_LABEL}</span>;
   if (kind === "books") return <span className={s.src}>From the books</span>;
   const seconds = now && loadedAt ? Math.max(0, Math.round((now - loadedAt) / 1000)) : 0;
   return (
@@ -58,7 +54,7 @@ function Source({ kind, loadedAt }: { kind: "books" | "zoho" | "live"; loadedAt?
   );
 }
 
-export function Card({ id, title, sub, source, span, ctx, style, extra, children }: { id: string; title: string; sub?: string; source?: "books" | "zoho" | "live"; span: string; ctx: Ctx; style?: CSSProperties; extra?: ReactNode; children: ReactNode }) {
+export function Card({ id, title, sub, source, span, ctx, style, extra, children }: { id: string; title: string; sub?: string; source?: "books" | "live"; span: string; ctx: Ctx; style?: CSSProperties; extra?: ReactNode; children: ReactNode }) {
   return (
     <article className={`${s.cell} ${s.sheet} ${span}`} style={style} aria-labelledby={`${id}-t`}>
       <div className={s.in}>
@@ -82,7 +78,7 @@ export function Card({ id, title, sub, source, span, ctx, style, extra, children
 }
 
 /** Books by source, in a narrow card: the full name stays on hover. */
-const SOURCE_SHORT: Record<string, string> = { bill: "Bills", voucher: "Vouchers", petty_cash: "Petty cash", expense: "Zoho expenses", invoice: "Sales", manual: "Typed by hand", fund: "Marketing" };
+const SOURCE_SHORT: Record<string, string> = { bill: "Bills", voucher: "Vouchers", petty_cash: "Petty cash", invoice: "Sales", manual: "Typed by hand", fund: "Marketing" };
 
 function Actions({ actions }: { actions: Action[] }) {
   return (
@@ -104,7 +100,7 @@ function Hero({ eyebrow, fig, note, stats = [], chips = [], lead, vtitle, source
   chips?: string[];
   lead: Lead;
   vtitle: string;
-  source?: "books" | "zoho" | "live";
+  source?: "books" | "live";
   span: string;
   ctx: Ctx;
   children: ReactNode;
@@ -348,39 +344,6 @@ function card(key: CardKey, ctx: Ctx, slot: Slot): ReactNode {
         </Card>
       );
     }
-    case "due": {
-      const x = c.due!;
-      return (
-        <Card id="due" title="Invoices due this week" sub="2MG and GPI, soonest first" source="zoho" {...common}>
-          {x.available ? <Rows items={x.rows} empty="No invoices fall due this week." peso={peso} limit={3} total={x.total} seeAll={x.href} /> : <div className={s.empty}>Not available yet: the Zoho organisation isn&apos;t confirmed here.</div>}
-        </Card>
-      );
-    }
-    case "zoho": {
-      const x = c.zoho!;
-      if (!x.available) {
-        return (
-          <Card id="zoho" title="Zoho invoices, unpaid" sub="Saved copies of Zoho's invoices" source="zoho" {...common}>
-            <div className={s.empty}>Not available yet: the Zoho organisation isn&apos;t confirmed here.</div>
-          </Card>
-        );
-      }
-      const shades: Record<string, string> = { "2mg": SAGE_DEEP, gpi: SAGE, unknown: "#d6d6d4" };
-      return (
-        <Card id="zoho" title="Zoho invoices, unpaid" sub={`${peso(x.totalCentavos!)} · invoices dated ${pw}${x.notCounted ? ` · ${pl(x.notCounted, "invoice")} not counted (no saved balance, or not in pesos)` : ""}`} source="zoho" {...common}>
-          <div className={s.two}>
-            <div>
-              <p className={s.miniH}>By company</p>
-              <Split parts={x.companies!.map((p) => ({ ...p, color: shades[p.key] }))} noun="invoice" peso={peso} />
-            </div>
-            <div>
-              <p className={s.miniH}>By age</p>
-              <HBars rows={ageRows(x.buckets!)} noun="invoice" peso={peso} />
-            </div>
-          </div>
-        </Card>
-      );
-    }
     case "vat": {
       const x = c.vat!;
       return (
@@ -421,19 +384,6 @@ function card(key: CardKey, ctx: Ctx, slot: Slot): ReactNode {
       return (
         <Card id="soon" title="Coming up" sub="Bills falling due, your calendar and holidays, next 30 days" {...common}>
           <Rows items={x.rows} empty="Nothing coming up in the next 30 days." peso={peso} limit={3} total={x.total} seeAll={x.href} />
-        </Card>
-      );
-    }
-    case "link": {
-      const x = c.link!;
-      const state = !x.connected ? "Not connected here" : x.stoppedForToday ? "Stopped for today" : x.error ? "Needs a look" : "Reading";
-      return (
-        <Card id="link" title="Zoho link" sub="The reader's last update and today's requests" {...common}>
-          <div className={s.checksSum}>
-            <Pill tone={x.connected && !x.error && !x.stoppedForToday ? "good" : "warn"}>{state}</Pill>
-            <Link href={x.href} className={s.seeAll}>Open →</Link>
-          </div>
-          {x.connected && <p className={s.phNote}>{(x.usedToday ?? 0).toLocaleString("en-PH")} of {(x.dailyLimit ?? 0).toLocaleString("en-PH")} requests today</p>}
         </Card>
       );
     }

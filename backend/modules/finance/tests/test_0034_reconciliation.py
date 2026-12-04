@@ -77,7 +77,11 @@ def snapshot(engine):
 
 # What migrations after 0034 remove on purpose: 0036 (2026-11-17) drops foreign-currency bills,
 # the nbfi_exchange_rates table and the currency columns. Everything else must be kept.
-DROPPED_LATER = {'nbfi_exchange_rates'}
+# Dropped since: 0036 (exchange rates), 0043 (the 2MG company review), 0044 (Zoho and the 2MG history imports).
+DROPPED_LATER = {'nbfi_exchange_rates', 'nbfi_company_review_batches', 'nbfi_company_review_rows', 'nbfi_company_scope_reviews',
+                 'nbfi_zoho_delivery_events', 'nbfi_zoho_links', 'nbfi_zoho_deliveries', 'nbfi_zoho_connections', 'nbfi_zoho_runtime',
+                 'nbfi_zoho_source_documents', 'nbfi_zoho_source_runs', 'nbfi_import_links', 'nbfi_imported_expense_lines',
+                 'nbfi_imported_expenses', 'nbfi_import_records', 'nbfi_import_rules', 'nbfi_import_matches', 'nbfi_import_runs'}
 
 
 def kept(before, after):

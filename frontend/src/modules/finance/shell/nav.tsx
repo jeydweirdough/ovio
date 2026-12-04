@@ -51,7 +51,6 @@ const NEEDS: [string, string | string[]][] = [
   ["/finance/tax", "tax.view"],
   ["/finance/prices", "prices.view"],
   // Preparing BIR files is its own tick; the reports and books are bir.view.
-  ["/finance/bir/sales-dat", "bir.prepare"],
   ["/finance/bir", "bir.view"],
   ["/finance/calendar", "calendar.use"],
   ["/finance", "dashboard.view"],
@@ -78,7 +77,6 @@ function menu(me: Me, waiting: Waiting, unset: Unset): { home: Step | null; proc
       { href: "/finance/suppliers", label: "Suppliers", icon: "people" },
     ]) },
     // Petty cash (2026-10-30): vouchers paid out of a petty cash fund, each with its receipts (screens/petty-cash.tsx).
-    // Imported expenses (2026-10-31): read-only Zoho history, seen by whoever sees petty cash.
     { label: "Petty cash", icon: "money", steps: keep([
       { href: "/finance/petty-cash", label: "Petty cash", icon: "money", exact: true },
     ]) },
@@ -130,7 +128,6 @@ function menu(me: Me, waiting: Waiting, unset: Unset): { home: Step | null; proc
         { href: "/finance/bir/income-tax", label: "Income tax (1702Q)", icon: "money" },
         { href: "/finance/bir/withholding", label: "Withholding tax", icon: "letters" },
         { href: "/finance/bir/lists", label: "Summary lists", icon: "lists" },
-        { href: "/finance/bir/sales-dat", label: "BIR files (DAT)", icon: "letters" },
         { href: "/finance/bir/readiness", label: "BIR readiness", icon: "lists" },
       ]),
     },

@@ -1,3 +1,7 @@
+## 2MG removed - 2026-12-04 (owner)
+
+Finance works the same for every company. Removed: the 2MG company review (verified-for-2MG holds, approve endpoints, review tables; migration 0043), the Zoho link (connection, reader, month sync, outbox/deliveries, tools; ZOHO-CONNECTION.md), the 2MG history imports (Zoho and Oojeema exports, import review and rehearsal, imported expenses; migration 0044), the Oojeema Sales DAT converter (Tax → BIR files (DAT)) and the 'Imports from Zoho exports' and 'Finance connections' permissions. Bills' and vouchers' zoho_ref/oojeema_ref columns stay as plain text. Sections below that describe these are history.
+
 ## Current integration - 2026-11-19, Finance0.4.60
 
 This header supersedes older layout/runtime/HTML-delivery statements below. Finance now lives in backend/modules/finance, Inventory/Platform alongside it. Keep Jade's unified backend, central sign-in/in-process checks, approval slips, security and report Save as. Strict2MG and explicit receipt-to-bill source are ported; no actual staff grant/sending activation is included.

@@ -96,7 +96,7 @@ export async function VouchersPage({ searchParams }: { searchParams: Search }) {
         <form action="/finance/vouchers" className="flex flex-wrap items-center gap-2" role="search">
           {query.has("queue") && <input suppressHydrationWarning type="hidden" name="queue" value={query.get("queue")!} />}
           {show && <input suppressHydrationWarning type="hidden" name="show" value={show} />}
-          <input suppressHydrationWarning name="q" defaultValue={q} placeholder="Number, supplier, Oojeema PV, check" aria-label="Find a voucher" className="h-8 w-64 rounded-lg border border-rule-strong bg-sheet px-2 text-sm" />
+          <input suppressHydrationWarning name="q" defaultValue={q} placeholder="Number, supplier, check" aria-label="Find a voucher" className="h-8 w-64 rounded-lg border border-rule-strong bg-sheet px-2 text-sm" />
           <label className="flex items-center gap-2 text-meta text-ink-2">
             Rows per page
             <select suppressHydrationWarning name="size" defaultValue={size} className="h-8 rounded-lg border border-rule-strong bg-sheet px-2">
@@ -132,7 +132,6 @@ export async function VouchersPage({ searchParams }: { searchParams: Search }) {
                       <Link href={`/finance/vouchers/${v.id}`} className="font-semibold text-hema after:absolute after:inset-0 hover:underline">
                         {v.number}
                       </Link>
-                      {v.oojeemaRef && <span className="block text-ink-3">Oojeema {v.oojeemaRef}</span>}
                     </td>
                     <td className="px-3 py-2.5">
                       {v.supplier.name}
@@ -186,7 +185,7 @@ const EVENT_LABELS: Record<string, string> = {
   returned: "Returned for correction",
   approved: "Approved",
   released: "Released and posted",
-  imported: "Imported from a Zoho export (released in Zoho)",
+  imported: "Imported (released before it came to Finance)",
   cancelled: "Cancelled",
   voided: "Voided",
 };
@@ -254,7 +253,6 @@ export async function VoucherPage({ params, searchParams }: { params: Promise<{ 
             items={[
               ["Pay to", <Link key="s" href={`/finance/suppliers/${v.supplier.id}`} className="text-hema hover:underline">{v.supplier.name}</Link>],
               ["Their bank", [v.supplier.bankName, v.supplier.bankAccountName, v.supplier.bankAccountNumber].filter(Boolean).join(" · ") || null],
-              ["Oojeema PV", v.oojeemaRef],
             ]}
           />
           <Particulars
@@ -403,12 +401,6 @@ export async function PrintVoucherPage({ params }: { params: Promise<{ id: strin
               <dt className="inline text-ink-3">No. </dt>
               <dd className="inline font-mono font-semibold">{v.number}</dd>
             </div>
-            {v.oojeemaRef && (
-              <div>
-                <dt className="inline text-ink-3">Oojeema PV </dt>
-                <dd className="inline font-mono">{v.oojeemaRef}</dd>
-              </div>
-            )}
             <div>
               <dt className="inline text-ink-3">Date </dt>
               <dd className="inline">{v.paidOn ? fmt.dateLabel(v.paidOn) : "—"}</dd>

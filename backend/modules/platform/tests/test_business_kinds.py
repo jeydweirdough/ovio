@@ -8,7 +8,7 @@ from modules.platform.tests.test_company_access import getmeds, modules  # noqa:
 def test_a_new_company_is_general_with_the_corporate_roles(client, getmeds):
     h = getmeds["owner"]["h"]
     got = client.get("/identity/company/business", headers=h).json()
-    assert got["kind"] == "general" and not any(got["features"].values())
+    assert got["kind"] == "general" and {k for k, v in got["features"].items() if v} == {"stock", "pipeline", "deliveries"}
     assert {k["key"] for k in got["kinds"]} >= {"general", "distribution", "pharma_distribution", "retail", "food", "lending"}
     roles = {r["name"] for r in client.get("/identity/access", headers=h).json()["roles"]}
     assert {"Owner / President", "General Manager", "Department Head", "Supervisor", "Staff", "Accountant", "Auditor"} <= roles

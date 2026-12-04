@@ -100,14 +100,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(integration.funds_router)
     app.include_router(integration.customers_router)
     app.include_router(integration.sales_router)
-    from modules.finance.api import zoho
-    app.include_router(zoho.router)
-    from modules.finance.api import zoho_deliveries
-    app.include_router(zoho_deliveries.router)
-    from modules.finance.api import import_review
-    app.include_router(import_review.router)
-    from modules.finance.api import imports
-    app.include_router(imports.router)
     # Data clean-up and the recycle bin, for administrators (2026-10-30).
     from modules.finance.data.recycle_bin import make_router as recycle_router
     from modules.finance.data.recycle_kinds import KINDS as recycle_kinds

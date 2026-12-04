@@ -346,8 +346,6 @@ def update_company(access: Edit, me: CurrentUser, db: DB, company_id: str, body:
         audit(db, me, "company.updated", target=company.name, target_type="company", target_id=company.id, fields=camel([f for f in fields if f != "team_id"]))
         db.commit()
         db.refresh(company)  # its owner and team may be new
-        if "extra" in fields:
-            trade.forget_ranks()  # a 2MG figure moves the B2B profile
     return company_detail(db, access, company)
 
 

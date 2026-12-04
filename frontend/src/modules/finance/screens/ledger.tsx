@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { screen } from "@/src/modules/finance/lib/links";
 import { Pager } from "@/src/kit/ui/pager";
 import { pageOf } from "@/src/kit/ui/paging";
 import { buttonClass } from "@/src/kit/ui/button";
@@ -37,7 +36,7 @@ export default async function JournalPage({ searchParams }: { searchParams: Sear
   const [from, to, q] = [one(sp.from), one(sp.to), one(sp.q).trim().slice(0, 100)];
   // What the page is showing: kept by the source links, the search form and the download.
   const shown = new URLSearchParams();
-  if (["manual", "fund", "invoice", "bill", "voucher", "petty_cash", "expense"].includes(source)) shown.set("source", source);
+  if (["manual", "fund", "invoice", "bill", "voucher", "petty_cash"].includes(source)) shown.set("source", source);
   if (state === "waiting" || state === "rejected") shown.set("status", state);
   if (isDate(from)) shown.set("from", from);
   if (isDate(to)) shown.set("to", to);
@@ -65,7 +64,6 @@ export default async function JournalPage({ searchParams }: { searchParams: Sear
     { value: "bill", label: "Bills", by: "source" },
     { value: "voucher", label: "Payment vouchers", by: "source" },
     { value: "petty_cash", label: "Petty cash", by: "source" },
-    { value: "expense", label: "Zoho expenses", by: "source" },
     { value: "rejected", label: "Rejected", by: "status" },
   ];
   const current = shown.get("status") ?? shown.get("source") ?? "";
@@ -226,24 +224,16 @@ export default async function JournalPage({ searchParams }: { searchParams: Sear
   );
 }
 
-export async function ChartPage({ searchParams }: { searchParams: Search }) {
-  const me = await getCompanyMe();
-  const requested = one((await searchParams).company_use);
-  const companyUse = ["history", "review", "legacy", "all"].includes(requested) ? requested : "2mg";
-  const chart = await load<Chart>(`/finance/ledger/accounts?company_use=${companyUse}`);
-  const canApprove2mg = companyUse !== "2mg" && Boolean(me.permissions?.includes("accounts.manage"));
+export async function ChartPage() {
+  const chart = await load<Chart>("/finance/ledger/accounts");
   return (
     <>
       <PageHeader title="Chart of accounts">
         The accounts all journal entries post to. An account with entries keeps its type: deactivate it rather than deleting it. Each expense category posts to
         one of the expense accounts. A chart can be brought in from a CSV (Oojeema&apos;s or Zoho&apos;s export) with Import from a file.
       </PageHeader>
-      <nav aria-label="Account company use" className="mb-3 flex flex-wrap gap-3 text-sm">
-        {[['2mg', 'Accounts in use'], ['history', 'Retained history (read only)']].map(([value, label]) => <Link key={value} href={screen(`/ledger/accounts?company_use=${value}`)} aria-current={companyUse === value ? "page" : undefined} className={companyUse === value ? "font-semibold text-hema underline" : "text-ink-2 hover:underline"}>{label}</Link>)}
-      </nav>
-      {companyUse !== '2mg' && <p className="mb-3 text-meta">These accounts are kept outside active use. Select accounts below to put them back in use, or leave them here as historical links.</p>}
       <Sheet className="px-5 py-4">
-        <ChartEditor accounts={chart.items} canEdit={chart.canEdit} canApprove2mg={canApprove2mg} importer={<ChartImport key="import" />} />
+        <ChartEditor accounts={chart.items} canEdit={chart.canEdit} importer={<ChartImport key="import" />} />
       </Sheet>
     </>
   );

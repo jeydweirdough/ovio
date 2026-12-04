@@ -26,6 +26,8 @@ const DROPPED_INVENTORY: readonly (readonly [string, string])[] = [
 const DROPPED_FINANCE: readonly (readonly [string, string])[] = [
   ["/finance/sales-orders/zoho", "/finance/sales-orders/local"],
   ["/finance/invoices/zoho", "/finance/invoices"],
+  // 2MG's tools, removed 2026-12-04 (owner): the Sales DAT made from Oojeema's exports.
+  ["/finance/bir/sales-dat", "/finance/bir"],
 ];
 // Ovio features the owner removed (2026-11-17): the "Ask Ovio" assistant and the Admin Console's
 // "Apps and features" switches (every company runs everything it has as one operation).

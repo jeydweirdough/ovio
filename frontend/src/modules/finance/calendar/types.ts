@@ -67,10 +67,9 @@ export const REMINDERS: [RemindDays | null, string][] = [
 ];
 
 /** Finance pages an event can point to. Kept with the event as Finance's API names them
- *  ("/bir/sales-dat", as events made before the move were); shown under /finance
+ *  (as events made before the move were); shown under /finance
  *  (lib/links.ts screen()), so old and new events link alike. */
 export const PAGES: [string, string][] = [
-  ["/bir/sales-dat", "BIR sales DAT"],
   ["/ledger", "Journal entries"],
   ["/ledger/trial-balance", "Trial balance"],
   ["/funds", "Marketing requests"],
